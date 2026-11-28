@@ -2,6 +2,7 @@
 
 import { jsPDF } from "jspdf";
 import { SITE_DETAILS } from "./siteDetails";
+import logo from "./donationReceiptLogo.json";
 
 export type DonationReceipt = {
   donationId: number;
@@ -26,11 +27,13 @@ export function downloadDonationReceipt(receipt: DonationReceipt) {
 
   const receiptAmount = Number(receipt.amount);
   const pdf = new jsPDF({ unit: "mm", format: "a4" });
+  const logoWidth = 28;
+  pdf.addImage(logo.png, "PNG", 20, 18, logoWidth, logoWidth * logo.height / logo.width);
   pdf.setTextColor(4, 51, 11);
   pdf.setFontSize(20);
-  pdf.text(SITE_DETAILS.legalName, 20, 24);
+  pdf.text(SITE_DETAILS.legalName, 55, 24);
   pdf.setFontSize(15);
-  pdf.text("Donation Receipt", 20, 35);
+  pdf.text("Donation Receipt", 55, 34);
   pdf.setDrawColor(197, 220, 207);
   pdf.line(20, 41, 190, 41);
   pdf.setTextColor(40, 55, 44);
@@ -59,7 +62,10 @@ export function downloadDonationReceipt(receipt: DonationReceipt) {
   pdf.setTextColor(88, 126, 103);
   const note = "This receipt acknowledges a verified non-cash political contribution. Tax-deduction eligibility depends on the donor's circumstances.";
   pdf.text(pdf.splitTextToSize(note, 170), 20, 145);
-  pdf.text(`${SITE_DETAILS.legalName}, ${SITE_DETAILS.address}`, 20, 172, { maxWidth: 170 });
-  pdf.text(`Contact: ${SITE_DETAILS.email}`, 20, 184);
+  const center = pdf.internal.pageSize.getWidth() / 2;
+  const footer = pdf.internal.pageSize.getHeight() - 22;
+  pdf.line(20, footer - 9, 190, footer - 9);
+  pdf.text(SITE_DETAILS.address, center, footer, { align: "center" });
+  pdf.text(`+91 ${SITE_DETAILS.phone}  |  ${SITE_DETAILS.email}`, center, footer + 6, { align: "center" });
   pdf.save(`PGP-donation-receipt-${receipt.donationId}.pdf`);
 }
