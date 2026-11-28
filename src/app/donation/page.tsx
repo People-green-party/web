@@ -1,5 +1,6 @@
 "use client";
 
+import { getAuthHeader } from "../../lib/supabaseClient";
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { EMPTY_DONATION_FORM, parseDonationFormDraft } from "../../lib/donationFormDraft";
 import Link from "next/link";
@@ -96,7 +97,7 @@ const translations = {
       receiptNumber: "Receipt number",
       downloadReceipt: "Download Receipt (PDF)",
       successModalTitle: "Thank you for your donation!",
-      successModalText: "Your contribution has been confirmed. Download your receipt below, or use Find My Receipt later.",
+      successModalText: "Your contribution has been confirmed. Download the PDF below and save it for your records.",
       goDashboard: "Go to Dashboard",
       close: "Close",
       privacyTitle: "Privacy & data use",
@@ -189,7 +190,7 @@ const translations = {
       receiptNumber: "रसीद संख्या",
       downloadReceipt: "रसीद PDF डाउनलोड करें",
       successModalTitle: "आपके योगदान के लिए धन्यवाद!",
-      successModalText: "आपके योगदान की पुष्टि हो गई है। भुगतान की रसीद डाउनलोड करने के लिए अपने डैशबोर्ड पर जाएँ।",
+      successModalText: "आपके योगदान की पुष्टि हो गई है। नीचे से पीडीएफ रसीद डाउनलोड करके अपने पास रखें।",
       goDashboard: "डैशबोर्ड पर जाएँ",
       close: "बंद करें",
       privacyTitle: "गोपनीयता और डेटा का उपयोग",
@@ -302,10 +303,10 @@ const DonationPageContent = () => {
   useEffect(() => {
     let active = true;
     const removeSavedReceipt = () => {
-      try { window.localStorage.removeItem(RECEIPT_STORAGE_KEY); } catch {}
+      try { window.sessionStorage.removeItem(RECEIPT_STORAGE_KEY); } catch {}
     };
     try {
-      const saved = JSON.parse(window.localStorage.getItem(RECEIPT_STORAGE_KEY) || "null") as {
+      const saved = JSON.parse(window.sessionStorage.getItem(RECEIPT_STORAGE_KEY) || "null") as {
         donationId?: number;
         receiptToken?: string;
       } | null;
@@ -402,7 +403,7 @@ const DonationPageContent = () => {
     let orderRequestStarted = false;
     let attemptKey: string | undefined;
     try {
-      checkoutLoaded = true;
+      const auth = attemptConfig.environment === "production" ? await getAuthHeader() : {};
       const donorDetailsPayload = {
         fullName: form.fullName.trim(),
         email: form.email?.trim() ? form.email.trim().toLowerCase() : undefined,
@@ -427,11 +428,13 @@ const DonationPageContent = () => {
       paymentAttempt.current = getDonationPaymentAttempt(donationPayload, paymentAttempt.current);
       attemptKey = paymentAttempt.current.key;
       attemptGuard.begin(attemptKey);
+      checkoutLoaded = true;
       orderRequestStarted = true;
 
-      const response = await fetchApi("donations/ccavenue/order", {
+      const response = await fetchApi(auth.Authorization ? "donations/me/order" : "donations/ccavenue/order", {
         method: "POST",
         skipAuth: true,
+        headers: auth.Authorization ? auth : undefined,
         signal: AbortSignal.timeout(15_000),
         body: JSON.stringify({ ...donationPayload, paymentAttemptKey: attemptKey }),
         cache: "no-store",
@@ -446,7 +449,7 @@ const DonationPageContent = () => {
       setSubmitting(false);
       return;
     } catch (error) {
-      const safeValidationFailure = orderRequestStarted && error instanceof ApiRequestError && error.status === 400;
+      const safeValidationFailure = orderRequestStarted && error instanceof ApiRequestError && [400, 401, 403].includes(error.status);
       if (safeValidationFailure && attemptKey) attemptGuard.resolve(attemptKey);
       const uncertain = checkoutLoaded && !safeValidationFailure;
       setPaymentOutcome(uncertain ? "pending-verification" : "failed");
@@ -772,7 +775,7 @@ const DonationPageContent = () => {
         </div>
       ) : null}
 
-      <div className="mx-auto max-w-5xl px-4 py-5"><Link href="/donation/receipt" className="font-semibold text-[#04330B] underline">{language === "hi" ? "पहले दान किया है? अपनी रसीद प्राप्त करें" : "Already donated? Find My Receipt"}</Link></div>
+      {payment.config?.receiptEmailAvailable && <div className="mx-auto max-w-5xl px-4 py-5"><Link href="/donation/receipt" className="font-semibold text-[#04330B] underline">{language === "hi" ? "पहले दान किया है? अपनी रसीद प्राप्त करें" : "Already donated? Find My Receipt"}</Link></div>}
       {/* Dedicated Funds Spotlight section */}
       <section className="w-full flex justify-center bg-[#F9FBF9] py-[64px] lg:py-[80px] border-t border-[#EFF5F1]">
         <div className="w-full max-w-[1320px] px-4 lg:px-8 flex flex-col items-center">

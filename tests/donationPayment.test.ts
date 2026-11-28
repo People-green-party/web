@@ -569,7 +569,7 @@ type GuestSubmitOptions = {
   failure?: 500 | 503 | 'network'; disabled?: boolean;
   fund?: DonationFund; form?: Partial<typeof validGuestForm>;
   declaration?: boolean; policies?: boolean; wantsTaxDocumentation?: boolean;
-  maxAmount?: number; inFlight?: boolean; blocked?: boolean;
+  member?: boolean; maxAmount?: number; inFlight?: boolean; blocked?: boolean;
   plantCount?: number; dedicationOccasion?: string; dedicationName?: string; publicConsent?: boolean;
 };
 
@@ -582,6 +582,7 @@ async function submitCcavenueFixture(
 ) {
   const storage = memoryStorage();
   const { failure } = options;
+  const expectedMember = options.member && environment === 'production';
   const config: DonationPaymentConfig = {
     ...availableConfig,
     environment,
@@ -620,6 +621,7 @@ async function submitCcavenueFixture(
   const ignoreState = () => undefined;
   const sandbox: Record<string, unknown> = {
     AbortSignal, Error,
+    getAuthHeader: async () => options.member ? { Authorization: 'Bearer synthetic-member' } : {},
     submissionInFlight: { current: Boolean(options.inFlight) },
     attemptGuard,
     paymentOutcome: 'idle',
@@ -653,9 +655,9 @@ async function submitCcavenueFixture(
     ApiRequestError: FixtureApiError,
     window: { sessionStorage: storage },
     fetchApi: (endpoint: string, options: { body: string; skipAuth?: boolean; headers?: unknown }) => {
-      assert.equal(endpoint, 'donations/ccavenue/order');
-      assert.equal(options.skipAuth, true, 'guest checkout must not look up an account session');
-      assert.equal(options.headers, undefined, 'guest checkout must not inject an authorization header');
+      assert.equal(endpoint, expectedMember ? 'donations/me/order' : 'donations/ccavenue/order');
+      assert.equal(options.skipAuth, true, 'the wrapper must not replace the selected checkout identity');
+      assert.equal(JSON.stringify(options.headers), expectedMember ? '{"Authorization":"Bearer synthetic-member"}' : undefined);
       requests.push({ endpoint, payload: JSON.parse(options.body) as Record<string, unknown>, skipAuth: options.skipAuth });
       if (mutateAt === 'order-request') mutateConfiguration();
       if (failure === 'network') return Promise.reject(new TypeError('Failed to fetch'));
@@ -934,7 +936,7 @@ test('guest receipt recovery uses the opaque receipt token without an account se
   const receipts: unknown[] = [];
   const receipt = { donationId: 42, amount: 1000, paymentId: 'fixture-payment', orderId: guestOrder.orderId };
   const sandbox: Record<string, unknown> = {
-    window: { localStorage: storage }, RECEIPT_STORAGE_KEY: 'fixture-receipt',
+    window: { sessionStorage: storage }, RECEIPT_STORAGE_KEY: 'fixture-receipt',
     setReceipt: (value: unknown) => receipts.push(value),
     fetchApi: (endpoint: string, options: { skipAuth?: boolean; headers?: unknown; body: string }) => {
       assert.equal(endpoint, 'donations/42/receipt');
@@ -974,4 +976,21 @@ test('receipt-email availability is optional, boolean-only and cannot enable pay
   assert.equal(parseDonationPaymentConfig({ ...availableConfig, receiptEmailAvailable: true }).receiptEmailAvailable, true);
   assert.throws(() => parseDonationPaymentConfig({ ...availableConfig, receiptEmailAvailable: 'true' }));
   assert.equal(canInitiateDonationPayment({ ...availableConfig, enabled: false, receiptEmailAvailable: true }), false);
+});
+
+test('all funds preserve verified checkout for guests and authenticated members', async () => {
+  const order = { ...guestOrder, environment: 'production', checkout: {
+    ...guestOrder.checkout, action: 'https://secure.ccavenue.com/gTransaction.do?command=initiateTransaction',
+  } };
+  for (const [, source] of donationSubmitSources) {
+    for (const fund of donationFunds) {
+      for (const member of [true, false]) {
+        const result = await submitCcavenueFixture(source, 'production', order, undefined, { member, fund });
+        assert.equal(result.requests[0].endpoint, member ? 'donations/me/order' : 'donations/ccavenue/order');
+        assert.equal(result.requests[0].payload.fund, fund);
+        assert.equal('accountId' in result.requests[0].payload, false);
+        assert.equal(result.opened.length, 1);
+      }
+    }
+  }
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { getAuthHeader } from "../../lib/supabaseClient";
 import React, { useState, useRef } from "react";
 import Link from "next/link";
 import { useLanguage } from "../LanguageContext";
@@ -201,7 +202,7 @@ export function DonationModal({
     let orderRequestStarted = false;
     let attemptKey: string | undefined;
     try {
-      checkoutLoaded = true;
+      const auth = attemptConfig.environment === "production" ? await getAuthHeader() : {};
       const fullDonationPayload = {
         fullName: form.fullName.trim(),
         email: form.email?.trim() ? form.email.trim().toLowerCase() : undefined,
@@ -228,11 +229,13 @@ export function DonationModal({
       paymentAttempt.current = getDonationPaymentAttempt(fullDonationPayload, paymentAttempt.current);
       attemptKey = paymentAttempt.current.key;
       attemptGuard.begin(attemptKey);
+      checkoutLoaded = true;
       orderRequestStarted = true;
 
-      const response = await fetchApi("donations/ccavenue/order", {
+      const response = await fetchApi(auth.Authorization ? "donations/me/order" : "donations/ccavenue/order", {
         method: "POST",
         skipAuth: true,
+        headers: auth.Authorization ? auth : undefined,
         signal: AbortSignal.timeout(15_000),
         body: JSON.stringify({ ...fullDonationPayload, paymentAttemptKey: attemptKey }),
         cache: "no-store",
@@ -247,7 +250,7 @@ export function DonationModal({
       setSubmitting(false);
       return;
     } catch (error) {
-      const safeValidationFailure = orderRequestStarted && error instanceof ApiRequestError && error.status === 400;
+      const safeValidationFailure = orderRequestStarted && error instanceof ApiRequestError && [400, 401, 403].includes(error.status);
       if (safeValidationFailure && attemptKey) attemptGuard.resolve(attemptKey);
       const uncertain = checkoutLoaded && !safeValidationFailure;
       setPaymentOutcome(uncertain ? "pending-verification" : "failed");

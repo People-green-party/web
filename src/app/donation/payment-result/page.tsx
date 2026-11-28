@@ -53,7 +53,7 @@ export default function DonationPaymentResultPage() {
       }
       if (checked.receipt) {
         try {
-          window.localStorage.setItem(RECEIPT_STORAGE_KEY, JSON.stringify({
+          window.sessionStorage.setItem(RECEIPT_STORAGE_KEY, JSON.stringify({
             donationId: checked.receipt.donationId, receiptToken: checked.receipt.receiptToken,
           }));
         } catch { /* Keep the verified receipt available in memory. */ }
@@ -120,7 +120,7 @@ export default function DonationPaymentResultPage() {
     ? isHi ? "सर्वर से वास्तविक भुगतान स्थिति की पुष्टि की जा रही है। कृपया दोबारा भुगतान न करें।" : "Checking the actual payment state with the server. Please do not pay again."
     : error ? isHi ? "अभी परिणाम की पुष्टि नहीं की जा सकी। कृपया स्थिति फिर से जाँचें या सहायता से संपर्क करें। जाँच होने तक दोबारा भुगतान न करें।" : "The outcome could not be confirmed. Check the status again or contact support. Do not pay again until this attempt has been checked."
       : testSuccess ? isHi ? "यह केवल अनुकरण किया गया परीक्षण था। कोई वास्तविक दान प्राप्त नहीं हुआ है और कोई दान रसीद या समर्पण प्रमाणपत्र जारी नहीं हुआ है।" : "This was a simulated test only. No real donation was received, and no donation receipt or dedication certificate was issued."
-        : receipt ? isHi ? "आपके सत्यापित योगदान के लिए धन्यवाद। रसीद नीचे उपलब्ध है।" : "Thank you for your verified contribution. Your receipt is available below."
+        : receipt ? isHi ? "आपके सत्यापित योगदान के लिए धन्यवाद। नीचे से पीडीएफ रसीद डाउनलोड करके अपने पास रखें।" : "Thank you for your verified contribution. Download your PDF receipt below and save a copy for your records."
           : terminal ? isHi ? "सर्वर ने इस प्रयास की अंतिम स्थिति की पुष्टि की है। कोई योगदान रसीद जारी नहीं की गई है। यदि खाते से राशि कटी है, तो इस संदर्भ के साथ सहायता से संपर्क करें।" : "The server has verified the final state of this attempt. No contribution receipt has been issued. If your account was debited, contact support with this reference."
             : isHi ? "अभी भुगतान का अंतिम परिणाम प्राप्त नहीं हुआ है। कृपया दोबारा भुगतान न करें। इसी प्रयास की स्थिति फिर से जाँचें।" : "A final payment result is not available yet. Please do not pay again. Check this same attempt’s status again.";
 
@@ -149,7 +149,7 @@ export default function DonationPaymentResultPage() {
           {reference && !terminal ? <button className="mt-6 rounded-xl bg-[#04330B] px-5 py-3 font-bold text-white disabled:opacity-50" type="button" disabled={checking} onClick={() => void checkStatus(reference)}>{isHi ? "स्थिति फिर से जाँचें" : "Check status again"}</button> : null}
           <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold">
             <a href={`mailto:${SITE_DETAILS.email}`} className="underline">{isHi ? "सहायता से संपर्क करें" : "Contact support"}</a>
-            <Link href="/donation/receipt" className="underline">{isHi ? "अपनी रसीद प्राप्त करें" : "Find My Receipt"}</Link>
+            <Link href="/dashboard#my-donations" className="underline">{isHi ? "सदस्यों के लिए: मेरे दान" : "For members: My Donations"}</Link>
             <Link href="/" className="underline">{isHi ? "मुख्य पृष्ठ" : "Home"}</Link>
           </div>
         </section>
