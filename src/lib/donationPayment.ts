@@ -1,5 +1,6 @@
 export type DonationPaymentConfig = {
   enabled: boolean;
+  receiptEmailAvailable?: boolean;
   provider: "ccavenue" | null;
   environment: "test" | "production";
   limitsConfirmed: boolean;
@@ -19,6 +20,7 @@ export function parseDonationPaymentConfig(value: unknown): DonationPaymentConfi
   const config = value as Record<string, unknown>;
   if (
     typeof config.enabled !== "boolean" ||
+    (config.receiptEmailAvailable !== undefined && typeof config.receiptEmailAvailable !== "boolean") ||
     typeof config.limitsConfirmed !== "boolean" ||
     !["ccavenue", null].includes(config.provider as string | null) ||
     !["test", "production"].includes(config.environment as string) ||
@@ -31,6 +33,7 @@ export function parseDonationPaymentConfig(value: unknown): DonationPaymentConfi
   }
   return {
     enabled: config.enabled,
+    ...(typeof config.receiptEmailAvailable === "boolean" ? { receiptEmailAvailable: config.receiptEmailAvailable } : {}),
     provider: config.provider as DonationPaymentConfig["provider"],
     environment: config.environment as DonationPaymentConfig["environment"],
     limitsConfirmed: config.limitsConfirmed,

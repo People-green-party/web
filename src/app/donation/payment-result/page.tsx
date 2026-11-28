@@ -149,6 +149,7 @@ export default function DonationPaymentResultPage() {
           {reference && !terminal ? <button className="mt-6 rounded-xl bg-[#04330B] px-5 py-3 font-bold text-white disabled:opacity-50" type="button" disabled={checking} onClick={() => void checkStatus(reference)}>{isHi ? "स्थिति फिर से जाँचें" : "Check status again"}</button> : null}
           <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold">
             <a href={`mailto:${SITE_DETAILS.email}`} className="underline">{isHi ? "सहायता से संपर्क करें" : "Contact support"}</a>
+            <Link href="/donation/receipt" className="underline">{isHi ? "अपनी रसीद प्राप्त करें" : "Find My Receipt"}</Link>
             <Link href="/" className="underline">{isHi ? "मुख्य पृष्ठ" : "Home"}</Link>
           </div>
         </section>

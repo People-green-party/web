@@ -7,7 +7,7 @@ import { useLanguage } from "../../components/LanguageContext";
 import { Navbar } from "../../components/Navbar";
 import { Footer } from "../../components/Footer";
 import { ApiRequestError, fetchApi } from "../../lib/api";
-import { DonationReceipt, RECEIPT_STORAGE_KEY } from "../../lib/donationReceipt";
+import { DonationReceipt, RECEIPT_STORAGE_KEY, downloadDonationReceipt } from "../../lib/donationReceipt";
 import { FormFieldLabel, RequiredMark } from "../../components/FormFieldLabel";
 import { DonationPaymentNotice } from "../../components/donation/DonationPaymentNotice";
 import { useDonationPaymentConfig } from "../../components/donation/useDonationPaymentConfig";
@@ -96,7 +96,7 @@ const translations = {
       receiptNumber: "Receipt number",
       downloadReceipt: "Download Receipt (PDF)",
       successModalTitle: "Thank you for your donation!",
-      successModalText: "Your contribution has been confirmed. To download your payment receipt, go to your dashboard.",
+      successModalText: "Your contribution has been confirmed. Download your receipt below, or use Find My Receipt later.",
       goDashboard: "Go to Dashboard",
       close: "Close",
       privacyTitle: "Privacy & data use",
@@ -289,6 +289,10 @@ const DonationPageContent = () => {
       setSubmitMsg({ type: "err", text: t.form.messages.pincode });
       return;
     }
+    if (form.email?.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      setSubmitMsg({ type: "err", text: language === "hi" ? "कृपया सही ईमेल दर्ज करें।" : "Please enter a valid email address." });
+      return;
+    }
     setFormStep(2);
     window.requestAnimationFrame(() => {
       document.getElementById("donation-form-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -388,6 +392,10 @@ const DonationPageContent = () => {
       setSubmitMsg({ type: "err", text: t.form.messages.pan });
       return;
     }
+    if (form.email?.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      setSubmitMsg({ type: "err", text: language === "hi" ? "कृपया सही ईमेल दर्ज करें।" : "Please enter a valid email address." });
+      return;
+    }
     submissionInFlight.current = true;
     setSubmitting(true);
     let checkoutLoaded = false;
@@ -397,6 +405,7 @@ const DonationPageContent = () => {
       checkoutLoaded = true;
       const donorDetailsPayload = {
         fullName: form.fullName.trim(),
+        email: form.email?.trim() ? form.email.trim().toLowerCase() : undefined,
         phone: phoneDigits,
         pan: panRequired ? normalizedPan : undefined,
         amount,
@@ -595,6 +604,13 @@ const DonationPageContent = () => {
                 <input id="donation-name" required type="text" autoComplete="name" value={form.fullName} onChange={(e) => setField("fullName", e.target.value)} placeholder={t.form.name} className="w-full h-[52px] rounded-[8px] border border-[#C5DCCF] px-4 font-medium text-[16px] text-[#04330B] placeholder-[#789080] focus:outline-none focus:border-[#04330B]" />
               </div>
 
+              {payment.config?.receiptEmailAvailable ? <>
+              <div className="flex flex-col gap-2">
+                <label htmlFor="donation-email" className="text-sm font-semibold">{language === "hi" ? "ईमेल (वैकल्पिक — रसीद के लिए)" : "Email (optional — for your receipt)"}</label>
+                <input id="donation-email" type="email" autoComplete="email" maxLength={160} value={form.email} onChange={e => setField("email", e.target.value)} className="w-full rounded-lg border border-[#C5DCCF] p-3" />
+                <p className="text-xs text-[#587E67]">{language === "hi" ? "सही ईमेल दें ताकि भुगतान के बाद रसीद और सुरक्षित डाउनलोड लिंक मिल सके। कोई खाता आवश्यक नहीं है।" : "Check your email address carefully. We use it to send your receipt and secure download link after verified payment. No account is required."}</p>
+              </div>
+              </> : null}
               <div className="flex flex-col gap-2">
                 <FormFieldLabel htmlFor="donation-mobile" required className="font-['Familjen_Grotesk'] font-semibold text-[14px] text-[#04330B]">{t.form.mobile}</FormFieldLabel>
                 <div className="flex gap-2">
@@ -749,13 +765,14 @@ const DonationPageContent = () => {
               <span className="font-bold">{t.form.receiptNumber}:</span> PGP-{receipt.donationId} · INR {Number(receipt.amount).toLocaleString("en-IN")}
             </div>
             <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <Link href="/dashboard" className="flex h-12 items-center justify-center rounded-[10px] bg-[#04330B] px-4 font-bold text-white transition-colors hover:bg-[#064e11]">{t.form.goDashboard}</Link>
+              <button type="button" onClick={() => downloadDonationReceipt(receipt)} className="h-12 rounded-[10px] bg-[#04330B] px-4 font-bold text-white">{language === "hi" ? "रसीद डाउनलोड करें (PDF)" : "Download receipt (PDF)"}</button>
               <button type="button" onClick={() => setShowSuccessModal(false)} className="h-12 rounded-[10px] border border-[#C5DCCF] px-4 font-bold text-[#04330B] transition-colors hover:bg-[#F5FBF7]">{t.form.close}</button>
             </div>
           </div>
         </div>
       ) : null}
 
+      <div className="mx-auto max-w-5xl px-4 py-5"><Link href="/donation/receipt" className="font-semibold text-[#04330B] underline">{language === "hi" ? "पहले दान किया है? अपनी रसीद प्राप्त करें" : "Already donated? Find My Receipt"}</Link></div>
       {/* Dedicated Funds Spotlight section */}
       <section className="w-full flex justify-center bg-[#F9FBF9] py-[64px] lg:py-[80px] border-t border-[#EFF5F1]">
         <div className="w-full max-w-[1320px] px-4 lg:px-8 flex flex-col items-center">

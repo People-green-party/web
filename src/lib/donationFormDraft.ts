@@ -1,6 +1,6 @@
 export const EMPTY_DONATION_FORM = {
   citizen: "" as "" | "yes" | "no",
-  fullName: "", phone: "", pan: "", amount: "", address: "",
+  email: "", fullName: "", phone: "", pan: "", amount: "", address: "",
   state: "", city: "", pincode: "",
 };
 

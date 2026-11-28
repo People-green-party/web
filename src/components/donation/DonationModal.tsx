@@ -57,6 +57,7 @@ export function DonationModal({
   const [form, setForm] = useState({
     citizen: "" as "" | "yes" | "no",
     fullName: "",
+    email: "",
     phone: "",
     pan: "",
     amount: plantCount !== undefined ? String(plantCount * 1500) : defaultAmount ? String(defaultAmount) : "",
@@ -130,6 +131,10 @@ export function DonationModal({
     }
 
 
+    if (form.email?.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      setSubmitMsg({ type: "err", text: isHi ? "कृपया सही ईमेल दर्ज करें।" : "Please enter a valid email address." });
+      return;
+    }
     setFormStep(2);
   };
 
@@ -186,6 +191,10 @@ export function DonationModal({
       return;
     }
 
+    if (form.email?.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      setSubmitMsg({ type: "err", text: isHi ? "कृपया सही ईमेल दर्ज करें।" : "Please enter a valid email address." });
+      return;
+    }
     submissionInFlight.current = true;
     setSubmitting(true);
     let checkoutLoaded = false;
@@ -195,6 +204,7 @@ export function DonationModal({
       checkoutLoaded = true;
       const fullDonationPayload = {
         fullName: form.fullName.trim(),
+        email: form.email?.trim() ? form.email.trim().toLowerCase() : undefined,
         phone: phoneDigits,
         pan: panRequired ? normalizedPan : undefined,
         amount,
@@ -405,6 +415,13 @@ export function DonationModal({
                     />
                   </div>
 
+              {payment.config?.receiptEmailAvailable ? <>
+              <div className="flex flex-col gap-2">
+                <label htmlFor="donation-modal-email" className="text-sm font-semibold">{isHi ? "ईमेल (वैकल्पिक — रसीद के लिए)" : "Email (optional — for your receipt)"}</label>
+                <input id="donation-modal-email" type="email" autoComplete="email" maxLength={160} value={form.email} onChange={e => setField("email", e.target.value)} className="w-full rounded-lg border border-[#C5DCCF] p-3" />
+                <p className="text-xs text-[#587E67]">{isHi ? "सही ईमेल दें ताकि भुगतान के बाद रसीद और सुरक्षित डाउनलोड लिंक मिल सके। कोई खाता आवश्यक नहीं है।" : "Check your email address carefully. We use it to send your receipt and secure download link after verified payment. No account is required."}</p>
+              </div>
+              </> : null}
                   {/* Mobile */}
                   <div className="space-y-1">
                     <FormFieldLabel htmlFor="donation-modal-mobile" required className="text-xs font-bold text-[#04330B]">
