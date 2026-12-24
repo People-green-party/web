@@ -3,24 +3,27 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { isAuthDevMode } from "./authDevMode";
 import { getTokenForCurrentPath } from "./portalAuth";
+import publicAuth from "./supabaseBrowser.public.json";
 
-/**
- * Build-safe Supabase client.
- * Vercel builds may not inject NEXT_PUBLIC_* at prerender time.
- */
-const supabaseUrl =
-  process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ||
-  "https://placeholder.supabase.co";
-const supabaseAnonKey =
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ||
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.placeholder";
+// Use the public anon pair only on the live site when both build settings
+// are absent. Never mix projects or point unconfigured previews at production.
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+const useSiteDefaults =
+  !url && !anonKey &&
+  typeof window !== "undefined" &&
+  (window.location.origin === "https://www.peoplesgreen.org" ||
+    window.location.origin === "https://peoplesgreen.org");
+const auth = useSiteDefaults ? publicAuth : { url, anonKey };
 
-export const supabase: SupabaseClient = createClient(supabaseUrl, supabaseAnonKey);
+// Keep static prerendering build-safe when no browser origin exists.
+export const supabase: SupabaseClient = createClient(
+  auth.url || "https://placeholder.supabase.co",
+  auth.anonKey || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.placeholder",
+);
 
 export function isSupabaseConfigured(): boolean {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
-  return Boolean(url && key && !url.includes("placeholder.supabase.co"));
+  return Boolean(auth.url && auth.anonKey && !auth.url.includes("placeholder.supabase.co"));
 }
 
 export async function getAuthHeader(
