@@ -169,7 +169,7 @@ function InternOtpLogin() {
         ? await fetchApi("internship/dev-login", { method: "POST", body: JSON.stringify({ phone: cleanPhone }) })
         : await completeInternOtpLogin(cleanPhone, headers.Authorization.replace(/^Bearer\s+/i, ""));
       if (!result?.access_token) throw new Error(isHi ? "लॉगिन नहीं हो सका।" : "Login could not be completed.");
-      setInternSession(result.access_token, result.application);
+      setInternSession(result.access_token);
       router.push(landingFor(result.application));
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : (isHi ? "OTP सत्यापन विफल रहा।" : "OTP verification failed."));

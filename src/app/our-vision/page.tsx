@@ -23,7 +23,7 @@ export default function OurVisionPage() {
     <div className="min-h-screen bg-[#F7FBF8] text-[#04330B]">
       <Navbar />
 
-      <main className="pt-[90px]">
+      <div className="pt-[90px]">
         {/* Hero */}
         <section className="relative overflow-hidden border-b border-[#D7EBDF]">
           <div
@@ -199,7 +199,7 @@ export default function OurVisionPage() {
             </div>
           </div>
         </div>
-      </main>
+      </div>
 
       <Footer />
     </div>

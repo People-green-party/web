@@ -368,7 +368,7 @@ export function DonationModal({
                       className="w-full h-11 rounded-lg border border-[#C5DCCF] px-3 text-sm font-semibold text-[#04330B] bg-white focus:outline-none focus:border-[#04330B]"
                     >
                       <option value="peoples-green-fund">
-                        {isHi ? "पीपुल्स ग्रीन फंड (राजनीतिक संगठन)" : "People's Green Fund (Political Organisation)"}
+                        {isHi ? "पीपल्स ग्रीन फंड (राजनीतिक कोष)" : "People's Green Fund"}
                       </option>
                       <option value="green-fund">
                         {isHi ? "ग्रीन फंड (Great Green Wall Mission)" : "Green Fund (Great Green Wall Mission)"}
@@ -440,7 +440,7 @@ export function DonationModal({
                         type="tel"
                         value={form.phone}
                         onChange={(e) => setField("phone", e.target.value.replace(/\D/g, "").slice(0, 10))}
-                        placeholder="10-digit mobile number"
+                        placeholder={isHi ? "10 अंक" : "10 digits"}
                         maxLength={10}
                         className="flex-1 h-11 rounded-lg border border-[#C5DCCF] px-3 text-sm font-medium text-[#04330B] focus:outline-none focus:border-[#04330B]"
                       />

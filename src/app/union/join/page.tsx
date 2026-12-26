@@ -1,5 +1,6 @@
 "use client";
 
+import { RegistrationPrivacyNotice } from "@/components/RegistrationPrivacyNotice";
 import React, { useMemo, useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabase } from '../../../lib/supabaseClient';
@@ -130,7 +131,7 @@ const translations = {
         submitting: "Submitting...",
         submitRegistration: "Submit Registration",
         alreadyRegistered: "Already registered?",
-        loginHere: "Login here →",
+        loginHere: "Log in here →",
         submit: "Join Us"
       }
     },
@@ -204,18 +205,18 @@ const UnionJoinPageContent = () => {
   }, [resendTimer]);
 
   const registrationValidationError = useMemo(() => {
-    if (!formData.name.trim()) return 'Please enter your full name.';
+    if (!formData.name.trim()) return language === "hi" ? "अपना पूरा नाम दर्ज करें।" : "Please enter your full name.";
     const mobile = formData.mobile.replace(/\D/g, '');
-    if (mobile.length < 10) return 'Please enter a valid 10-digit mobile number.';
-    if (!phoneVerified) return 'Please verify your phone number with OTP.';
-    if (!formData.unionName) return 'Please select your Union.';
+    if (mobile.length < 10) return language === "hi" ? "10 अंकों का सही मोबाइल नंबर दर्ज करें।" : "Please enter a valid 10-digit mobile number.";
+    if (!phoneVerified) return language === "hi" ? "ओटीपी से अपना मोबाइल नंबर सत्यापित करें।" : "Please verify your phone number with OTP.";
+    if (!formData.unionName) return language === "hi" ? "अपनी यूनियन चुनें।" : "Please select your union.";
     // Vehicle number required for E-Rickshaw and Vahan Chalak unions
     const requiresVehicle = ['ई-रिक्शा चालक यूनियन', 'राजस्थान वाहन चालक यूनियन'].includes(formData.unionName);
-    if (requiresVehicle && !formData.vehicleNumber.trim()) return 'Please enter your vehicle number.';
-    if (!formData.governmentId.trim()) return 'Please enter your Government ID number.';
-    if (!formData.address.trim()) return 'Please enter your address.';
+    if (requiresVehicle && !formData.vehicleNumber.trim()) return language === "hi" ? "अपने वाहन का नंबर दर्ज करें।" : "Please enter your vehicle number.";
+    if (!formData.governmentId.trim()) return language === "hi" ? "अपने सरकारी पहचान पत्र का नंबर दर्ज करें।" : "Please enter your government ID number.";
+    if (!formData.address.trim()) return language === "hi" ? "अपना पता दर्ज करें।" : "Please enter your address.";
     return null;
-  }, [formData.name, formData.mobile, phoneVerified, formData.unionName, formData.vehicleNumber, formData.governmentId, formData.address]);
+  }, [language, formData.name, formData.mobile, phoneVerified, formData.unionName, formData.vehicleNumber, formData.governmentId, formData.address]);
 
   const isRegistrationReady = useMemo(() => {
     return !registrationValidationError;
@@ -256,7 +257,7 @@ const UnionJoinPageContent = () => {
       const randomPassword = Math.random().toString(36).slice(-8) + "Aa1!";
       const { data: authUserData, error: authUserError } = await supabase.auth.getUser();
       if (authUserError) {
-        console.warn('Could not fetch Supabase user after OTP verification:', authUserError.message);
+        console.warn('Could not fetch Supabase user after OTP verification');
       }
 
       const { fetchApi } = await import('../../../lib/api');
@@ -282,7 +283,6 @@ const UnionJoinPageContent = () => {
         body: JSON.stringify(userProfileData),
       });
 
-      console.log('Union registration successful:', userData);
 
       if (typeof window !== 'undefined') {
         if (userData?.access_token) {
@@ -316,9 +316,8 @@ const UnionJoinPageContent = () => {
           if (!uploaded?.photoUrl) {
             throw new Error("Photo upload failed");
           }
-          console.log('Photo uploaded successfully');
-        } catch (photoError: any) {
-          console.warn('Photo upload failed, but registration succeeded:', photoError);
+        } catch {
+          console.warn('Photo upload failed, but registration succeeded');
           setOtpError(
             'पंजीकरण हो गया, लेकिन फोटो नहीं लगी। डैशबोर्ड से फोटो लगाएँ। / Registered, but photo failed — upload from dashboard.',
           );
@@ -330,7 +329,7 @@ const UnionJoinPageContent = () => {
       // Redirect to union dashboard after successful registration
       router.push('/union/dashboard');
     } catch (error: any) {
-      console.error('Registration error:', error);
+      console.error('Registration error');
       setOtpError(error.message || 'Registration failed. Please try again.');
     } finally {
       setLoading(false);
@@ -385,16 +384,16 @@ const UnionJoinPageContent = () => {
       });
 
       if (error) {
-        console.warn('Supabase Auth Error:', error.message);
+        console.warn('Supabase Auth Error');
         throw error;
       }
 
       setShowOtpField(true);
       setOtpSent(true);
       setResendTimer(60); // Start 60 second countdown
-      setOtpError('OTP भेज दिया गया। नहीं आया तो 60 सेकंड बाद Resend दबाएँ।');
+      setOtpError(language === "hi" ? "OTP भेज दिया गया।" : "OTP sent.");
     } catch (error: any) {
-      console.error('Error sending OTP:', error);
+      console.error('Error sending OTP');
       const isConfigError = error.message === 'Unsupported phone provider' ||
         error.message?.includes('Unsupported phone provider') ||
         error.message === 'Failed to fetch' ||
@@ -402,7 +401,7 @@ const UnionJoinPageContent = () => {
         error.message?.includes('Signups not allowed');
 
       if (isConfigError && isAuthDevMode()) {
-        console.warn('SMS provider not configured (dev simulation).', error.message);
+        console.warn('SMS provider not configured (dev simulation).');
         setShowOtpField(true);
         setOtpSimulated(true);
         setOtpError('SMS provider not configured. Use OTP: 123456');
@@ -460,7 +459,7 @@ const UnionJoinPageContent = () => {
       setShowOtpField(false);
       setOtpError('');
     } catch (error: any) {
-      console.error('Error verifying OTP:', error);
+      console.error('Error verifying OTP');
       setOtpError(error.message || 'Failed to verify OTP. Please try again.');
     } finally {
       setLoading(false);
@@ -476,7 +475,7 @@ const UnionJoinPageContent = () => {
   return (
     <div className="min-h-screen bg-[#F0FDF4] text-gray-800 flex flex-col items-center font-['Familjen_Grotesk'] pt-[70px] lg:pt-[92px]">
       <Navbar />
-      <main className="w-full max-w-[1200px] px-4 lg:px-8 mt-[28px] mb-12 lg:mb-24 flex flex-col items-center">
+      <div className="w-full max-w-[1200px] px-4 lg:px-8 mt-[28px] mb-12 lg:mb-24 flex flex-col items-center">
         <h1 className="text-center font-semibold text-[28px] lg:text-[44px] leading-tight tracking-[-0.3px] text-[#04330B] max-w-[880px] flex flex-col gap-3 lg:gap-2">
           {t.joinPage.wizard.heroTitle.split('\n').map((line: string, index: number) => (
             <span key={index}>{line}</span>
@@ -521,9 +520,11 @@ const UnionJoinPageContent = () => {
             {step === 1 && (
               <div className="mt-8 mb-5 max-w-[520px] mx-auto">
                 <form className="space-y-6" onSubmit={(e) => e.preventDefault()}>
+                  <RegistrationPrivacyNotice />
                   <div>
-                    <FormFieldLabel required>{t.joinPage.form.fullName}</FormFieldLabel>
+                    <FormFieldLabel htmlFor="union-name" required>{t.joinPage.form.fullName}</FormFieldLabel>
                     <input
+                      id="union-name" aria-required="true"
                       type="text"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -535,10 +536,11 @@ const UnionJoinPageContent = () => {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <FormFieldLabel required>{t.joinPage.form.mobile}</FormFieldLabel>
+                      <FormFieldLabel htmlFor="union-mobile" required>{t.joinPage.form.mobile}</FormFieldLabel>
                       <div className="grid grid-cols-[70px_1fr] gap-3 min-w-0">
                         <div className="h-[46px] rounded-[10px] border border-[#BBF7D0] px-3 flex items-center justify-center font-semibold text-[#04330B] bg-white">+91</div>
                         <input
+                          id="union-mobile" aria-required="true"
                           type="tel"
                           value={formData.mobile}
                           onChange={(e) => {
@@ -573,25 +575,28 @@ const UnionJoinPageContent = () => {
                       {loading ? (
                         <span className="animate-spin w-5 h-5 border-2 border-white border-t-transparent rounded-full"></span>
                       ) : phoneVerified ? (
-                        '✓ Verified'
+                        language === "hi" ? "✓ सत्यापित" : "✓ Verified"
                       ) : showOtpField ? (
-                        resendTimer > 0 ? `Resend OTP in ${resendTimer}s` : 'Resend OTP'
+                        resendTimer > 0
+                          ? (language === "hi" ? `${resendTimer} सेकंड में दोबारा भेजें` : `Resend OTP in ${resendTimer}s`)
+                          : (language === "hi" ? "OTP फिर भेजें" : "Resend OTP")
                       ) : (
-                        'Send OTP'
+                        language === "hi" ? "OTP भेजें" : "Send OTP"
                       )}
                     </button>
 
                     {/* OTP Input Field */}
                     {showOtpField && !phoneVerified && (
                       <div className="flex flex-col gap-2 md:col-span-2">
-                        <FormFieldLabel required>OTP</FormFieldLabel>
+                        <FormFieldLabel htmlFor="union-otp" required>OTP</FormFieldLabel>
                         <input
+                          id="union-otp" aria-required="true"
                           type="text"
                           value={otp}
                           onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                           inputMode="numeric"
                           className="w-full h-[46px] rounded-[10px] border border-[#BBF7D0] px-4 font-semibold text-[#04330B] outline-none text-center tracking-[0.5em]"
-                          placeholder="Enter OTP"
+                          placeholder={language === "hi" ? "OTP दर्ज करें" : "Enter OTP"}
                           autoComplete="one-time-code"
                         />
                         <button
@@ -600,17 +605,17 @@ const UnionJoinPageContent = () => {
                           disabled={loading || otp.length < 6}
                           className="w-full h-[40px] rounded-[10px] bg-[#22C55E] text-white font-semibold disabled:opacity-60"
                         >
-                          {loading ? 'Verifying...' : 'Verify OTP'}
+                          {loading ? t.joinPage.wizard.verifying : (language === "hi" ? "OTP सत्यापित करें" : "Verify OTP")}
                         </button>
                         <p className="text-[11px] text-[#587E67] font-semibold text-center">
-                          OTP नहीं आया? नंबर चेक करें, 60 सेकंड बाद ऊपर Resend दबाएँ।
+                          {language === "hi" ? "OTP नहीं आया? नंबर जाँचें और 60 सेकंड बाद फिर भेजें।" : "No OTP? Check your number and resend after 60 seconds."}
                         </p>
                         {otpError && otpError !== 'ALREADY_REGISTERED' && <div className="text-center text-[12px] text-red-500 font-semibold">{otpError}</div>}
                         {otpError === 'ALREADY_REGISTERED' && (
                           <div className="text-center bg-amber-50 border border-amber-200 rounded-xl p-3">
                             <p className="text-amber-700 text-sm font-semibold mb-2">
                               यह नंबर पहले से यूनियन सदस्य है।<br/>
-                              <span className="text-xs">(Already a Union member — please login)</span>
+                              <span className="text-xs">(Already a Union member — please log in)</span>
                             </p>
                             <button
                               type="button"
@@ -643,8 +648,9 @@ const UnionJoinPageContent = () => {
                   </div>
 
                   <div>
-                    <FormFieldLabel required>{t.joinPage.form.selectUnion}</FormFieldLabel>
+                    <FormFieldLabel htmlFor="union-choice" required>{t.joinPage.form.selectUnion}</FormFieldLabel>
                     <select
+                      id="union-choice" aria-required="true"
                       value={formData.unionName}
                       onChange={(e) => setFormData({ ...formData, unionName: e.target.value })}
                       className="w-full h-[46px] rounded-[10px] border border-[#BBF7D0] px-4 font-semibold text-[#04330B] bg-white outline-none"
@@ -658,8 +664,9 @@ const UnionJoinPageContent = () => {
 
                   {['ई-रिक्शा चालक यूनियन', 'राजस्थान वाहन चालक यूनियन'].includes(formData.unionName) && (
                     <div>
-                      <FormFieldLabel required>{t.joinPage.form.vehicleNumber}</FormFieldLabel>
+                      <FormFieldLabel htmlFor="union-vehicle" required>{t.joinPage.form.vehicleNumber}</FormFieldLabel>
                       <input
+                        id="union-vehicle" aria-required="true"
                         type="text"
                         value={formData.vehicleNumber}
                         onChange={(e) => setFormData({ ...formData, vehicleNumber: e.target.value.toUpperCase() })}
@@ -671,8 +678,9 @@ const UnionJoinPageContent = () => {
                   )}
 
                   <div>
-                    <FormFieldLabel required>Government ID</FormFieldLabel>
+                    <FormFieldLabel htmlFor="union-government-id" required>{language === "hi" ? "सरकारी पहचान पत्र का नंबर" : "Government ID number"}</FormFieldLabel>
                     <input
+                      id="union-government-id" aria-describedby="union-id-help" aria-required="true"
                       type="text"
                       value={formData.governmentId}
                       onChange={(e) => setFormData({ ...formData, governmentId: e.target.value.toUpperCase() })}
@@ -680,10 +688,15 @@ const UnionJoinPageContent = () => {
                       placeholder={t.joinPage.form.governmentIdPlaceholder}
                       autoComplete="off"
                     />
+                    <p id="union-id-help" className="mt-1 text-sm text-[#385948]">
+                      {language === "hi"
+                        ? "यूनियन पंजीकरण के लिए केवल एक पहचान पत्र का नंबर दें (आधार, पैन या मतदाता पहचान पत्र)।"
+                        : "For union registration, enter just one ID number (Aadhaar, PAN or voter ID)."}
+                    </p>
                   </div>
 
                   <div className="flex flex-col gap-2">
-                    <FormFieldLabel>{t.joinPage.form.uploadPhotoLabel}</FormFieldLabel>
+                    <FormFieldLabel htmlFor="photo-upload">{t.joinPage.form.uploadPhotoLabel}</FormFieldLabel>
                     <div className="w-full min-h-[46px] rounded-[10px] border border-[#BBF7D0] bg-white flex items-center px-4 py-2">
                       <input
                         type="file"
@@ -700,7 +713,7 @@ const UnionJoinPageContent = () => {
                               URL.revokeObjectURL(formData.photoUrl);
                             }
                             setFormData({ ...formData, photoUrl: URL.createObjectURL(compressed) });
-                            setPhotoHint('फोटो तैयार है। Submit के बाद कार्ड पर लगेगी।');
+                            setPhotoHint(language === "hi" ? "फ़ोटो तैयार है। फ़ॉर्म जमा करने के बाद कार्ड पर दिखेगी।" : "Your photo will appear on the card after submission.");
                           } catch (err: any) {
                             setSelectedPhoto(null);
                             setPhotoHint(err?.message || 'Photo failed. Use a clear JPG/PNG under 5MB.');
@@ -709,12 +722,12 @@ const UnionJoinPageContent = () => {
                             e.target.value = '';
                           }
                         }}
-                        className="hidden"
+                        className="peer sr-only"
                         id="photo-upload"
                       />
                       <label
                         htmlFor="photo-upload"
-                        className="py-2 px-4 rounded-full bg-[#DCFCE7] text-[#04330B] font-semibold cursor-pointer hover:bg-[#BBF7D0] transition-colors"
+                        className="peer-focus-visible:ring-2 peer-focus-visible:ring-green-800 py-2 px-4 rounded-full bg-[#DCFCE7] text-[#04330B] font-semibold cursor-pointer hover:bg-[#BBF7D0] transition-colors"
                       >
                         {photoBusy ? 'Processing…' : t.joinPage.form.chooseFile}
                       </label>
@@ -726,7 +739,7 @@ const UnionJoinPageContent = () => {
                       <p className="text-[11px] font-semibold text-[#0D5229]">{photoHint}</p>
                     ) : (
                       <p className="text-[11px] text-[#587E67] font-semibold">
-                        JPG/PNG चुनें। बाद में डैशबोर्ड से भी फोटो बदल सकते हैं।
+                        {language === "hi" ? "JPG/PNG चुनें। बाद में डैशबोर्ड से भी फ़ोटो बदल सकते हैं।" : "Choose a JPG or PNG. You can change your photo later from the dashboard."}
                       </p>
                     )}
                     {formData.photoUrl && (
@@ -735,8 +748,9 @@ const UnionJoinPageContent = () => {
                   </div>
 
                   <div>
-                    <FormFieldLabel required>{t.joinPage.form.address}</FormFieldLabel>
+                    <FormFieldLabel htmlFor="union-address" required>{t.joinPage.form.address}</FormFieldLabel>
                     <textarea
+                      id="union-address" aria-required="true"
                       value={formData.address}
                       onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                       className="w-full h-[100px] rounded-[10px] border border-[#BBF7D0] p-3 font-semibold text-[#04330B] outline-none resize-none"
@@ -745,10 +759,11 @@ const UnionJoinPageContent = () => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-bold text-[#04330B] mb-2">
+                    <label htmlFor="union-referral" className="block text-sm font-bold text-[#04330B] mb-2">
                       {t.joinPage.form.referralCode}
                     </label>
                     <input
+                      id="union-referral"
                       type="text"
                       value={formData.referralCode}
                       onChange={(e) =>
@@ -814,6 +829,8 @@ const UnionJoinPageContent = () => {
 
                 <div className="mt-6 flex items-center justify-center">
                   <input
+                    aria-label={language === "hi" ? "वन-टाइम पासवर्ड" : "One-time password"}
+                    autoComplete="one-time-code"
                     value={otp}
                     onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     inputMode="numeric"
@@ -822,7 +839,7 @@ const UnionJoinPageContent = () => {
                   />
                 </div>
 
-                {otpError && <div className="mt-3 text-[12px] text-red-500 font-semibold">{otpError}</div>}
+                {otpError && <div role="alert" className="mt-3 text-[12px] text-red-500 font-semibold">{otpError}</div>}
                 <button
                   type="button"
                   onClick={handleVerifyOtp}
@@ -853,7 +870,7 @@ const UnionJoinPageContent = () => {
             )}
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 };

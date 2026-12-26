@@ -15,17 +15,17 @@ import ScrollReveal from '../../components/ScrollReveal';
 const translations = {
   en: {
     hero: {
-      titleLine1: "Constitution: Indian Peoples",
+      titleLine1: "Constitution of the Indian Peoples",
       titleLine2: "Green Party",
-      subtitle: "Guiding Principles and Vision for a Just, Prosperous, and Sustainable India.",
+      subtitle: "Highlights from Articles I-A and I-B",
     },
     slogan: {
-      label: "The Slogan of the party is",
+      label: "Party slogan",
       text: "“Jai Bharat, Jai Jan, Jai Manavta”"
     },
     preamble: {
-      title: "Article I-A : Preamble",
-      subtitle: "Empowering Learners Through Online Education",
+      title: "Article I-A: Preamble",
+      subtitle: "The party’s founding principles",
       text: "The Indian Peoples Green Party will work on the principle to develop India as a utopian state where citizens live as a single Community and a common society by peaceful means. The party will strive to construct a developed nation where citizens will follow true morals and ethics with nationalistic spirit as their religion, they will be enterprising and innovative while being honest, laborious and courageous thus provide true services for the betterment of humanity and well being of our people and as the sequel, India will lead the world."
     },
     vision: {
@@ -49,9 +49,9 @@ const translations = {
   },
   hi: {
     hero: {
-      titleLine1: "बेहतर भविष्य के लिए",
-      titleLine2: "नवाचार को प्रेरित करना",
-      subtitle: "सतत प्रगति और परिवर्तनकारी विचारों के लिए प्रतिबद्ध।",
+      titleLine1: "इंडियन पीपल्स ग्रीन पार्टी",
+      titleLine2: "का संविधान",
+      subtitle: "अनुच्छेद I-A और I-B के मुख्य अंश",
     },
     slogan: {
       label: "पार्टी का नारा है",
@@ -59,7 +59,7 @@ const translations = {
     },
     preamble: {
       title: "अनुच्छेद I-A: प्रस्तावना",
-      subtitle: "ऑनलाइन शिक्षा के माध्यम से शिक्षार्थियों को सशक्त बनाना",
+      subtitle: "पार्टी के मूल सिद्धांत",
       text: "इंडियन पीपल्स ग्रीन पार्टी भारत को एक आदर्श राज्य के रूप में विकसित करने के सिद्धांत पर काम करेगी जहां नागरिक एक समुदाय और एक सामान्य समाज के रूप में शांतिपूर्ण तरीके से रहें। पार्टी एक विकसित राष्ट्र के निर्माण के लिए प्रयास करेगी जहां नागरिक अपने धर्म के रूप में राष्ट्रवादी भावना के साथ सच्चे नैतिकता और नैतिकता का पालन करेंगे, वे ईमानदार, परिश्रमी और साहसी होने के साथ-साथ उद्यमशील और नवीन होंगे, इस प्रकार मानवता की बेहतरी और हमारे लोगों की भलाई के लिए सच्ची सेवाएं प्रदान करेंगे और परिणामस्वरूप, भारत दुनिया का नेतृत्व करेगा।"
     },
     vision: {
@@ -122,7 +122,7 @@ const ConstitutionPageContent = () => {
             </div>
 
             <div className="w-full h-[246px] rounded-[8px] overflow-hidden bg-gray-100">
-              <img src="/Constitution/Constitution-1.jpg" alt="Hero 1" className="w-full h-full object-cover" />
+              <img src="/Constitution/Constitution-1.jpg" alt="" className="w-full h-full object-cover" />
             </div>
           </div>
 
@@ -133,11 +133,11 @@ const ConstitutionPageContent = () => {
           <div className="hidden lg:flex flex-col w-[23%] shrink-0 gap-[24px]">
             {/* Image 2 */}
             <ScrollReveal animation="scale-up" duration={800} delay={100} className="w-full h-[256px] rounded-[8px] overflow-hidden bg-gray-100">
-              <img src="/Constitution/Constitution-2.jpg" alt="Hero 2" className="w-full h-full object-cover" />
+              <img src="/Constitution/Constitution-2.jpg" alt="" className="w-full h-full object-cover" />
             </ScrollReveal>
             {/* Image 3 */}
             <ScrollReveal animation="scale-up" duration={800} delay={200} className="w-full h-[222px] rounded-[8px] overflow-hidden bg-gray-100">
-              <img src="/Constitution/Constitution-3.jpg" alt="Hero 3" className="w-full h-full object-cover" />
+              <img src="/Constitution/Constitution-3.jpg" alt="" className="w-full h-full object-cover" />
             </ScrollReveal>
           </div>
 
@@ -148,11 +148,11 @@ const ConstitutionPageContent = () => {
           <div className="hidden lg:flex flex-col w-[22%] shrink-0 gap-[24px]">
             {/* Image 4 */}
             <ScrollReveal animation="scale-up" duration={800} delay={300} className="w-full h-[230px] rounded-[8px] overflow-hidden bg-gray-100">
-              <img src="/Constitution/Constitution-4.jpg" alt="Hero 4" className="w-full h-full object-cover" />
+              <img src="/Constitution/Constitution-4.jpg" alt="" className="w-full h-full object-cover" />
             </ScrollReveal>
             {/* Image 5 */}
             <ScrollReveal animation="scale-up" duration={800} delay={400} className="w-full h-[246px] rounded-[8px] overflow-hidden bg-gray-100">
-              <img src="/Constitution/Constitution-5.jpg" alt="Hero 5" className="w-full h-full object-cover" />
+              <img src="/Constitution/Constitution-5.jpg" alt="" className="w-full h-full object-cover" />
             </ScrollReveal>
           </div>
         </div>
@@ -228,6 +228,7 @@ const ConstitutionPageContent = () => {
 
             <div className="flex gap-[12px] mt-[14px]">
               <button
+                aria-label={language === "hi" ? "पिछला विषय" : "Previous topic"}
                 onClick={handlePrevVision}
                 className="w-[46px] h-[46px] rounded-[8px] border border-[#B9D3C4] flex items-center justify-center text-[#04330B] hover:bg-green-50 transition-colors"
                 type="button"
@@ -235,6 +236,7 @@ const ConstitutionPageContent = () => {
                 <ArrowLeft size={24} />
               </button>
               <button
+                aria-label={language === "hi" ? "अगला विषय" : "Next topic"}
                 onClick={handleNextVision}
                 className="w-[46px] h-[46px] rounded-[8px] border border-[#B9D3C4] flex items-center justify-center text-[#04330B] hover:bg-green-50 transition-colors"
                 type="button"

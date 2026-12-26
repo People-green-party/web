@@ -69,7 +69,7 @@ export default function PeoplesGreenFundPage() {
               </h2>
               <p className="text-white/80 text-[15px] sm:text-[16.5px] leading-relaxed max-w-xl">
                 {isHi
-                  ? "पीपुल्स ग्रीन फंड, डॉ. सुधांशु द्वारा स्थापित इंडियन पीपुल्स ग्रीन पार्टी की राजनीतिक और संगठनात्मक गतिविधियों के लिए है।"
+                  ? "पीपल्स ग्रीन फंड, डॉ. सुधांशु द्वारा स्थापित इंडियन पीपल्स ग्रीन पार्टी की राजनीतिक और संगठनात्मक गतिविधियों के लिए है।"
                   : "The People's Green Fund supports the political and organisational activities of the Indian Peoples Green Party, founded by Dr Sudhanshu."}
               </p>
 
@@ -117,7 +117,7 @@ export default function PeoplesGreenFundPage() {
               </h3>
               <div className="space-y-4 text-[16px] sm:text-[17px] leading-[1.75] text-[#2D3A31]">
                 <p>{isHi
-                  ? "पीपुल्स ग्रीन फंड, डॉ. सुधांशु द्वारा स्थापित इंडियन पीपुल्स ग्रीन पार्टी की राजनीतिक और संगठनात्मक गतिविधियों के लिए है।"
+                  ? "पीपल्स ग्रीन फंड, डॉ. सुधांशु द्वारा स्थापित इंडियन पीपल्स ग्रीन पार्टी की राजनीतिक और संगठनात्मक गतिविधियों के लिए है।"
                   : "The People's Green Fund supports the political and organisational activities of the Indian Peoples Green Party, founded by Dr Sudhanshu."}</p>
                 <p>{isHi
                   ? "हमारे कार्य के प्रमुख विषय हैं सार्वजनिक जवाबदेही, भ्रष्टाचार, प्रशासनिक मनमानी, भेदभावपूर्ण नीतियाँ तथा नागरिकों और सरकारी संस्थाओं के बीच संबंध।"
@@ -153,7 +153,7 @@ export default function PeoplesGreenFundPage() {
             <div className="rounded-2xl border border-[#C5DCCF] bg-[#F6FAF7] p-7 shadow-sm space-y-5 sticky top-28">
               <div className="flex items-center gap-2 text-emerald-800 font-bold text-xs uppercase tracking-wider">
                 <HeartHandshake size={18} />
-                <span>{isHi ? "पीपुल्स ग्रीन फंड" : "People's Green Fund"}</span>
+                <span>{isHi ? "पीपल्स ग्रीन फंड" : "People's Green Fund"}</span>
               </div>
               <h3 className="font-['Familjen_Grotesk'] text-2xl font-bold text-[#04330B] leading-snug">
                 {isHi ? "एक वैकल्पिक राजनीतिक आवाज़" : "An Alternative Political Voice"}
@@ -167,7 +167,7 @@ export default function PeoplesGreenFundPage() {
                 onClick={() => setIsModalOpen(true)}
                 className="h-12 w-full rounded-xl bg-[#04330B] font-['Familjen_Grotesk'] text-[16px] font-bold text-white shadow-md hover:bg-[#064e11] transition-all"
               >
-                {isHi ? "पीपुल्स ग्रीन फंड में दान करें →" : "Donate to People's Green Fund →"}
+                {isHi ? "पीपल्स ग्रीन फंड में दान करें →" : "Donate to People's Green Fund →"}
               </button>
             </div>
           </div>

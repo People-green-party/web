@@ -8,9 +8,7 @@ export const metadata: Metadata = {
   description:
     "A two-week internship programme where you work on real PGP projects, gain practical skills, build a portfolio and earn a professional certificate.",
   openGraph: {
-    title: "PGP Internship",
-    description:
-      "Learn. Lead. Build. Real internship projects, mentor guidance, portfolio and certificate across six departments.",
+    url: "./",
     type: "website",
   },
 };

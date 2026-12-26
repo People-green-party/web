@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import React, { useState, useContext, useRef, useEffect } from "react";
 import {
-  Play, ChevronLeft, ChevronRight, Trophy, HandHeart, Globe, Leaf,
+  Play, Pause, ChevronLeft, ChevronRight, Trophy, HandHeart, Globe, Leaf,
   MapPin, Phone, Mail, Facebook, Instagram, X, Menu, Youtube,
   Landmark, Briefcase, HeartHandshake, BookOpen,
   Plus, ImageIcon, Users, Trees, ArrowUpRight, Info
@@ -195,13 +195,19 @@ const LandingPageContent = () => {
   const [desktopTransform, setDesktopTransform] = useState(false);
   const [currentHeroIndex, setCurrentHeroIndex] = useState(0);
 
+  const [heroPaused, setHeroPaused] = useState(false);
+  const rotationLabel = language === "hi"
+    ? (heroPaused ? "बैनर चलाएँ" : "बैनर रोकें")
+    : (heroPaused ? "Play slideshow" : "Pause slideshow");
+
   // Auto-rotate Hero Slider
   useEffect(() => {
+    if (heroPaused) return;
     const timer = setInterval(() => {
       setCurrentHeroIndex((prev) => (prev + 1) % heroSlides.length);
     }, 4000);
     return () => clearInterval(timer);
-  }, [t]); // Sync with language/translations
+  }, [t, heroPaused]);
 
   // State for "View More" sections
   const [showMoreVision, setShowMoreVision] = useState(false);
@@ -285,6 +291,15 @@ const LandingPageContent = () => {
 
       {/* 1. HERO SECTION */}
       <section className="w-full relative h-[650px] md:h-[700px] lg:h-[800px] mt-[70px] lg:mt-[90px]">
+        <button
+          type="button"
+          aria-label={rotationLabel}
+          title={rotationLabel}
+          onClick={() => setHeroPaused(paused => !paused)}
+          className="absolute right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-black/70 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          {heroPaused ? <Play aria-hidden size={20} /> : <Pause aria-hidden size={20} />}
+        </button>
         {/* Slider: Each slide clubs its own image + text together */}
         <div className="absolute inset-0 overflow-hidden bg-black">
           {heroSlides.map((slide, index) => {
@@ -294,10 +309,12 @@ const LandingPageContent = () => {
               index === (currentHeroIndex + 1) % heroSlides.length ||
               index === (currentHeroIndex - 1 + heroSlides.length) % heroSlides.length;
             if (!isNear && index !== 0) return null;
+            const Heading = index === currentHeroIndex ? "h1" : "p";
 
             return (
             <div
               key={index}
+              aria-hidden={index !== currentHeroIndex}
               className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${index === currentHeroIndex
                 ? 'opacity-100 z-10'
                 : 'opacity-0 z-0 pointer-events-none'
@@ -306,7 +323,7 @@ const LandingPageContent = () => {
               {/* Background Image */}
               <Image
                 src={slide.img}
-                alt={`Hero ${index + 1}`}
+                alt=""
                 fill
                 priority={index === 0}
                 loading={index === 0 ? "eager" : "lazy"}
@@ -319,9 +336,9 @@ const LandingPageContent = () => {
               {/* Text Overlay — lives INSIDE the slide so image+text are always paired */}
               <div className="absolute inset-0 flex flex-col items-center justify-center z-30 px-4 pb-[180px] md:pb-[140px]">
                 <div className="w-full max-w-[1320px] flex flex-col items-center text-center gap-[12px] lg:gap-[24px]">
-                  <h1 className="font-['Familjen_Grotesk'] font-semibold text-[32px] md:text-[48px] lg:text-[72px] leading-[1.1] tracking-[-0.3px] text-white max-w-[900px]">
+                  <Heading className="font-['Familjen_Grotesk'] font-semibold text-[32px] md:text-[48px] lg:text-[72px] leading-[1.1] tracking-[-0.3px] text-white max-w-[900px]">
                     {slide[language as 'en' | 'hi'].titleLine1} <br className="hidden md:block" /> {slide[language as 'en' | 'hi'].titleLine2}
-                  </h1>
+                  </Heading>
                   <p className="font-['Familjen_Grotesk'] font-medium text-[16px] lg:text-[24px] leading-[24px] lg:leading-[32px] tracking-[-0.3px] text-white/90 max-w-[600px]">
                     {slide[language as 'en' | 'hi'].subtitle}
                   </p>
@@ -526,16 +543,16 @@ const LandingPageContent = () => {
             </div>
 
             <div className="flex gap-[10px] order-3 lg:order-none mb-[24px] lg:mb-0">
-              <a href="https://www.facebook.com/sudhanshu.pgp1" target="_blank" rel="noopener noreferrer" className="w-[40px] h-[40px] rounded-[8px] bg-white border border-[#E8F3EC] flex items-center justify-center text-[#04330B] shadow-sm hover:shadow-lg hover:-translate-y-1 hover:bg-green-50 transition-all duration-300">
+              <a aria-label="Facebook" href="https://www.facebook.com/sudhanshu.pgp1" target="_blank" rel="noopener noreferrer" className="w-[40px] h-[40px] rounded-[8px] bg-white border border-[#E8F3EC] flex items-center justify-center text-[#04330B] shadow-sm hover:shadow-lg hover:-translate-y-1 hover:bg-green-50 transition-all duration-300">
                 <img src="/leadersection/fb.svg" alt="Facebook" className="w-[29px] h-[29px]" />
               </a>
-              <a href="https://www.instagram.com/drsudhanshu_green/?__pwa=1#" target="_blank" rel="noopener noreferrer" className="w-[40px] h-[40px] rounded-[8px] bg-white border border-[#E8F3EC] flex items-center justify-center text-[#04330B] shadow-sm hover:shadow-lg hover:-translate-y-1 hover:bg-green-50 transition-all duration-300">
+              <a aria-label="Instagram" href="https://www.instagram.com/drsudhanshu_green/?__pwa=1#" target="_blank" rel="noopener noreferrer" className="w-[40px] h-[40px] rounded-[8px] bg-white border border-[#E8F3EC] flex items-center justify-center text-[#04330B] shadow-sm hover:shadow-lg hover:-translate-y-1 hover:bg-green-50 transition-all duration-300">
                 <img src="/leadersection/insta.svg" alt="Instagram" className="w-[29px] h-[29px]" />
               </a>
-              <a href="https://x.com/drsudhanshupgp" target="_blank" rel="noopener noreferrer" className="w-[40px] h-[40px] rounded-[8px] bg-white border border-[#E8F3EC] flex items-center justify-center text-[#04330B] shadow-sm hover:shadow-lg hover:-translate-y-1 hover:bg-green-50 transition-all duration-300">
+              <a aria-label="X" href="https://x.com/drsudhanshupgp" target="_blank" rel="noopener noreferrer" className="w-[40px] h-[40px] rounded-[8px] bg-white border border-[#E8F3EC] flex items-center justify-center text-[#04330B] shadow-sm hover:shadow-lg hover:-translate-y-1 hover:bg-green-50 transition-all duration-300">
                 <img src="/leadersection/x.svg" alt="X" className="w-[25px] h-[25px]" />
               </a>
-              <a href="https://www.youtube.com/channel/UCI6LEG8xFb2EvwvyG4qnwGg" target="_blank" rel="noopener noreferrer" className="w-[40px] h-[40px] rounded-[8px] bg-white border border-[#E8F3EC] flex items-center justify-center text-[#04330B] shadow-sm hover:shadow-lg hover:-translate-y-1 hover:bg-green-50 transition-all duration-300">
+              <a aria-label="YouTube" href="https://www.youtube.com/channel/UCI6LEG8xFb2EvwvyG4qnwGg" target="_blank" rel="noopener noreferrer" className="w-[40px] h-[40px] rounded-[8px] bg-white border border-[#E8F3EC] flex items-center justify-center text-[#04330B] shadow-sm hover:shadow-lg hover:-translate-y-1 hover:bg-green-50 transition-all duration-300">
                 <Youtube size={24} />
               </a>
             </div>

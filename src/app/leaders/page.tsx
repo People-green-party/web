@@ -47,9 +47,9 @@ export default function LeadersPage() {
                     {/* Header First */}
                     <div className="flex flex-col items-center gap-[16px] mb-[32px] lg:mb-[64px]">
                         <ScrollReveal animation="fade-up" duration={800}>
-                            <h2 className="w-full text-center font-['Familjen_Grotesk'] font-semibold text-[32px] md:text-[40px] lg:text-[64px] leading-[1.1] lg:leading-[72px] tracking-[-0.3px] text-[#04330B] whitespace-normal lg:whitespace-nowrap">
+                            <h1 className="w-full text-center font-['Familjen_Grotesk'] font-semibold text-[32px] md:text-[40px] lg:text-[64px] leading-[1.1] lg:leading-[72px] tracking-[-0.3px] text-[#04330B] whitespace-normal lg:whitespace-nowrap">
                                 {t.committee.title}
-                            </h2>
+                            </h1>
                         </ScrollReveal>
                         <ScrollReveal animation="fade-up" duration={800} delay={200}>
                             <p className="w-full text-center font-['Familjen_Grotesk'] font-semibold text-[16px] lg:text-[24px] whitespace-normal md:whitespace-nowrap tracking-[-0.3px] text-[#587E67]">

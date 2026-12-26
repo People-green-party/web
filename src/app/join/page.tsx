@@ -1,5 +1,6 @@
 "use client";
 
+import { RegistrationPrivacyNotice } from "@/components/RegistrationPrivacyNotice";
 import React, { useMemo, useRef, useState, useEffect, ChangeEvent, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabase } from '../../lib/supabaseClient';
@@ -363,15 +364,16 @@ const JoinPageContent = () => {
   }, [resendTimer]);
 
   const registrationValidationError = useMemo(() => {
-    if (!formData.firstName.trim()) return 'Please enter your first name.';
-    if (!formData.lastName.trim()) return 'Please enter your last name.';
+    if (!formData.firstName.trim()) return language === "hi" ? "अपना पहला नाम दर्ज करें।" : "Please enter your first name.";
+    if (!formData.lastName.trim()) return language === "hi" ? "अपना उपनाम दर्ज करें।" : "Please enter your last name.";
     const mobile = formData.mobile.replace(/\D/g, '');
-    if (mobile.length < 10) return 'Please enter a valid 10-digit mobile number.';
-    if (!formData.loksabhaId) return 'Please select your Loksabha.';
-    if (!formData.vidhansabhaId) return 'Please select your Vidhansabha.';
-    if (!formData.localUnitId) return 'Please select your Local Unit.';
+    if (mobile.length < 10) return language === "hi" ? "10 अंकों का सही मोबाइल नंबर दर्ज करें।" : "Please enter a valid 10-digit mobile number.";
+    if (!formData.loksabhaId) return language === "hi" ? "अपना लोकसभा क्षेत्र चुनें।" : "Please select your Lok Sabha constituency.";
+    if (!formData.vidhansabhaId) return language === "hi" ? "अपना विधानसभा क्षेत्र चुनें।" : "Please select your Vidhan Sabha constituency.";
+    if (!formData.localUnitId) return language === "hi" ? "अपना वार्ड या गाँव चुनें।" : "Please select your ward or village.";
     return null;
   }, [
+    language,
     formData.firstName,
     formData.lastName,
     formData.mobile,
@@ -405,8 +407,8 @@ const JoinPageContent = () => {
         if (summary?.user?.referralCode) {
           setUserReferralCode(summary.user.referralCode);
         }
-      } catch (e) {
-        console.warn('Could not fetch user info on join page', e);
+      } catch {
+        console.warn('Could not fetch user info on join page');
       }
     };
     fetchUser();
@@ -430,9 +432,9 @@ const JoinPageContent = () => {
               console.warn("Loksabhas list is empty from API");
             }
           })
-          .catch(err => {
-            console.error("Failed to load Loksabhas", err);
-            setApiError("Failed to load districts. Please check your internet connection.");
+          .catch(() => {
+            console.error("Failed to load Loksabhas");
+            setApiError("Failed to load Lok Sabha constituencies. Please check your internet connection.");
           })
           .finally(() => setLocLoading(prev => ({ ...prev, loksabhas: false })));
       });
@@ -523,9 +525,9 @@ const JoinPageContent = () => {
           if (isCancelled) return;
           setLocalUnits(Array.isArray(data) ? data : []);
         })
-        .catch((err) => {
+        .catch(() => {
           if (isCancelled) return;
-          console.error('Failed to load Local Units', err);
+          console.error('Failed to load Local Units');
           setLocalUnits([]);
         })
         .finally(() => {
@@ -548,8 +550,8 @@ const JoinPageContent = () => {
         inlineComputedColors(ref.current as HTMLElement);
         sanitizeForCanvas(ref.current as HTMLElement);
       }
-    } catch (e) {
-      console.warn('Pre-sanitize for canvas failed', e);
+    } catch {
+      console.warn('Pre-sanitize for canvas failed');
     }
 
     const canvas = await html2canvas(ref.current, {
@@ -660,7 +662,7 @@ const JoinPageContent = () => {
       const randomPassword = Math.random().toString(36).slice(-8) + "Aa1!";
       const { data: authUserData, error: authUserError } = await supabase.auth.getUser();
       if (authUserError) {
-        console.warn('Could not fetch Supabase user after OTP verification:', authUserError.message);
+        console.warn('Could not fetch Supabase user after OTP verification');
       }
 
       const { fetchApi } = await import('../../lib/api');
@@ -692,7 +694,6 @@ const JoinPageContent = () => {
         body: JSON.stringify(userProfileData),
       });
 
-      console.log('Registration successful:', userData);
 
       const { isAuthDevMode } = await import('../../lib/authDevMode');
       const otpLoginHeaders: Record<string, string> = {};
@@ -731,7 +732,6 @@ const JoinPageContent = () => {
           validAuth = true;
           break;
         }
-        console.log("Waiting for session to securely save...");
         await new Promise(r => setTimeout(r, 600));
       }
 
@@ -745,14 +745,14 @@ const JoinPageContent = () => {
           setMeSummary(summaryRes);
           setMeProgress(progressRes);
           setMeRecruits(recruitsRes?.recruits || []);
-        } catch (e) {
-          console.warn('Failed to load post-registration user data', e);
+        } catch {
+          console.warn('Failed to load post-registration user data');
         }
       }
 
       router.push('/dashboard');
     } catch (error: any) {
-      console.error('Registration error:', error);
+      console.error('Registration error');
       setOtpError(error.message || 'Registration failed. Please try again.');
     } finally {
       setLoading(false);
@@ -775,8 +775,8 @@ const JoinPageContent = () => {
       const data = await fetchApi(`geo/loksabhas/${loksabhaId}/vidhansabhas`);
       setVidhansabhas(Array.isArray(data) ? data : []);
       setLocalUnits([]);
-    } catch (error) {
-      console.error('Error loading Vidhansabhas:', error);
+    } catch {
+      console.error('Error loading Vidhansabhas');
       setVidhansabhas([]);
       setLocalUnits([]);
     } finally {
@@ -819,7 +819,6 @@ const JoinPageContent = () => {
 
       if (error) {
         if (isAuthDevMode() && otp === '123456' && otpSimulated) {
-          console.log('Simulated OTP verification successful');
           setStep(2);
           await handleSubmit();
           return;
@@ -827,14 +826,13 @@ const JoinPageContent = () => {
         throw error;
       }
       
-      console.log('OTP verified successfully');
       setStep(2);
       
       // Wait for the background registration to finish completely
       await handleSubmit(); 
 
     } catch (error: any) {
-      console.error('Error verifying OTP:', error);
+      console.error('Error verifying OTP');
       setOtpError(error.message || 'Invalid OTP. Please try again.');
       
       // Only turn off the loading spinner if there was an actual error
@@ -911,7 +909,7 @@ const JoinPageContent = () => {
       });
 
       if (error) {
-        console.warn('Supabase Auth Error (falling back to simulation):', error.message);
+        console.warn('Supabase Auth Error (falling back to simulation)');
         throw error;
       }
 
@@ -920,7 +918,7 @@ const JoinPageContent = () => {
       setResendTimer(60); // Start 60 second countdown
       setStep(2);
     } catch (error: any) {
-      console.error('Error sending OTP:', error);
+      console.error('Error sending OTP');
       const isConfigError = error.message === 'Unsupported phone provider' ||
         error.message?.includes('Unsupported phone provider') ||
         error.message === 'Failed to fetch' ||
@@ -928,7 +926,7 @@ const JoinPageContent = () => {
         error.message?.includes('Signups not allowed');
 
       if (isConfigError && isAuthDevMode()) {
-        console.warn('SMS provider not configured (dev simulation).', error.message);
+        console.warn('SMS provider not configured (dev simulation).');
         setOtpSent(true);
         setShowOtpField(true);
         setOtpSimulated(true);
@@ -1001,7 +999,7 @@ const JoinPageContent = () => {
   return (
     <div className="min-h-screen bg-[#F7FCF9] text-gray-800 flex flex-col items-center font-['Familjen_Grotesk'] pt-[70px] lg:pt-[92px]">
       <Navbar />
-      <main className="w-full max-w-[1200px] px-4 lg:px-8 mt-[28px] mb-12 lg:mb-24 flex flex-col items-center">
+      <div className="w-full max-w-[1200px] px-4 lg:px-8 mt-[28px] mb-12 lg:mb-24 flex flex-col items-center">
         <h1 className="text-center font-semibold text-[28px] lg:text-[44px] leading-tight tracking-[-0.3px] text-[#04330B] max-w-[880px] flex flex-col gap-3 lg:gap-2">
           {t.joinPage.wizard.heroTitle.split('\n').map((line: string, index: number) => (
             <span key={index}>{line}</span>
@@ -1034,7 +1032,7 @@ const JoinPageContent = () => {
             <div className="mt-10">
               <img src="/PGPlogo.svg" alt="PGP" className="w-[120px] opacity-90" />
               <div className="mt-4 text-[12px] text-white/70 italic">
-                "Together we represent the power of choice and the future of Rajasthan."
+                {language === "hi" ? "“हम मिलकर जनता की पसंद की ताकत और राजस्थान के भविष्य का प्रतिनिधित्व करते हैं।”" : "“Together we represent the power of choice and the future of Rajasthan.”"}
               </div>
             </div>
           </div>
@@ -1049,24 +1047,26 @@ const JoinPageContent = () => {
                 <form className="space-y-6" onSubmit={(e) => e.preventDefault()}>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <FormFieldLabel required>First Name</FormFieldLabel>
+                      <FormFieldLabel htmlFor="member-first" required>{t.joinPage.form.firstName}</FormFieldLabel>
                       <input
+                        id="member-first" aria-required="true"
                         type="text"
                         value={formData.firstName}
                         onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
                         className="w-full h-[46px] rounded-[10px] border border-[#DDEEE4] px-4 font-semibold text-[#04330B] outline-none"
-                        placeholder="First Name"
+                        placeholder={t.joinPage.form.firstName}
                         autoComplete="off"
                       />
                     </div>
                     <div>
-                      <FormFieldLabel required>Last Name</FormFieldLabel>
+                      <FormFieldLabel htmlFor="member-last" required>{t.joinPage.form.lastName}</FormFieldLabel>
                       <input
+                        id="member-last" aria-required="true"
                         type="text"
                         value={formData.lastName}
                         onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
                         className="w-full h-[46px] rounded-[10px] border border-[#DDEEE4] px-4 font-semibold text-[#04330B] outline-none"
-                        placeholder="Last Name"
+                        placeholder={t.joinPage.form.lastName}
                         autoComplete="off"
                       />
                     </div>
@@ -1074,20 +1074,21 @@ const JoinPageContent = () => {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <FormFieldLabel required>Mobile Number</FormFieldLabel>
+                      <FormFieldLabel htmlFor="member-mobile" required>{t.joinPage.form.mobile}</FormFieldLabel>
                       <div className="grid grid-cols-[70px_1fr] gap-3 min-w-0">
                         <div className="h-[46px] rounded-[10px] border border-[#DDEEE4] px-3 flex items-center justify-center font-semibold text-[#587E67] bg-white">+91</div>
                         <input
+                          id="member-mobile" aria-required="true"
                           type="tel"
                           value={formData.mobile}
                           onChange={(e) => {
                             const digits = e.target.value.replace(/\D/g, '');
-                            const normalized = digits.startsWith('91') ? digits.slice(2) : (digits.startsWith('0') ? digits.slice(1) : digits);
+                            const normalized = digits.length > 10 && digits.startsWith('91') ? digits.slice(2) : (digits.startsWith('0') ? digits.slice(1) : digits);
                             setFormData({ ...formData, mobile: normalized.slice(0, 10) });
                           }}
                           inputMode="numeric"
                           className="h-[46px] rounded-[10px] border border-[#DDEEE4] px-4 font-semibold text-[#04330B] outline-none min-w-0"
-                          placeholder="Mobile Number"
+                          placeholder={t.joinPage.form.mobile}
                           autoComplete="off"
                         />
                       </div>
@@ -1097,14 +1098,15 @@ const JoinPageContent = () => {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <FormFieldLabel required>Loksabha</FormFieldLabel>
+                      <FormFieldLabel htmlFor="member-lok-sabha" required>{language === "hi" ? "लोकसभा क्षेत्र" : "Lok Sabha constituency"}</FormFieldLabel>
                       <select
+                        id="member-lok-sabha" aria-required="true"
                         value={formData.loksabhaId}
                         onChange={handleLoksabhaChange}
                         disabled={locLoading.loksabhas}
                         className="w-full h-[46px] rounded-[10px] border border-[#DDEEE4] px-4 font-semibold text-[#587E67] bg-white outline-none"
                       >
-                        <option value="">Select Loksabha</option>
+                        <option value="">{language === "hi" ? "लोकसभा क्षेत्र चुनें" : "Select a Lok Sabha constituency"}</option>
                         {loksabhas.map((l: any) => (
                           <option key={l.id} value={l.id}>{getTranslation(l.name, language)}</option>
                         ))}
@@ -1112,14 +1114,15 @@ const JoinPageContent = () => {
                     </div>
 
                     <div>
-                      <FormFieldLabel required>Vidhansabha</FormFieldLabel>
+                      <FormFieldLabel htmlFor="member-vidhan-sabha" required>{language === "hi" ? "विधानसभा क्षेत्र" : "Vidhan Sabha constituency"}</FormFieldLabel>
                       <select
+                        id="member-vidhan-sabha" aria-required="true"
                         value={formData.vidhansabhaId}
                         onChange={handleVidhansabhaChange}
                         disabled={!formData.loksabhaId || locLoading.vidhansabhas}
                         className="w-full h-[46px] rounded-[10px] border border-[#DDEEE4] px-4 font-semibold text-[#587E67] bg-white outline-none"
                       >
-                        <option value="">Select Vidhansabha</option>
+                        <option value="">{language === "hi" ? "विधानसभा क्षेत्र चुनें" : "Select a Vidhan Sabha constituency"}</option>
                         {vidhansabhas.map((v: any) => (
                           <option key={v.id} value={v.id}>{getTranslation(v.name, language)}</option>
                         ))}
@@ -1128,14 +1131,15 @@ const JoinPageContent = () => {
                   </div>
 
                   <div>
-                    <FormFieldLabel required>Local area (Ward / Village)</FormFieldLabel>
+                    <FormFieldLabel htmlFor="member-locality" required>{language === "hi" ? "स्थानीय क्षेत्र (वार्ड / गाँव)" : "Local area (ward or village)"}</FormFieldLabel>
                     <select
+                      id="member-locality" aria-required="true"
                       value={formData.localUnitId}
                       onChange={(e) => setFormData({ ...formData, localUnitId: e.target.value })}
                       disabled={!formData.vidhansabhaId || locLoading.localUnits}
                       className="w-full h-[46px] rounded-[10px] border border-[#DDEEE4] px-4 font-semibold text-[#587E67] bg-white outline-none"
                     >
-                      <option value="">Select Local area (Ward/Village)</option>
+                      <option value="">{language === "hi" ? "वार्ड या गाँव चुनें" : "Select a ward or village"}</option>
                       {localUnits.map((u: any) => (
                         <option key={u.id} value={u.id}>{getTranslation(u.name, language)}{u.type ? ` (${u.type})` : ''}</option>
                       ))}
@@ -1148,7 +1152,7 @@ const JoinPageContent = () => {
                       onClick={() => setShowReferralInput(true)}
                       className="text-left text-[#0D5229] text-sm font-semibold hover:underline"
                     >
-                      + I have a referral code
+                      {language === "hi" ? "+ मेरे पास रेफ़रल कोड है" : "+ I have a referral code"}
                     </button>
                   ) : (
                     <input
@@ -1156,11 +1160,13 @@ const JoinPageContent = () => {
                       value={formData.referralCode}
                       onChange={(e) => setFormData({ ...formData, referralCode: e.target.value.toUpperCase() })}
                       className="w-full h-[46px] rounded-[10px] border border-[#DDEEE4] px-4 font-semibold text-[#04330B] outline-none uppercase"
-                      placeholder="Referral Code (Optional)"
+                      aria-label={language === "hi" ? "रेफ़रल कोड" : "Referral code"}
+                      placeholder={language === "hi" ? "रेफ़रल कोड (वैकल्पिक)" : "Referral code (optional)"}
                       autoComplete="off"
                     />
                   )}
 
+                  <RegistrationPrivacyNotice />
                   <button
                     type="button"
                     onClick={handleSendOtp}
@@ -1170,8 +1176,8 @@ const JoinPageContent = () => {
                     {loading ? t.joinPage.wizard.sending : t.joinPage.wizard.sendOtp}
                   </button>
 
-                  {apiError && <div className="text-center text-[12px] text-red-500 font-semibold">{apiError}</div>}
-                  {otpError && <div className="text-center text-[12px] text-red-500 font-semibold">{otpError}</div>}
+                  {apiError && <div role="alert" className="text-center text-[12px] text-red-500 font-semibold">{apiError}</div>}
+                  {otpError && <div role="alert" className="text-center text-[12px] text-red-500 font-semibold">{otpError}</div>}
                 </form>
               </div>
             )}
@@ -1199,6 +1205,8 @@ const JoinPageContent = () => {
 
                 <div className="mt-6 flex items-center justify-center">
                   <input
+                    aria-label={language === "hi" ? "वन-टाइम पासवर्ड" : "One-time password"}
+                    autoComplete="one-time-code"
                     value={otp}
                     onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     inputMode="numeric"
@@ -1207,7 +1215,7 @@ const JoinPageContent = () => {
                   />
                 </div>
 
-                {otpError && <div className="mt-3 text-[12px] text-red-500 font-semibold">{otpError}</div>}
+                {otpError && <div role="alert" className="mt-3 text-[12px] text-red-500 font-semibold">{otpError}</div>}
                 <button
                   type="button"
                   onClick={handleVerifyOtp}
@@ -1426,7 +1434,7 @@ const JoinPageContent = () => {
             )}
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 

@@ -12,8 +12,8 @@ import { SITE_DETAILS } from "../lib/siteDetails";
 
 type DisclosureType = "audit" | "eci" | "criminal";
 
-const SocialIcon = ({ Icon, href }: { Icon: LucideIcon, href: string }) => (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="w-[48px] h-[48px] rounded-[8px] border border-[#E4F2EA] bg-white p-[12px] flex items-center justify-center text-[#04330B] hover:bg-[#EAF7EE] transition-colors cursor-pointer">
+const SocialIcon = ({ Icon, href, label }: { Icon: LucideIcon, href: string, label: string }) => (
+    <a aria-label={label} href={href} target="_blank" rel="noopener noreferrer" className="w-[48px] h-[48px] rounded-[8px] border border-[#E4F2EA] bg-white p-[12px] flex items-center justify-center text-[#04330B] hover:bg-[#EAF7EE] transition-colors cursor-pointer">
         <Icon size={24} strokeWidth={1.5} />
     </a>
 );
@@ -81,12 +81,12 @@ export const Footer = () => {
 
                         <div className="flex flex-nowrap gap-[8px]">
                             {[
-                                { Icon: Youtube, href: "https://www.youtube.com/channel/UCI6LEG8xFb2EvwvyG4qnwGg" },
-                                { Icon: Facebook, href: "https://www.facebook.com/peoplesgreen" },
-                                { Icon: Instagram, href: "https://www.instagram.com/drsudhanshu_green/?__pwa=1#" },
-                                { Icon: X, href: "https://x.com/drsudhanshupgp" }
+                                { Icon: Youtube, label: "YouTube", href: "https://www.youtube.com/channel/UCI6LEG8xFb2EvwvyG4qnwGg" },
+                                { Icon: Facebook, label: "Facebook", href: "https://www.facebook.com/peoplesgreen" },
+                                { Icon: Instagram, label: "Instagram", href: "https://www.instagram.com/drsudhanshu_green/?__pwa=1#" },
+                                { Icon: X, label: "X", href: "https://x.com/drsudhanshupgp" }
                             ].map((social, i) => (
-                                <SocialIcon key={i} Icon={social.Icon} href={social.href} />
+                                <SocialIcon key={i} label={social.label} Icon={social.Icon} href={social.href} />
                             ))}
                         </div>
                     </div>
@@ -190,7 +190,7 @@ export const Footer = () => {
 
             <div className="mt-12 bg-[#04330B] text-white lg:mt-16">
                 <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-5 px-4 py-7 lg:px-8">
-                    <nav aria-label="Legal and policy links" className="flex flex-wrap items-center gap-y-3">
+                    <nav aria-label={language === "hi" ? "नियम और नीतियाँ" : "Legal and policy links"} className="flex flex-wrap items-center gap-y-3">
                         {[
                             { label: language === "hi" ? "गोपनीयता नीति" : "Privacy Policy", href: "/privacy-policy" },
                             { label: language === "hi" ? "नियम और शर्तें" : "Terms & Conditions", href: "/terms-and-conditions" },
@@ -234,7 +234,7 @@ export const Footer = () => {
                             type="button"
                             onClick={() => setIsModalOpen(false)}
                             className="absolute top-4 right-4 text-gray-500 hover:text-black transition-colors"
-                            aria-label="Close document year selection"
+                            aria-label={language === "hi" ? "दस्तावेज़ चयन बंद करें" : "Close document selection"}
                         >
                             <X size={24} />
                         </button>

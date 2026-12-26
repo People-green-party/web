@@ -273,7 +273,7 @@ export default function UnionPage() {
     <div className="min-h-screen bg-white text-gray-800 antialiased font-['Familjen_Grotesk'] pt-[70px] lg:pt-[92px]">
       <Navbar />
 
-      <main>
+      <div>
         {/* HERO */}
         <section className="relative overflow-hidden bg-[#041E14] text-white">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_65%_55%_at_78%_42%,rgba(0,217,95,0.2),transparent_55%),linear-gradient(115deg,#041E14_0%,#0B2F1F_55%,#041E14_100%)]" />
@@ -494,7 +494,7 @@ export default function UnionPage() {
             </div>
           </div>
         </section>
-      </main>
+      </div>
 
       <Footer />
 

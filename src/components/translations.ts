@@ -49,10 +49,10 @@ export const translations = {
             }
         ],
         quickLinks: [
-            { title: "Join the New Era\nof Politics", path: "/constitution" },
-            { title: "Our New Rajasthan Bill Will Change the World", path: "/join" },
-            { title: "War on Corruption\nHonest Government", path: "/donation" },
-            { title: "Nature Conservation\nProtection of Humanity", path: "/about" },
+            { title: "Join the New Era\nof Politics", path: "/join" },
+            { title: "Our New Rajasthan Bill Will Change the World", path: "/rajasthan-bill" },
+            { title: "War on Corruption\nHonest Government", path: "/corruption-free" },
+            { title: "Nature Conservation\nProtection of Humanity", path: "/nature-conservation" },
             { title: "A Small Donation\nBoon for Change", path: "/donation" }
         ],
         visionSection: {
@@ -72,7 +72,7 @@ export const translations = {
             title: "Jaipur Vision",
             desc: "Together, we can make Jaipur a model of sustainable development and ecological harmony. Join our green movement today.",
             cards: [
-                { title: "New farming capable farmer", desc: "Assist patients in recovering from injuries and surgeries." },
+                { title: "Modern farming, empowered farmers", desc: "Support farmers in adopting modern farming methods." },
                 { title: "Sustainable Use and Conservation", desc: "Ensuring balanced development while protecting nature." },
                 { title: "Control Over Population Growth", desc: "Ensuring a Balanced Future Through Population Control." },
                 { title: "Safe & Empowered Women", desc: "Ensuring safety and equal opportunities for women in all sectors." }
@@ -350,10 +350,10 @@ export const translations = {
             }
         ],
         quickLinks: [
-            { title: "नए युग की राजनीति\nसे जुड़िए", path: "/constitution" },
-            { title: "हमारा नया राजस्थान बिल, बदलेगा दुनिया", path: "/join" },
-            { title: "करप्शन पर वर चाहिए ईमानदार सरकार", path: "/donation" },
-            { title: "प्रकृति का संरक्षण मानवता की रक्षा", path: "/about" },
+            { title: "नए युग की राजनीति\nसे जुड़िए", path: "/join" },
+            { title: "हमारा नया राजस्थान बिल, बदलेगा दुनिया", path: "/rajasthan-bill" },
+            { title: "करप्शन पर वार, चाहिए ईमानदार सरकार", path: "/corruption-free" },
+            { title: "प्रकृति का संरक्षण मानवता की रक्षा", path: "/nature-conservation" },
             { title: "थोड़ा सा दान बदलाव के लिए वरदान", path: "/donation" }
         ],
         visionSection: {
@@ -373,7 +373,7 @@ export const translations = {
             title: "जयपुर विजन",
             desc: "साथ मिलकर, हम जयपुर को सतत विकास और पारिस्थितिक संतुलन का एक मॉडल बना सकते हैं। आज ही हमारे हरित आंदोलन में शामिल हों।",
             cards: [
-                { title: "नई खेती में सक्षम किसान", desc: "चोटों और सर्जरी से उबरने में रोगियों की सहायता करें।" },
+                { title: "नई खेती में सक्षम किसान", desc: "किसानों को खेती के आधुनिक तरीके अपनाने में मदद करें।" },
                 { title: "प्राकृतिक संसाधनों का संरक्षण", desc: "प्रकृति की रक्षा करते हुए संतुलित विकास सुनिश्चित करना।" },
                 { title: "जनसंख्या वृद्धि पर नियंत्रण", desc: "जनसंख्या नियंत्रण के माध्यम से एक संतुलित भविष्य सुनिश्चित करना।" },
                 { title: "सुरक्षित और सशक्त महिलाएं", desc: "सभी क्षेत्रों में महिलाओं के लिए सुरक्षा और समान अवसर सुनिश्चित करना।" }
@@ -554,7 +554,7 @@ export const translations = {
         },
         heroTagline: "अब जनता का मोर्चा पराजित करेगा बेईमानों को",
         visionJAIPUR2040: {
-            title: "विजन जयपुर 2040",
+            title: "विज़न जयपुर 2040",
             sub: "गुलाबी नगरी को बदलने के लिए 50 विचार",
             desc: "एक स्थायी, समावेशी और विश्व स्तर पर प्रशंसित जयपुर के लिए एक ब्लूप्रिंट।"
         },

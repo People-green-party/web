@@ -53,7 +53,7 @@ export default function FindMyReceiptPage() {
     } catch { setMessage(hi ? 'अभी अनुरोध पूरा नहीं हो सका। कृपया बाद में प्रयास करें या सहायता से संपर्क करें।' : 'The request could not be completed. Please try later or contact support.'); }
     finally { sending.current = false; setBusy(false); }
   }
-  return <div className="min-h-screen bg-[#F5F9F6] pt-[110px] text-[#04330B]"><Navbar /><main className="mx-auto max-w-2xl px-4 py-12"><section className="rounded-3xl border bg-white p-6 sm:p-10">
+  return <div className="min-h-screen bg-[#F5F9F6] pt-[110px] text-[#04330B]"><Navbar /><div className="mx-auto max-w-2xl px-4 py-12"><section className="rounded-3xl border bg-white p-6 sm:p-10">
     <h1 className="text-3xl font-bold">{hi ? 'अपनी रसीद प्राप्त करें' : 'Find My Receipt'}</h1>
     <p className="mt-3">{hi ? 'लॉगिन या खाता आवश्यक नहीं है। केवल सत्यापित वास्तविक योगदान की रसीद मिल सकती है।' : 'No account or login is required. Receipts are available only for verified live donations.'}</p>
     {checking ? <p role="status" className="mt-5">{hi ? 'रसीद की जाँच हो रही है…' : 'Checking your receipt…'}</p> : null}
@@ -65,5 +65,5 @@ export default function FindMyReceiptPage() {
       <div><label htmlFor="receipt-reference" className="block font-semibold">{hi ? 'ऑर्डर या भुगतान संदर्भ' : 'Order or payment reference'}</label><input id="receipt-reference" required maxLength={80} pattern="[A-Za-z0-9_-]+" value={reference} onChange={e => setReference(e.target.value)} className="mt-2 w-full rounded-lg border p-3" /></div>
       <button disabled={busy || recoveryAvailable !== true} className="rounded-lg bg-[#04330B] px-5 py-3 font-bold text-white disabled:opacity-50">{busy ? (hi ? 'भेजा जा रहा है…' : 'Requesting…') : (hi ? 'सुरक्षित रसीद लिंक भेजें' : 'Email my receipt link')}</button>
     </form>}<p role="status" aria-live="polite" className="mt-5">{message}</p><p className="mt-6 text-sm">{hi ? 'यदि ईमेल नहीं दिया था या संदर्भ खो गया है, तो सहायता से संपर्क करें।' : 'If you did not provide an email or have lost your reference, contact support.'} <a className="underline" href="mailto:partypeoplesgreen@gmail.com">partypeoplesgreen@gmail.com</a></p><Link className="mt-5 inline-block underline" href="/donation">{hi ? 'योगदान पृष्ठ' : 'Donation page'}</Link>
-  </section></main><Footer /></div>;
+  </section></div><Footer /></div>;
 }

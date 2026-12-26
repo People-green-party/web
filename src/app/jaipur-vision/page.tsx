@@ -43,7 +43,7 @@ const JaipurVisionContent = () => {
         <div className="bg-white min-h-screen flex flex-col font-sans">
             <Navbar />
 
-            <main className="flex-1 mt-[70px] lg:mt-[90px]">
+            <div className="flex-1 mt-[70px] lg:mt-[90px]">
                 {/* Hero Section */}
                 <section className="relative w-full h-[400px] lg:h-[500px] flex items-center justify-center bg-[#04330B] overflow-hidden">
                     <div className="absolute inset-0 opacity-40">
@@ -98,7 +98,7 @@ const JaipurVisionContent = () => {
                         Join Us <ArrowRight />
                     </Link>
                 </section>
-            </main>
+            </div>
 
             <Footer />
         </div>

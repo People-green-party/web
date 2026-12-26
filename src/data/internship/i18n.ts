@@ -312,14 +312,14 @@ export const internshipI18n = {
       titleOtp: "Verify OTP",
       titleSetPin: "Create Login PIN",
       subtitle:
-        "Login with the mobile number and PIN from your internship application. You'll see status, classes, and tasks in your dashboard.",
+        "Log in with the mobile number and PIN from your internship application. You'll see status, classes, and tasks in your dashboard.",
       mobile: "Mobile number",
       mobilePh: "10-digit mobile",
       pin: "Login PIN",
       showPin: "Show PIN",
       hidePin: "Hide PIN",
       forgot: "Forgot PIN? / First-time set PIN",
-      login: "Login to dashboard",
+      login: "Log in to the dashboard",
       loggingIn: "Logging in…",
       sendOtp: "Send OTP",
       sending: "Sending…",
@@ -478,8 +478,8 @@ export const internshipI18n = {
     hero: {
       tag: "पीजीपी इंटर्नशिप",
       titlePre: "सीखो।",
-      titleHighlight: "लीड।",
-      titlePost: "बनाओ।",
+      titleHighlight: "नेतृत्व करो।",
+      titlePost: "बदलाव लाओ।",
       subtitle: "असली इंटर्नशिप से कौशल बनाएँ।",
       description:
         "एक दो-सप्ताह का इंटर्नशिप कार्यक्रम जहाँ आप वास्तविक परियोजनाओं पर काम करते हैं, व्यावहारिक कौशल सीखते हैं, अपना पोर्टफोलियो बनाते हैं और पेशेवर प्रमाणपत्र प्राप्त करते हैं।",

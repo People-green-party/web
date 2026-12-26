@@ -209,12 +209,7 @@ export async function fetchApi(endpoint: string, options: FetchApiOptions = {}) 
 
             // Only log non-401 errors (401 is expected for unauthenticated users on public pages)
             if (response.status !== 401 && !suppressErrorLog) {
-                console.error(`[API Error] ${response.status} ${response.statusText}`, {
-                    url,
-                    endpoint,
-                    errorMsg,
-                    data
-                });
+                console.error(`[API Error] HTTP ${response.status}`);
             }
 
             throw new ApiRequestError(friendly, response.status, data);
@@ -240,7 +235,7 @@ export async function fetchApi(endpoint: string, options: FetchApiOptions = {}) 
 
         const detailedError = `Network error calling backend. Please check your internet connection.`;
         if (!suppressErrorLog) {
-            console.error(`[Network Error] Failed to reach ${url}:`, error);
+            console.error('[Network Error] Failed to reach the API.');
         }
         throw new Error(detailedError);
     }

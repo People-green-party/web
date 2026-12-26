@@ -1,5 +1,6 @@
 "use client";
 
+import { RegistrationPrivacyNotice } from "@/components/RegistrationPrivacyNotice";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -84,7 +85,7 @@ export default function InternshipApplyPage() {
 
       if (res?.access_token) {
         const { setInternSession } = await import("@/lib/internApi");
-        setInternSession(res.access_token, res.application);
+        setInternSession(res.access_token);
       }
 
       setApplicationId(res?.application?.id ?? null);
@@ -125,7 +126,7 @@ export default function InternshipApplyPage() {
   return (
     <InternshipShell>
       <div className="w-full bg-[#F7FCF9] text-gray-800 flex flex-col items-center font-['Familjen_Grotesk']">
-        <main className="w-full max-w-[1200px] px-4 lg:px-8 mt-[28px] mb-12 lg:mb-24 flex flex-col items-center">
+        <div className="w-full max-w-[1200px] px-4 lg:px-8 mt-[28px] mb-12 lg:mb-24 flex flex-col items-center">
           <h1 className="text-center font-semibold text-[28px] lg:text-[44px] leading-tight tracking-[-0.3px] text-[#04330B] max-w-[880px] flex flex-col gap-3 lg:gap-2">
             {a.heroTitle.split("\n").map((line: string, index: number) => (
               <span key={index}>{line}</span>
@@ -197,8 +198,9 @@ export default function InternshipApplyPage() {
                     <form className="space-y-6" onSubmit={onSubmit}>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                          <FormFieldLabel required>{a.fields.fullName}</FormFieldLabel>
+                          <FormFieldLabel htmlFor="intern-name" required>{a.fields.fullName}</FormFieldLabel>
                           <input
+                            id="intern-name"
                             type="text"
                             name="fullName"
                             required
@@ -211,8 +213,9 @@ export default function InternshipApplyPage() {
                           />
                         </div>
                         <div>
-                          <FormFieldLabel required>{a.fields.email}</FormFieldLabel>
+                          <FormFieldLabel htmlFor="intern-email" required>{a.fields.email}</FormFieldLabel>
                           <input
+                            id="intern-email"
                             type="email"
                             name="email"
                             required
@@ -228,12 +231,13 @@ export default function InternshipApplyPage() {
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                          <FormFieldLabel required>{a.fields.phone}</FormFieldLabel>
+                          <FormFieldLabel htmlFor="intern-mobile" required>{a.fields.phone}</FormFieldLabel>
                           <div className="grid grid-cols-[70px_1fr] gap-3 min-w-0">
                             <div className="h-[46px] rounded-[10px] border border-[#DDEEE4] px-3 flex items-center justify-center font-semibold text-[#587E67] bg-white">
                               +91
                             </div>
                             <input
+                              id="intern-mobile"
                               type="tel"
                               name="phone"
                               required
@@ -257,8 +261,9 @@ export default function InternshipApplyPage() {
                           </div>
                         </div>
                         <div>
-                          <FormFieldLabel required>{a.fields.city}</FormFieldLabel>
+                          <FormFieldLabel htmlFor="intern-city" required>{a.fields.city}</FormFieldLabel>
                           <input
+                            id="intern-city"
                             type="text"
                             name="city"
                             required
@@ -274,8 +279,9 @@ export default function InternshipApplyPage() {
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                          <FormFieldLabel>{a.fields.college}</FormFieldLabel>
+                          <FormFieldLabel htmlFor="intern-college">{a.fields.college}</FormFieldLabel>
                           <input
+                            id="intern-college"
                             type="text"
                             name="college"
                             disabled={submitting}
@@ -286,8 +292,9 @@ export default function InternshipApplyPage() {
                           />
                         </div>
                         <div className="relative">
-                          <FormFieldLabel required>{a.fields.selectDepartment}</FormFieldLabel>
+                          <FormFieldLabel htmlFor="intern-department" required>{a.fields.selectDepartment}</FormFieldLabel>
                           <select
+                            id="intern-department"
                             name="department"
                             required
                             disabled={submitting}
@@ -316,8 +323,9 @@ export default function InternshipApplyPage() {
                       </div>
 
                       <div className="relative">
-                        <FormFieldLabel required>{a.fields.mode}</FormFieldLabel>
+                        <FormFieldLabel htmlFor="intern-mode" required>{a.fields.mode}</FormFieldLabel>
                         <select
+                          id="intern-mode"
                           name="mode"
                           required
                           disabled={submitting}
@@ -339,8 +347,9 @@ export default function InternshipApplyPage() {
                       </div>
 
                       <div>
-                        <FormFieldLabel required>{a.fields.motivation}</FormFieldLabel>
+                        <FormFieldLabel htmlFor="intern-motivation" required>{a.fields.motivation}</FormFieldLabel>
                         <textarea
+                          id="intern-motivation"
                           name="motivation"
                           required
                           rows={4}
@@ -353,6 +362,7 @@ export default function InternshipApplyPage() {
                         />
                       </div>
 
+                      <RegistrationPrivacyNotice />
                       <button
                         type="submit"
                         disabled={submitting}
@@ -378,7 +388,7 @@ export default function InternshipApplyPage() {
               )}
             </div>
           </section>
-        </main>
+        </div>
       </div>
     </InternshipShell>
   );

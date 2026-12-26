@@ -1,5 +1,6 @@
 "use client";
 
+import { RegistrationPrivacyNotice } from "@/components/RegistrationPrivacyNotice";
 import React, { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Navbar } from "../../../components/Navbar";
@@ -408,7 +409,7 @@ function YouthJoinPageInner() {
 
       const { data: authUserData, error: authUserError } = await supabase.auth.getUser();
       if (authUserError) {
-        console.warn('Could not fetch Supabase user after OTP verification:', authUserError.message);
+        console.warn('Could not fetch Supabase user after OTP verification');
       }
 
       const fullName = `${formData.firstName.trim()} ${formData.lastName.trim()}`.trim();
@@ -526,7 +527,7 @@ function YouthJoinPageInner() {
   return (
     <div className="min-h-screen bg-[#F7FCF9] text-[#04330B] font-['Familjen_Grotesk'] pt-[70px] lg:pt-[92px]">
       <Navbar />
-      <main className="mx-auto w-full max-w-[1200px] px-4 py-10 lg:px-8 lg:py-14">
+      <div className="mx-auto w-full max-w-[1200px] px-4 py-10 lg:px-8 lg:py-14">
         <div className="mx-auto max-w-[880px] text-center">
           <p className="text-xs font-black uppercase tracking-[.24em] text-[#16A34A]">ZINDA YOUTH</p>
           <h1 className="mt-3 text-[30px] font-bold leading-tight tracking-[-.03em] text-[#04330B] lg:text-[44px]">{t.wizard.step1Title}</h1>
@@ -571,8 +572,9 @@ function YouthJoinPageInner() {
               <form onSubmit={handleSendOtp} className="mt-8 space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <FormFieldLabel required className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.firstName}</FormFieldLabel>
+                    <FormFieldLabel htmlFor="youth-first" required className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.firstName}</FormFieldLabel>
                     <input
+                      id="youth-first"
                       type="text"
                       required
                       value={formData.firstName}
@@ -582,8 +584,9 @@ function YouthJoinPageInner() {
                     />
                   </div>
                   <div>
-                    <FormFieldLabel required className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.lastName}</FormFieldLabel>
+                    <FormFieldLabel htmlFor="youth-last" required className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.lastName}</FormFieldLabel>
                     <input
+                      id="youth-last"
                       type="text"
                       required
                       value={formData.lastName}
@@ -595,12 +598,13 @@ function YouthJoinPageInner() {
                 </div>
 
                 <div>
-                  <FormFieldLabel required className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.mobileNumber}</FormFieldLabel>
+                  <FormFieldLabel htmlFor="youth-mobile" required className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.mobileNumber}</FormFieldLabel>
                   <div className="flex gap-2">
                     <div className="flex h-[46px] items-center rounded-[10px] border border-[#DDEEE4] bg-[#F5FBF7] px-4 font-semibold text-[#587E67]">
                       +91
                     </div>
                     <input
+                      id="youth-mobile"
                       type="tel"
                       required
                       maxLength={10}
@@ -619,8 +623,9 @@ function YouthJoinPageInner() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.referralCode}</label>
+                  <label htmlFor="youth-referral" className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.referralCode}</label>
                   <input
+                    id="youth-referral"
                     type="text"
                     value={formData.referralCode}
                     onChange={(e) => setFormData({ ...formData, referralCode: e.target.value.toUpperCase() })}
@@ -629,6 +634,7 @@ function YouthJoinPageInner() {
                   />
                 </div>
 
+                <RegistrationPrivacyNotice />
                 <button
                   type="submit"
                   disabled={loading}
@@ -657,9 +663,10 @@ function YouthJoinPageInner() {
 
               <form onSubmit={handleVerifyOtp} className="mt-8 space-y-6">
                 <div>
-                  <FormFieldLabel required className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.otpLabel}</FormFieldLabel>
+                  <FormFieldLabel htmlFor="youth-otp" required className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.otpLabel}</FormFieldLabel>
                   <div className="flex gap-2">
                     <input
+                      id="youth-otp"
                       type={showOtp ? 'text' : 'password'}
                       required
                       maxLength={6}
@@ -715,8 +722,9 @@ function YouthJoinPageInner() {
               <form onSubmit={handleRegister} className="mt-8 space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <FormFieldLabel required className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.ageGroup}</FormFieldLabel>
+                    <FormFieldLabel htmlFor="youth-age" required className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.ageGroup}</FormFieldLabel>
                     <select
+                      id="youth-age"
                       required
                       value={formData.youthAgeGroup}
                       onChange={(e) => setFormData({ ...formData, youthAgeGroup: e.target.value })}
@@ -729,8 +737,9 @@ function YouthJoinPageInner() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.gender}</label>
+                    <label htmlFor="youth-gender" className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.gender}</label>
                     <select
+                      id="youth-gender"
                       value={formData.gender}
                       onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
                       className="w-full h-[46px] rounded-[10px] border border-[#DDEEE4] px-4 font-semibold text-[#587E67] bg-white outline-none focus:border-[#16A34A]"
@@ -746,8 +755,9 @@ function YouthJoinPageInner() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <FormFieldLabel required className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.joinAs}</FormFieldLabel>
+                    <FormFieldLabel htmlFor="youth-member-type" required className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.joinAs}</FormFieldLabel>
                     <select
+                      id="youth-member-type"
                       required
                       value={formData.memberType}
                       onChange={(e) => setFormData({ ...formData, memberType: e.target.value })}
@@ -767,8 +777,9 @@ function YouthJoinPageInner() {
                     </select>
                   </div>
                   <div>
-                    <FormFieldLabel required className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.workOn}</FormFieldLabel>
+                    <FormFieldLabel htmlFor="youth-track" required className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.workOn}</FormFieldLabel>
                     <select
+                      id="youth-track"
                       required
                       value={formData.track}
                       onChange={(e) => setFormData({ ...formData, track: e.target.value })}
@@ -789,8 +800,9 @@ function YouthJoinPageInner() {
                 </div>
 
                 <div>
-                  <FormFieldLabel required className="block text-sm font-bold text-[#04330B] mb-2">{getCampusLabel()}</FormFieldLabel>
+                  <FormFieldLabel htmlFor="youth-campus" required className="block text-sm font-bold text-[#04330B] mb-2">{getCampusLabel()}</FormFieldLabel>
                   <input
+                    id="youth-campus"
                     type="text"
                     required
                     value={formData.campusName}
@@ -801,8 +813,9 @@ function YouthJoinPageInner() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.courseClass}</label>
+                  <label htmlFor="youth-course" className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.courseClass}</label>
                   <input
+                    id="youth-course"
                     type="text"
                     autoComplete="off"
                     value={formData.courseOrClass}
@@ -814,10 +827,11 @@ function YouthJoinPageInner() {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-sm font-bold text-[#04330B] mb-2">
+                    <label htmlFor="youth-district" className="block text-sm font-bold text-[#04330B] mb-2">
                       {t.wizard.district} <span className="text-[#D93025]" aria-hidden="true">*</span>
                     </label>
                     <input
+                      id="youth-district"
                       type="text"
                       required
                       value={formData.district}
@@ -827,8 +841,9 @@ function YouthJoinPageInner() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.ward}</label>
+                    <label htmlFor="youth-ward" className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.ward}</label>
                     <input
+                      id="youth-ward"
                       type="text"
                       value={formData.ward}
                       onChange={(e) => setFormData({ ...formData, ward: e.target.value })}
@@ -837,8 +852,9 @@ function YouthJoinPageInner() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.village}</label>
+                    <label htmlFor="youth-village" className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.village}</label>
                     <input
+                      id="youth-village"
                       type="text"
                       value={formData.village}
                       onChange={(e) => setFormData({ ...formData, village: e.target.value })}
@@ -850,8 +866,9 @@ function YouthJoinPageInner() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.optionalInstagram}</label>
+                    <label htmlFor="youth-instagram" className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.optionalInstagram}</label>
                     <input
+                      id="youth-instagram"
                       type="text"
                       value={formData.instagramId}
                       onChange={(e) => setFormData({ ...formData, instagramId: e.target.value })}
@@ -860,8 +877,9 @@ function YouthJoinPageInner() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.optionalWhatsapp}</label>
+                    <label htmlFor="youth-whatsapp" className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.optionalWhatsapp}</label>
                     <input
+                      id="youth-whatsapp"
                       type="tel"
                       value={formData.whatsappNumber}
                       onChange={(e) => setFormData({ ...formData, whatsappNumber: e.target.value })}
@@ -872,11 +890,12 @@ function YouthJoinPageInner() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.skills}</label>
-                  <div className="flex flex-wrap gap-2 mt-2">
+                  <span id="youth-skills" className="block text-sm font-bold text-[#04330B] mb-2">{t.wizard.skills}</span>
+                  <div role="group" aria-labelledby="youth-skills" className="flex flex-wrap gap-2 mt-2">
                     {SKILLS_LIST.map((skill) => (
                       <button
                         key={skill.value}
+                        aria-pressed={formData.youthSkills.includes(skill.value)}
                         type="button"
                         onClick={() => toggleSkill(skill.value)}
                         className={`px-4 py-2 rounded-full text-sm font-bold transition-colors ${
@@ -946,7 +965,7 @@ function YouthJoinPageInner() {
             </div>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

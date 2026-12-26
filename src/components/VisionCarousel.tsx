@@ -13,7 +13,7 @@ import {
     Paintbrush, Building, Siren, Briefcase, Globe, Bus,
     Moon, Gift, Handshake, Calendar, FileText, Sparkles
 } from 'lucide-react';
-import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ArrowRight, Pause, Play } from 'lucide-react';
 import ScrollReveal from '@/components/ScrollReveal';
 
 const VisionCarousel = ({ language }: { language: string }) => {
@@ -670,6 +670,7 @@ const VisionCarousel = ({ language }: { language: string }) => {
                     {/* Button */}
                     <div className={`mt-auto transition-all duration-300 ${isActive ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-4 pointer-events-none'}`}>
                         <Link
+                            tabIndex={isActive ? 0 : -1}
                             href="/vision/jaipur-2040"
                             className="inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-[#0D5229] hover:bg-[#04330B] text-white font-['Familjen_Grotesk'] font-semibold text-sm transition-colors shadow-lg shadow-green-900/20"
                         >
@@ -682,6 +683,7 @@ const VisionCarousel = ({ language }: { language: string }) => {
     };
 
     const [activeIndex, setActiveIndex] = useState(visionPoints.length * 100);
+    const [paused, setPaused] = useState(false);
     const [isAutoPlaying, setIsAutoPlaying] = useState(true);
     const [isMobile, setIsMobile] = useState(false);
     const autoplayTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -758,17 +760,17 @@ const VisionCarousel = ({ language }: { language: string }) => {
     };
 
     useEffect(() => {
-        if (!isAutoPlaying) return;
+        if (paused || !isAutoPlaying) return;
         const interval = setInterval(handleNext, 4000);
         return () => clearInterval(interval);
-    }, [isAutoPlaying]);
+    }, [isAutoPlaying, paused]);
 
     return (
         <section className="relative z-10 bg-white w-full flex flex-col items-center pt-[30px] lg:pt-[50px] pb-[60px] lg:pb-[100px] overflow-hidden">
             <div className="text-center mb-12 px-4">
                 <ScrollReveal animation="fade-up" duration={800}>
                     <h2 className="font-['Familjen_Grotesk'] font-bold text-[24px] md:text-[32px] lg:text-[48px] leading-tight text-[#04330B] mb-4 uppercase max-w-4xl mx-auto">
-                        {language === 'hi' ? 'विजन जयपुर 2040' : 'VISION JAIPUR 2040'}
+                        {language === 'hi' ? 'विज़न जयपुर 2040' : 'VISION JAIPUR 2040'}
                     </h2>
                 </ScrollReveal>
                 <ScrollReveal animation="fade-up" duration={800} delay={200}>
@@ -785,18 +787,30 @@ const VisionCarousel = ({ language }: { language: string }) => {
             >
                 {/* Navigation Buttons (Desktop) */}
                 <button
+                    aria-label={language === "hi" ? "पिछला विचार" : "Previous idea"}
                     onClick={handleUserPrev}
                     className="hidden lg:flex absolute left-8 z-40 w-12 h-12 bg-white/80 border border-gray-200 rounded-full items-center justify-center text-[#0D5229] hover:bg-[#0D5229] hover:text-white transition-all shadow-lg hover:scale-110"
                 >
                     <ChevronLeft size={24} />
                 </button>
                 <button
+                    aria-label={language === "hi" ? "अगला विचार" : "Next idea"}
                     onClick={handleUserNext}
                     className="hidden lg:flex absolute right-8 z-40 w-12 h-12 bg-white/80 border border-gray-200 rounded-full items-center justify-center text-[#0D5229] hover:bg-[#0D5229] hover:text-white transition-all shadow-lg hover:scale-110"
                 >
                     <ChevronRight size={24} />
                 </button>
 
+                <button
+                    type="button"
+                    className="absolute right-4 -top-10 z-40 flex h-10 w-10 items-center justify-center rounded-full border border-[#B9D3C4] bg-white text-[#0D5229] focus-visible:ring-2"
+                    aria-label={language === "hi"
+                        ? (paused ? "विचार चलाएँ" : "विचार रोकें")
+                        : (paused ? "Play ideas" : "Pause ideas")}
+                    onClick={() => setPaused(value => !value)}
+                >
+                    {paused ? <Play aria-hidden size={18} /> : <Pause aria-hidden size={18} />}
+                </button>
                 {/* Cards Track (Absolute Layout) */}
                 <div
                     className="flex items-center justify-center w-full perspective-1000 select-none h-full"
@@ -844,6 +858,7 @@ const VisionCarousel = ({ language }: { language: string }) => {
                         return (
                             <div
                                 key={`${point.id}-${activeIndex + offset}`}
+                                aria-hidden={!isActive}
                                 className="absolute cursor-pointer"
                                 style={{
                                     transition: 'transform 800ms cubic-bezier(0.25, 1, 0.5, 1), opacity 800ms cubic-bezier(0.25, 1, 0.5, 1)',

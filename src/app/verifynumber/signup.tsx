@@ -304,7 +304,7 @@ export default function SignUpScreen() {
                             <div className="w-full flex flex-col gap-[16px]">
                                 {/* Header: Signup with */}
                                 <p className="w-full text-center font-['Familjen_Grotesk'] font-semibold text-[16px] leading-[22px] tracking-[-0.3px] text-[#04330B]">
-                                    Login with
+                                    Log in with
                                 </p>
 
                                 {/* Social Buttons Row */}

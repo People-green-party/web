@@ -267,7 +267,7 @@ export default function ZindaYouthPage() {
     <div className="min-h-screen min-w-0 overflow-x-hidden bg-white text-gray-800 antialiased font-['Familjen_Grotesk'] pt-[70px] lg:pt-[92px]">
       <Navbar />
 
-      <main>
+      <div>
         <section className="bg-[#032115] text-white pt-12 sm:pt-16 pb-20 sm:pb-28 px-6 md:px-16 relative overflow-hidden">
           <div className="absolute -top-24 -right-24 w-96 h-96 bg-[#22c55e] opacity-15 blur-[150px] rounded-full pointer-events-none" />
           <div className="absolute top-1/2 left-0 w-80 h-80 bg-[#22c55e] opacity-10 blur-[130px] rounded-full pointer-events-none" />
@@ -509,7 +509,7 @@ export default function ZindaYouthPage() {
             </div>
           </section>
         </div>
-      </main>
+      </div>
 
       <Footer />
 

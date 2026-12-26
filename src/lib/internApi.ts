@@ -1,35 +1,31 @@
 "use client";
 
 const TOKEN_KEY = "intern_access_token";
-const APP_KEY = "intern_application";
+
+function clearLegacyApplication() {
+  try {
+    window.localStorage.removeItem("intern_application");
+  } catch {
+    // Older browsers may restrict storage. Cleanup must not interrupt sign-in.
+  }
+}
 
 export function getInternToken(): string | null {
   if (typeof window === "undefined") return null;
+  clearLegacyApplication();
   return window.localStorage.getItem(TOKEN_KEY);
 }
 
-export function setInternSession(token: string, application?: unknown) {
+export function setInternSession(token: string) {
   if (typeof window === "undefined") return;
   window.localStorage.setItem(TOKEN_KEY, token);
-  if (application) {
-    window.localStorage.setItem(APP_KEY, JSON.stringify(application));
-  }
+  clearLegacyApplication();
 }
 
 export function clearInternSession() {
   if (typeof window === "undefined") return;
   window.localStorage.removeItem(TOKEN_KEY);
-  window.localStorage.removeItem(APP_KEY);
-}
-
-export function getInternApplication<T = any>(): T | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = window.localStorage.getItem(APP_KEY);
-    return raw ? (JSON.parse(raw) as T) : null;
-  } catch {
-    return null;
-  }
+  clearLegacyApplication();
 }
 
 export async function internFetch<T = any>(path: string, opts: RequestInit = {}): Promise<T> {

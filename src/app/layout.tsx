@@ -36,18 +36,12 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
   openGraph: {
     type: "website",
-    url: "/",
+    url: "./",
     siteName: "Indian Peoples Green Party",
-    title: "Indian Peoples Green Party",
-    description:
-      "Official website of the Indian Peoples Green Party: its vision, public activities, membership and programmes.",
     images: [{ url: "/PGPlogo.svg", alt: "Indian Peoples Green Party logo" }],
   },
   twitter: {
     card: "summary",
-    title: "Indian Peoples Green Party",
-    description:
-      "Official website of the Indian Peoples Green Party: its vision, public activities, membership and programmes.",
     images: ["/PGPlogo.svg"],
   },
   icons: {

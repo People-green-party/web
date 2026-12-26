@@ -162,7 +162,7 @@ export const Navbar = ({ links: customLinks, showAuthButtons = true, showProfile
 
                     <button
                         type="button"
-                        aria-label={language === 'en' ? 'Switch to Hindi' : 'Switch to English'}
+                        aria-label={language === 'en' ? 'Switch to Hindi' : 'अंग्रेज़ी में देखें'}
                         className="flex lg:hidden relative w-[50px] h-[36px] shrink-0 rounded-[8px] border border-[#B9D3C4] items-center justify-center font-bold text-[#04330B] cursor-pointer text-sm bg-white"
                         onClick={() => setLanguage(language === 'en' ? 'hi' : 'en')}
                     >
@@ -219,7 +219,9 @@ export const Navbar = ({ links: customLinks, showAuthButtons = true, showProfile
 
                     <button
                         type="button"
-                        aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+                        aria-expanded={isMenuOpen}
+                        aria-controls={isMenuOpen ? "mobile-menu" : undefined}
+                        aria-label={language === "hi" ? (isMenuOpen ? "मेन्यू बंद करें" : "मेन्यू खोलें") : (isMenuOpen ? "Close menu" : "Open menu")}
                         className="lg:hidden p-2 text-gray-700 shrink-0"
                         onClick={() => setIsMenuOpen(!isMenuOpen)}
                     >
@@ -230,7 +232,7 @@ export const Navbar = ({ links: customLinks, showAuthButtons = true, showProfile
 
             {/* Mobile Menu Dropdown */}
             {isMenuOpen && (
-                <div className="lg:hidden absolute top-full left-0 w-full bg-white border-b border-gray-100 p-4 flex flex-col gap-4 shadow-lg h-[calc(100vh-70px)] overflow-y-auto z-50">
+                <div id="mobile-menu" className="lg:hidden absolute top-full left-0 w-full bg-white border-b border-gray-100 p-4 flex flex-col gap-4 shadow-lg h-[calc(100vh-70px)] overflow-y-auto z-50">
                     {links.map((link) => {
                         const isActive = isLinkActive(link.href);
                         return (

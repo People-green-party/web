@@ -45,8 +45,8 @@ export default function GreenFundPage() {
   const heroBadgeRef = useRef<HTMLDivElement | null>(null);
 
   const [selectedOccasion, setSelectedOccasion] = useState<DedicationOccasion>("Birthday");
-  const [copiedShare, setCopiedShare] = useState(false);
-  const [badgeDonorName, setBadgeDonorName] = useState("Nature Supporter");
+  const [shareStatus, setShareStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const [badgeDonorName, setBadgeDonorName] = useState("");
   
   const heroImages = [
     { src: "/green-wall/carbon-hero-female.jpg", gender: "female" },
@@ -116,18 +116,22 @@ export default function GreenFundPage() {
     scrollToSponsor();
   };
 
-  const handleShareBadge = () => {
-    const shareText = isHi
-      ? `ग्रेट ग्रीन वॉल मिशन के बारे में जानें और पेड़ के प्रायोजन से जुड़ें:`
-      : `Explore the Great Green Wall Mission and learn how to sponsor a plant:`;
-    const shareUrl = typeof window !== "undefined" ? window.location.href : "https://peoplesgreen.org/donation/green-fund";
-
-    if (navigator.share) {
-      navigator.share({ title: "Carbon Hero · Great Green Wall", text: shareText, url: shareUrl }).catch(() => {});
-    } else {
-      navigator.clipboard?.writeText(`${shareText} ${shareUrl}`);
-      setCopiedShare(true);
-      setTimeout(() => setCopiedShare(false), 2500);
+  const handleShareLink = async () => {
+    const text = isHi
+      ? "ग्रेट ग्रीन वॉल मिशन और पौधे के प्रायोजन के बारे में जानें।"
+      : "Explore the Great Green Wall Mission and learn how to sponsor a plant.";
+    const url = new URL("/donation/green-fund", window.location.origin).href;
+    setShareStatus("idle");
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "Great Green Wall", text, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        setShareStatus("copied");
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") return;
+      setShareStatus("failed");
     }
   };
 
@@ -320,7 +324,7 @@ export default function GreenFundPage() {
                 <div className="h-px w-10 bg-[#0D3820]/20 my-2" />
                 <p className="text-[13px] text-[#3E5646] leading-relaxed">
                   {isHi
-                    ? "यह हरित दीवार दूर से देखने की चीज़ नहीं है। इसे हम सब मिलकर बड़ा सकते हैं।"
+                    ? "यह हरित दीवार दूर से देखने की चीज़ नहीं है। इसे हम सब मिलकर बढ़ा सकते हैं।"
                     : "This Green Wall isn't something to admire from a distance. It's something we can help grow, together."}
                 </p>
                 <p className="font-['Familjen_Grotesk'] font-bold text-[#04330B] text-[16.5px] sm:text-[18px] leading-snug pt-1">
@@ -783,8 +787,8 @@ export default function GreenFundPage() {
                 </p>
                 <p>
                   {isHi
-                    ? "अपना इंस्टाग्राम पोस्ट बनाइए। अपनी स्टोरी तैयार कीजिए। दोस्तों के साथ अपना योगदान साझा कीजिए।"
-                    : "Make a personalised Instagram post. Create your own Story. Share your green contribution with friends."}
+                    ? "अपना नाम लिखकर स्टोरी के लिए बैज का स्क्रीनशॉट लें। साझा करें बटन से केवल मिशन का लिंक और विवरण भेजा जाता है।"
+                    : "Personalise the preview and take a screenshot for your story. The share button sends only the mission link and description."}
                 </p>
               </div>
 
@@ -809,7 +813,7 @@ export default function GreenFundPage() {
                     <img
                       key={img.src}
                       src={img.src}
-                      alt="Official Carbon Hero Artwork"
+                      alt=""
                       className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
                         heroImageIndex === idx ? "opacity-100 scale-100" : "opacity-0 scale-105 pointer-events-none"
                       }`}
@@ -820,7 +824,7 @@ export default function GreenFundPage() {
                       {isHi ? "बैज का पूर्वावलोकन" : "BADGE PREVIEW"}
                     </span>
                     <span className="block font-black text-white text-[13px] truncate">
-                      {badgeDonorName}
+                      {badgeDonorName.trim() || (isHi ? "प्रकृति प्रेमी" : "Nature Supporter")}
                     </span>
                   </div>
                 </div>
@@ -829,29 +833,26 @@ export default function GreenFundPage() {
                 <input
                   type="text"
                   maxLength={40}
-                  value={badgeDonorName}
-                  onChange={(e) => setBadgeDonorName(e.target.value || "Nature Supporter")}
+                  value={badgeDonorName.trim() || (isHi ? "प्रकृति प्रेमी" : "Nature Supporter")}
+                  onChange={(e) => setBadgeDonorName(e.target.value)}
                   className="w-full h-9 rounded-lg bg-white/10 border border-white/20 px-3 text-center text-xs font-semibold text-white placeholder-white/40 focus:outline-none focus:border-[#C3F53C]"
-                  placeholder="Enter name on badge"
+                  aria-label={isHi ? "बैज पर नाम" : "Name on badge"}
+                  placeholder={isHi ? "बैज पर नाम लिखें" : "Enter name on badge"}
                 />
 
                 {/* Share Button */}
                 <button
                   type="button"
-                  onClick={handleShareBadge}
+                  onClick={handleShareLink}
                   className="w-full h-10 rounded-lg bg-[#C3F53C] text-[#04330B] font-bold text-xs hover:bg-[#b0e82c] transition-all flex items-center justify-center gap-2 shadow-sm"
                 >
                   <Share2 size={14} />
-                  <span>
-                    {copiedShare
-                      ? isHi
-                        ? "लिंक कॉपी हो गया!"
-                        : "Link Copied!"
-                      : isHi
-                        ? "स्टोरी पर शेयर करें"
-                        : "Share on Instagram / Story"}
-                  </span>
+                  <span>{isHi ? "मिशन का लिंक साझा करें" : "Share mission link"}</span>
                 </button>
+                <p role="status" className="text-xs empty:hidden">
+                  {shareStatus === "copied" && (isHi ? "लिंक कॉपी हो गया!" : "Link copied!")}
+                  {shareStatus === "failed" && (isHi ? "लिंक साझा नहीं हो सका। ब्राउज़र से लिंक कॉपी करें।" : "Could not share. Copy the page link from your browser.")}
+                </p>
               </div>
             </div>
 

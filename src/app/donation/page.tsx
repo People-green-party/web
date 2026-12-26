@@ -78,7 +78,7 @@ const translations = {
       amount: "Donation Amount",
       other: "Other",
       otherAmount: "Enter another amount (₹)",
-      mobileHint: "10-digit mobile number",
+      mobileHint: "10 digits",
       address: "Address",
       state: "State",
       city: "City",
@@ -131,9 +131,9 @@ const translations = {
         "तीन कोष।",
         "अनेक मिशन।"
       ],
-      subTitle: "पीपुल्स ग्रीन के राजनीतिक, पर्यावरणीय और लोकतांत्रिक जवाबदेही कार्यक्रमों के बारे में जानें।",
-      intro: "इंडियन पीपुल्स ग्रीन पार्टी तीन बुनियादी संकल्पों पर खड़ी है: स्वच्छ और जवाबदेह राजनीतिक व्यवस्था, दीर्घकालिक पर्यावरणीय पुनर्स्थापन, और संवैधानिक अधिकारों की रक्षा। पूर्ण पारदर्शिता सुनिश्चित करने के लिए आपका सहयोग तीन समर्पित कोषों में लगाया जाता है:",
-      fund1Title: "पीपुल्स ग्रीन फंड (राजनीतिक कोष)",
+      subTitle: "पीपल्स ग्रीन के राजनीतिक, पर्यावरणीय और लोकतांत्रिक जवाबदेही कार्यक्रमों के बारे में जानें।",
+      intro: "इंडियन पीपल्स ग्रीन पार्टी तीन बुनियादी संकल्पों पर खड़ी है: स्वच्छ और जवाबदेह राजनीतिक व्यवस्था, दीर्घकालिक पर्यावरणीय पुनर्स्थापन, और संवैधानिक अधिकारों की रक्षा। पूर्ण पारदर्शिता सुनिश्चित करने के लिए आपका सहयोग तीन समर्पित कोषों में लगाया जाता है:",
+      fund1Title: "पीपल्स ग्रीन फंड (राजनीतिक कोष)",
       fund1Desc: "जवाबदेह शासन से जुड़े राजनीतिक संगठन, जनसंवाद और नीतिगत कार्यों के लिए।",
       fund2Title: "ग्रीन फंड (हरित पुनर्स्थापन मिशन)",
       fund2Desc: "अरावली क्षेत्र के संवेदनशील भूभागों के लिए प्रस्तावित एक करोड़ पेड़ों का Great Green Wall Mission।",
@@ -171,7 +171,7 @@ const translations = {
       amount: "दान राशि",
       other: "अन्य",
       otherAmount: "अन्य राशि दर्ज करें (₹)",
-      mobileHint: "10 अंकों का मोबाइल नंबर",
+      mobileHint: "10 अंक",
       address: "पता",
       state: "राज्य",
       city: "शहर",
@@ -569,7 +569,7 @@ const DonationPageContent = () => {
                   className="w-full h-[52px] rounded-[8px] border border-[#C5DCCF] px-4 font-semibold text-[15px] text-[#04330B] bg-white focus:outline-none focus:border-[#04330B]"
                 >
                   <option value="peoples-green-fund">
-                    {language === "hi" ? "पीपुल्स ग्रीन फंड (राजनीतिक संगठन)" : "People's Green Fund (Political Organisation)"}
+                    {language === "hi" ? "पीपल्स ग्रीन फंड (राजनीतिक कोष)" : "People's Green Fund"}
                   </option>
                   <option value="green-fund">
                     {language === "hi" ? "ग्रीन फंड (Great Green Wall Mission)" : "Green Fund (Great Green Wall Mission)"}

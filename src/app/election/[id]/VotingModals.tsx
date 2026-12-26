@@ -198,15 +198,14 @@ export const VerifyMobileModal = ({ onVerify, onCancel, initialPhone }: VerifyMo
             });
 
             if (error) {
-                console.warn('Supabase Auth Error (falling back to simulation):', error.message);
+                console.warn('Supabase Auth Error (falling back to simulation)');
                 throw error;
             }
 
-            console.log(`OTP sent to ${formattedNumber}`);
             alert('OTP sent successfully!');
             return true;
         } catch (err: any) {
-            console.error('OTP Send Failed.', err.message || err);
+            console.error('OTP send failed.');
             const { isAuthDevMode } = await import('../../../lib/authDevMode');
             if (isAuthDevMode()) {
                 alert('Dev mode: Simulating OTP sent. Use OTP: 123456');

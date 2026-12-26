@@ -39,7 +39,7 @@ export const FloatingBrandingBanner = () => {
                     {/* Text Content */}
                     <div className="flex-1 text-center md:text-left">
                         <h4 className="text-white font-bold text-lg lg:text-xl mb-1 flex items-center justify-center md:justify-start gap-2">
-                            {language === 'hi' ? 'भारतीय पीपुल्स ग्रीन पार्टी' : "Bharatiya People's Green Party"}
+                            {language === 'hi' ? 'भारतीय पीपल्स ग्रीन पार्टी' : "Bharatiya People's Green Party"}
                             <span className="flex h-2 w-2 rounded-full bg-[#10B981] animate-ping" />
                         </h4>
                         <p className="text-white/70 text-sm lg:text-base leading-snug font-medium">

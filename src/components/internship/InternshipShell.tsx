@@ -19,7 +19,7 @@ export function InternshipShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-white font-sans text-gray-800 overflow-x-clip pt-[70px] lg:pt-[92px]">
       <Navbar />
-      <main>{children}</main>
+      <div>{children}</div>
       <Footer />
     </div>
   );

@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 export default function PrivacyPolicyPage() {
   return (
     <PolicyPage
+      updated={<L en="Last updated: 26 December 2026" hi="अंतिम अपडेट: 26 दिसंबर 2026" />}
       eyebrow={<L en="Privacy Policy" hi="गोपनीयता नीति" />}
       title={<L en="How contribution and website information is handled" hi="योगदान और वेबसाइट की जानकारी का उपयोग कैसे किया जाता है" />}
       intro={<L en={`${SITE_DETAILS.legalName} uses personal information for the purposes described on this page, including portal access, applications, participation, contribution processing, verification, record keeping and support.`} hi={`${SITE_DETAILS.legalName} व्यक्तिगत जानकारी का उपयोग इस पृष्ठ पर बताए गए उद्देश्यों के लिए करता है, जिनमें पोर्टल एक्सेस, आवेदन, भागीदारी, योगदान प्रोसेसिंग, सत्यापन, रिकॉर्ड रखना और सहायता शामिल हैं।`} />}
@@ -21,6 +22,17 @@ export default function PrivacyPolicyPage() {
 
       <PolicySection title={<L en="Why we use this information" hi="हम इस जानकारी का उपयोग क्यों करते हैं" />}>
         <L en={<ul className={policyListClass}><li>To register users, verify portal access and provide the dashboard or programme they request.</li><li>To review applications, communicate status, administer activities and issue eligible programme records or certificates.</li><li>To initiate, verify and record a voluntary contribution and provide a confirmation or receipt where applicable.</li><li>To investigate failed, pending, duplicate or disputed transactions.</li><li>To maintain records and respond to applicable legal, regulatory or compliance requirements.</li><li>To answer enquiries and protect users, the website and its processes from misuse.</li></ul>} hi={<ul className={policyListClass}><li>उपयोगकर्ता का पंजीकरण, पोर्टल एक्सेस का सत्यापन और अनुरोधित डैशबोर्ड या कार्यक्रम उपलब्ध कराने के लिए।</li><li>आवेदन की समीक्षा, स्थिति की सूचना, गतिविधियों के संचालन और पात्र कार्यक्रम रिकॉर्ड या प्रमाणपत्र जारी करने के लिए।</li><li>स्वैच्छिक योगदान शुरू करने, सत्यापित करने, रिकॉर्ड रखने और जहाँ लागू हो पुष्टि या रसीद देने के लिए।</li><li>विफल, लंबित, दोहरे या विवादित लेन-देन की जाँच के लिए।</li><li>रिकॉर्ड बनाए रखने और लागू कानूनी, नियामक या अनुपालन आवश्यकताओं का उत्तर देने के लिए।</li><li>प्रश्नों का उत्तर देने तथा उपयोगकर्ताओं, वेबसाइट और इसकी प्रक्रियाओं को दुरुपयोग से बचाने के लिए।</li></ul>} />
+      </PolicySection>
+
+      <PolicySection title={<L en="Registration and browser storage" hi="पंजीकरण और ब्राउज़र में रखी जानकारी" />}>
+        <L
+          en={<p>Union registration asks for one government ID number (Aadhaar, PAN or voter ID). Zinda Youth registration asks for consent to receive programme updates and follow-ups by phone, WhatsApp, SMS or email.</p>}
+          hi={<p>यूनियन पंजीकरण के लिए एक सरकारी पहचान पत्र का नंबर (आधार, पैन या मतदाता पहचान पत्र) माँगा जाता है। ज़िंदा यूथ पंजीकरण में कार्यक्रम की जानकारी और आगे के संपर्क के लिए फ़ोन, व्हाट्सऐप, एसएमएस या ईमेल पर संदेश पाने की सहमति माँगी जाती है।</p>}
+        />
+        <L
+          en={<p>Your browser stores your language preference and sign-in information. It may also temporarily store donation form details and payment or receipt references in the current tab. On a shared device, sign out and close the tab when you finish.</p>}
+          hi={<p>आपका ब्राउज़र भाषा की पसंद और लॉगिन से जुड़ी जानकारी रखता है। मौजूदा टैब में दान फ़ॉर्म की जानकारी और भुगतान या रसीद के संदर्भ अस्थायी रूप से रखे जा सकते हैं। साझा डिवाइस पर काम पूरा होने के बाद लॉग आउट करें और टैब बंद करें।</p>}
+        />
       </PolicySection>
 
       <PolicySection title={<L en="Payment credentials" hi="भुगतान संबंधी गोपनीय जानकारी" />}>

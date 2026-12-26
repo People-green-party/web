@@ -38,7 +38,7 @@ export const pgpVisionGifts: VisionGift[] = [
   },
   {
     id: "dignity",
-    hi: { title: "गरिमा पूर्ण जीवन", subtitle: "रिस्पेक्टफूल लाइफ़" },
+    hi: { title: "गरिमापूर्ण जीवन", subtitle: "रिस्पेक्टफुल लाइफ़" },
     en: { title: "A life of dignity", subtitle: "Respectful Life" },
   },
 ];

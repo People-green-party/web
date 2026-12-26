@@ -168,7 +168,7 @@ const AboutPageContent = () => {
       <Navbar />
 
       {/* Main Content Wrapper - Centered, Responsive Width & Padding */}
-      <main className="w-full max-w-[1320px] px-4 lg:px-8 flex flex-col mt-[12px] pb-[80px]">
+      <div className="w-full max-w-[1320px] px-4 lg:px-8 flex flex-col mt-[12px] pb-[80px]">
 
         {/* --- Hero Section --- */}
         <div className="w-full flex flex-col lg:flex-row justify-between gap-10 lg:gap-0 h-auto lg:h-[672px]">
@@ -346,7 +346,7 @@ const AboutPageContent = () => {
             </dl>
           </section>
         </ScrollReveal>
-      </main>
+      </div>
 
       {/* Shared Footer */}
       <Footer />

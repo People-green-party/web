@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "About Indian Peoples Green Party",
+  title: "About Us",
   description: "Learn about Indian Peoples Green Party, its public purpose, principles and official contact information.",
 };
 

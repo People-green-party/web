@@ -108,7 +108,7 @@ export const FUNDS_DATA: Record<FundId, FundContent> = {
     },
     title: {
       en: "People's Green Fund",
-      hi: "पीपुल्स ग्रीन फंड",
+      hi: "पीपल्स ग्रीन फंड",
     },
     shortDescription: {
       en: "Political organisation, public dialogue and policy work focused on accountable governance.",
@@ -121,7 +121,7 @@ export const FUNDS_DATA: Record<FundId, FundContent> = {
     },
     heroHeading: {
       en: "PEOPLE'S GREEN FUND",
-      hi: "पीपुल्स ग्रीन फंड",
+      hi: "पीपल्स ग्रीन फंड",
     },
     heroSubheading: {
       en: "An Alternative Political Voice",
@@ -132,7 +132,7 @@ export const FUNDS_DATA: Record<FundId, FundContent> = {
         "The People's Green Fund supports the political and organisational activities of the Indian Peoples Green Party.",
       ],
       hi: [
-        "पीपुल्स ग्रीन फंड इंडियन पीपुल्स ग्रीन पार्टी की राजनीतिक और संगठनात्मक गतिविधियों में सहयोग करता है।",
+        "पीपल्स ग्रीन फंड इंडियन पीपल्स ग्रीन पार्टी की राजनीतिक और संगठनात्मक गतिविधियों में सहयोग करता है।",
       ],
     },
   },

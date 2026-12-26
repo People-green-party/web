@@ -5,7 +5,7 @@ import { PolicyPage, PolicySection, policyListClass } from "../../components/Pol
 import { SITE_DETAILS } from "../../lib/siteDetails";
 
 export const metadata: Metadata = {
-  title: "Contact Indian Peoples Green Party",
+  title: "Contact Us",
   description: "Official contact details for Indian Peoples Green Party, including donation and transaction support.",
 };
 
