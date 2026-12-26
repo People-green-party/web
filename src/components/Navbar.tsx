@@ -2,6 +2,7 @@
 
 // Cache invalidation comment to clear Next.js server-side component pre-render caches
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { X, Menu, User, LogOut } from 'lucide-react'; // Added User icon
@@ -90,7 +91,14 @@ export const Navbar = ({ links: customLinks, showAuthButtons = true, showProfile
                     <>
                         <div className="flex items-center shrink-0">
                             <Link href="/" onClick={handleLogoClick} className="flex flex-col items-center leading-none cursor-pointer shrink-0">
-                                <img src="/PGPlogo.svg" alt="PGP Logo" className="w-auto h-[48px] sm:h-[54px] lg:h-[86px] object-contain" />
+                                <Image
+                                    src="/PGPlogo.svg"
+                                    alt="PGP Logo"
+                                    width={114}
+                                    height={60}
+                                    loading="eager"
+                                    className="w-auto h-[48px] sm:h-[54px] lg:h-[86px] object-contain"
+                                />
                             </Link>
                         </div>
 
@@ -101,8 +109,8 @@ export const Navbar = ({ links: customLinks, showAuthButtons = true, showProfile
                                     <a
                                         key={link.name}
                                         href={link.href}
-                                        target={(link as any).target}
-                                        rel={(link as any).target === '_blank' ? "noopener noreferrer" : undefined}
+                                        target={link.target}
+                                        rel={link.target === '_blank' ? "noopener noreferrer" : undefined}
                                         className={`flex items-center justify-center rounded-[6px] px-[8px] xl:px-[12px] 2xl:px-[16px] h-[42px] transition-colors font-['Familjen_Grotesk'] font-semibold text-[13px] xl:text-[14px] 2xl:text-[16px] leading-[22px] tracking-[-0.2px] text-center whitespace-nowrap ${isActive
                                             ? 'bg-[#EAF7EE] text-[#04330B]'
                                             : 'bg-transparent text-[#587E67] hover:bg-gray-50'
@@ -118,7 +126,14 @@ export const Navbar = ({ links: customLinks, showAuthButtons = true, showProfile
                     <>
                         <div className="flex items-center shrink-0">
                             <Link href="/" onClick={handleLogoClick} className="flex flex-col items-center leading-none cursor-pointer shrink-0">
-                                <img src="/PGPlogo.svg" alt="PGP Logo" className="w-auto h-[48px] sm:h-[54px] lg:h-[86px] object-contain" />
+                                <Image
+                                    src="/PGPlogo.svg"
+                                    alt="PGP Logo"
+                                    width={114}
+                                    height={60}
+                                    loading="eager"
+                                    className="w-auto h-[48px] sm:h-[54px] lg:h-[86px] object-contain"
+                                />
                             </Link>
                         </div>
 
@@ -129,8 +144,8 @@ export const Navbar = ({ links: customLinks, showAuthButtons = true, showProfile
                                     <a
                                         key={link.name}
                                         href={link.href}
-                                        target={(link as any).target}
-                                        rel={(link as any).target === '_blank' ? "noopener noreferrer" : undefined}
+                                        target={link.target}
+                                        rel={link.target === '_blank' ? "noopener noreferrer" : undefined}
                                         className={`flex items-center justify-center rounded-[6px] px-1.5 min-[1440px]:px-3 min-[1600px]:px-4 h-[42px] transition-colors font-['Familjen_Grotesk'] font-semibold text-[13px] min-[1360px]:text-[14px] min-[1600px]:text-[16px] leading-[22px] tracking-[-0.2px] text-center whitespace-nowrap ${isActive
                                             ? 'bg-[#EAF7EE] text-[#04330B]'
                                             : 'bg-transparent text-[#587E67] hover:bg-gray-50'
@@ -239,8 +254,8 @@ export const Navbar = ({ links: customLinks, showAuthButtons = true, showProfile
                             <a
                                 key={link.name}
                                 href={link.href}
-                                target={(link as any).target}
-                                rel={(link as any).target === '_blank' ? "noopener noreferrer" : undefined}
+                                target={link.target}
+                                rel={link.target === '_blank' ? "noopener noreferrer" : undefined}
                                 className={`font-medium py-3 rounded-lg text-lg text-center w-full transition-colors ${isActive ? 'bg-[#EAF7EE] text-[#04330B]' : 'text-gray-700 border-b border-gray-50'
                                     }`}
                             >

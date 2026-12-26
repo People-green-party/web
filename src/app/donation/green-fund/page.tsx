@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Navbar } from "../../../components/Navbar";
 import { Footer } from "../../../components/Footer";
@@ -360,8 +361,6 @@ export default function GreenFundPage() {
           {/* 8 Occasions Cards Grid (Image on top, Title & Tagline below matching reference image) */}
           <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5">
             {OCCASIONS.filter((occ) => occ.value !== "Other").map((occ) => {
-              const hasArtwork = Boolean(occ.image);
-
               return (
                 <div
                   key={occ.value}
@@ -369,9 +368,12 @@ export default function GreenFundPage() {
                   className="group relative rounded-[20px] bg-white text-gray-800 p-3 sm:p-3.5 flex flex-col justify-between border border-[#E2ECE4] shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-lg transition-all duration-300 hover:-translate-y-1 cursor-pointer overflow-hidden"
                 >
                   {/* Artwork Container (Top of card) */}
-                  {hasArtwork ? (
+                  {occ.image ? (
                     <div className="rounded-xl overflow-hidden aspect-[4/3] bg-[#F4F8F5] border border-[#E2ECE4] relative shadow-sm group-hover:border-[#0D5229]/40 transition-all">
-                      <img
+                      <Image
+                        fill
+                        unoptimized
+                        loading="eager"
                         src={occ.image}
                         alt={`${occ.label.en} Gift Card Artwork`}
                         className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500"
@@ -748,7 +750,10 @@ export default function GreenFundPage() {
             {/* Right Column: High-Res Photo of hands tending to sapling */}
             <div className="lg:col-span-5">
               <div className="rounded-[22px] overflow-hidden shadow-lg border border-[#E2ECE4] aspect-[4/3] lg:aspect-auto lg:h-[420px] w-full bg-[#F4F8F5] relative">
-                <img
+                <Image
+                  fill
+                  unoptimized
+                  loading="eager"
                   src="/green-wall/new-baby.jpg"
                   alt="Care for planting"
                   className="w-full h-full object-cover object-center"
@@ -810,7 +815,10 @@ export default function GreenFundPage() {
               <div className="rounded-[24px] bg-[#0A4825] p-5 border border-[#C3F53C]/30 shadow-2xl space-y-4 text-center max-w-[320px] w-full">
                 <div className="relative mx-auto w-full aspect-square rounded-2xl overflow-hidden shadow-md border border-white/20 bg-black/40">
                   {heroImages.map((img, idx) => (
-                    <img
+                    <Image
+                      fill
+                      unoptimized
+                      loading="eager"
                       key={img.src}
                       src={img.src}
                       alt=""
