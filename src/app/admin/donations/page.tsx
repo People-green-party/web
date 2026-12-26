@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
 import React, { useCallback, useEffect, useState } from "react";
 import { HandCoins, Loader2, Search } from "lucide-react";
 import { adminFetch, getAdminScope } from "@/lib/adminApi";
@@ -52,8 +53,8 @@ export default function AdminDonationsPage() {
       setItems(Array.isArray(data?.items) ? data.items : []);
       setTotal(Number(data?.total) || 0);
       setConfirmedSum(Number(data?.confirmedAmountSum) || 0);
-    } catch (e: any) {
-      setError(e?.message || "Failed to load donations");
+    } catch (e) {
+      setError(errorMessage(e) || "Failed to load donations");
     } finally {
       setLoading(false);
     }
@@ -72,8 +73,8 @@ export default function AdminDonationsPage() {
         body: JSON.stringify({ status }),
       });
       await load();
-    } catch (e: any) {
-      alert(e?.message || "Update failed");
+    } catch (e) {
+      alert(errorMessage(e) || "Update failed");
     } finally {
       setBusyId(null);
     }

@@ -28,7 +28,7 @@ export function clearInternSession() {
   clearLegacyApplication();
 }
 
-export async function internFetch<T = any>(path: string, opts: RequestInit = {}): Promise<T> {
+export async function internFetch<T = unknown>(path: string, opts: RequestInit = {}): Promise<T> {
   const { getApiBaseUrl } = await import("./api");
   const base = getApiBaseUrl();
   const url = path.startsWith("http") ? path : `${base}/${path.replace(/^\//, "")}`;
@@ -55,7 +55,7 @@ export async function internFetch<T = any>(path: string, opts: RequestInit = {})
     : null;
   if (!res.ok) {
     const message =
-      (data as any)?.message ||
+      data?.message ||
       (typeof data === "string" ? data : "") ||
       `Request failed (${res.status})`;
     throw new Error(Array.isArray(message) ? message.join(", ") : String(message));

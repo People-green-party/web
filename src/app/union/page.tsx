@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -385,7 +386,8 @@ export default function UnionPage() {
                   className="rounded-[24px] bg-white border border-[#E8EEEA] overflow-hidden shadow-[0_8px_28px_rgba(4,30,20,0.04)] flex flex-col group"
                 >
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#041E14]">
-                    <img
+                    <NextImage
+                      unoptimized loading="eager" fill
                       src={ROLE_IMAGES[i]}
                       alt={role.title}
                       className="w-full h-full object-cover object-[center_20%] group-hover:scale-[1.03] transition-transform duration-500"
@@ -414,8 +416,9 @@ export default function UnionPage() {
                   key={item.title}
                   className="rounded-[24px] bg-white border border-[#E8EEEA] overflow-hidden shadow-[0_8px_28px_rgba(4,30,20,0.05)] flex flex-col group"
                 >
-                  <div className="aspect-[4/3] overflow-hidden bg-[#041E14]">
-                    <img
+                  <div className="relative aspect-[4/3] overflow-hidden bg-[#041E14]">
+                    <NextImage
+                      unoptimized loading="eager" fill
                       src={BENEFIT_IMAGES[i]}
                       alt={item.title}
                       className="w-full h-full object-cover object-[center_25%] group-hover:scale-[1.03] transition-transform duration-500"
@@ -465,7 +468,7 @@ export default function UnionPage() {
         <section className="bg-white py-20 lg:py-28">
           <div className="mx-auto max-w-[1280px] px-6 xl:px-8">
             <div className="relative overflow-hidden rounded-[40px] bg-[#041E14] min-h-[380px] flex items-center justify-center text-center shadow-[0_20px_60px_rgba(4,30,20,0.2)]">
-              <img src="/union_cta_hands.png" alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover opacity-40" />
+              <NextImage unoptimized loading="eager" width={1536} height={1024} src="/union_cta_hands.png" alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover opacity-40" />
               <div className="absolute inset-0 bg-[#041E14]/70" />
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,217,95,0.25),transparent_55%)]" />
               <div className="relative z-10 px-6 py-16 max-w-2xl mx-auto">

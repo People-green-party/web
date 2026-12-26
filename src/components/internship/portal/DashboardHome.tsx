@@ -1,5 +1,7 @@
 "use client";
 
+import { usePortalTime } from "./usePortalTime";
+import NextImage from "next/image";
 import React from "react";
 import Link from "next/link";
 import {
@@ -87,6 +89,7 @@ function StatIcon({ children }: { children: React.ReactNode }) {
 }
 
 export function DashboardHome() {
+  const now = usePortalTime();
   const { language } = useLanguage();
   const isHi = language === "hi";
   const locale = isHi ? "hi-IN" : "en-IN";
@@ -158,7 +161,7 @@ export function DashboardHome() {
       return { label: isHi ? "फिर से करना है" : "Needs rework", cls: "bg-red-50 text-red-700" };
     }
     if (dueAt) {
-      const days = Math.ceil((new Date(dueAt).getTime() - Date.now()) / 86400000);
+      const days = Math.ceil((new Date(dueAt).getTime() - now) / 86400000);
       if (days < 0) return { label: isHi ? "समय सीमा पार" : "Overdue", cls: "bg-red-50 text-red-700" };
       if (days <= 3) {
         return {
@@ -186,7 +189,8 @@ export function DashboardHome() {
               aria-hidden
               className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
             >
-              <img
+              <NextImage
+                unoptimized loading="eager" width={800} height={326}
                 src="/internship/portal/welcome-leaves-center.png"
                 alt=""
                 className="h-[135%] w-auto max-w-[70%] translate-y-[16%] object-contain opacity-50 select-none"
@@ -217,7 +221,8 @@ export function DashboardHome() {
               </div>
               <div className="relative shrink-0 rounded-[12px] border border-[#C9E6D4] bg-white/95 px-4 py-3 shadow-sm max-w-[220px]">
                 <span className="absolute -top-2.5 -right-2.5 h-8 w-8 overflow-hidden rounded-md shadow-sm border border-[#D4EBD9] bg-[#EAF7EE]">
-                  <img
+                  <NextImage
+                    unoptimized loading="eager" width={152} height={192}
                     src="/internship/portal/leaf-icon-v2.png"
                     alt=""
                     className="h-full w-full object-cover"
@@ -397,7 +402,8 @@ export function DashboardHome() {
               </div>
               {/* photo panel shares the mint of the text panel so the fade leaves no seam */}
               <div className="relative h-[200px] md:h-auto md:min-h-[220px] overflow-hidden bg-[#EAF7EE]">
-                <img
+                <NextImage
+                  unoptimized loading="eager" width={860} height={860}
                   src="/internship/portal/session-sprout-v3.jpg"
                   alt=""
                   className="portal-session-photo absolute inset-0 block h-full w-full object-cover object-center"
@@ -416,7 +422,8 @@ export function DashboardHome() {
               />
               <div className="flex gap-3 items-start">
                 <div className="h-[76px] w-[100px] shrink-0 overflow-hidden rounded-[10px] border border-[#E3EDE7] bg-[#EAF7EE]">
-                  <img
+                  <NextImage
+                    unoptimized loading="eager" width={480} height={360}
                     src="/internship/portal/module-sprout-v3.jpg"
                     alt=""
                     className="block h-full w-full object-cover object-center"
@@ -577,7 +584,8 @@ export function DashboardHome() {
             </div>
             <div className="mt-3.5 flex flex-col items-center text-center">
               {app.photoUrl ? (
-                <img
+                <NextImage
+                  unoptimized loading="eager" width={64} height={64}
                   src={app.photoUrl}
                   alt=""
                   className="h-[64px] w-[64px] rounded-full object-cover border border-[#DCEBE2]"

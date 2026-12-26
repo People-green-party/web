@@ -1,5 +1,7 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
+import NextImage from "next/image";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, ClipboardCheck, FileText, Layers, Loader2, Megaphone, Pencil, Search, Trash2, UserRound, UserMinus, Users, Video, X } from "lucide-react";
@@ -22,6 +24,25 @@ type Application = {
   certificateUrl?: string | null;
   photoUrl?: string | null;
   createdAt: string;
+};
+
+type ProgressReport = {
+  application: Application;
+  summary: {
+    tasksCompleted: number; tasksTotal: number;
+    attendancePresent: number; attendanceTotal: number;
+    modulesDone: number; modulesTotal: number;
+  };
+  mentors: { name: string }[];
+  modules: { id: number; sortOrder: number; title: string; status: string; taskCompleted: number; taskTotal: number; locked: boolean }[];
+  tasks: { id: number; task?: { title: string }; status: string; proofUrl?: string }[];
+  attendance: { class?: { title: string }; present: boolean; date: string }[];
+  certificate?: {
+    eligible: boolean;
+    approved: boolean;
+    unmet: string[];
+    requirements: { attendance: { pct: number; required: number } };
+  };
 };
 
 type HelpTicket = {
@@ -279,7 +300,7 @@ export default function AdminInternshipPage() {
   const [updatingId, setUpdatingId] = useState<number | null>(null);
   const [busy, setBusy] = useState("");
   const [toast, setToast] = useState("");
-  const [report, setReport] = useState<any>(null);
+  const [report, setReport] = useState<ProgressReport | null>(null);
   const [detailApp, setDetailApp] = useState<Application | null>(null);
   const [editing, setEditing] = useState<EditTarget | null>(null);
   const [selectedApps, setSelectedApps] = useState<number[]>([]);
@@ -501,9 +522,9 @@ export default function AdminInternshipPage() {
           ? `Could not load: ${failed.join(", ")}. Those tabs are showing as empty — refresh to try again.`
           : "",
       );
-    } catch (e: any) {
+    } catch (e) {
       if (gen !== loadGen.current) return;
-      setError(e.message || "Failed to load");
+      setError(errorMessage(e) || "Failed to load");
     } finally {
       if (gen === loadGen.current) {
         setLoading(false);
@@ -565,8 +586,8 @@ export default function AdminInternshipPage() {
       });
       showToast(`#${id} → ${STATUS_LABEL[status] || status}`);
       await load();
-    } catch (e: any) {
-      showToast(e.message || "Update failed");
+    } catch (e) {
+      showToast(errorMessage(e) || "Update failed");
     } finally {
       setUpdatingId(null);
     }
@@ -599,8 +620,8 @@ export default function AdminInternshipPage() {
         showToast(parts.join(" · "));
         setSelectedApps([]);
         await load();
-      } catch (e: any) {
-        showToast(e.message || "Bulk update failed");
+      } catch (e) {
+        showToast(errorMessage(e) || "Bulk update failed");
       }
     });
   };
@@ -633,8 +654,8 @@ export default function AdminInternshipPage() {
         });
         showToast(next ? `Certificate saved for #${app.id}` : `Certificate removed for #${app.id}`);
         await load();
-      } catch (e: any) {
-        showToast(e.message || "Certificate save failed");
+      } catch (e) {
+        showToast(errorMessage(e) || "Certificate save failed");
       }
     });
 
@@ -820,10 +841,10 @@ export default function AdminInternshipPage() {
 
   const openReport = async (id: number) => {
     try {
-      const data = await adminFetch(`internship/applications/${id}/report`);
+      const data = await adminFetch<ProgressReport>(`internship/applications/${id}/report`);
       setReport(data);
-    } catch (e: any) {
-      showToast(e.message || "Report failed");
+    } catch (e) {
+      showToast(errorMessage(e) || "Report failed");
     }
   };
 
@@ -837,8 +858,8 @@ export default function AdminInternshipPage() {
         showToast(approved ? "Certificate approved" : "Approval withdrawn");
         await openReport(id);
         await load();
-      } catch (err: any) {
-        showToast(err.message || "Failed");
+      } catch (err) {
+        showToast(errorMessage(err) || "Failed");
       }
     });
 
@@ -858,8 +879,8 @@ export default function AdminInternshipPage() {
         setClassForm({ title: "", type: "recorded", url: "", venue: "", description: "", department: "", scheduledAt: "" });
         showToast("Class created");
         await load();
-      } catch (err: any) {
-        showToast(err.message || "Failed");
+      } catch (err) {
+        showToast(errorMessage(err) || "Failed");
       }
     });
   };
@@ -871,8 +892,8 @@ export default function AdminInternshipPage() {
         await adminFetch(`internship/classes/${id}`, { method: "DELETE" });
         showToast("Class deleted");
         await load();
-      } catch (err: any) {
-        showToast(err.message || "Delete failed");
+      } catch (err) {
+        showToast(errorMessage(err) || "Delete failed");
       }
     });
   };
@@ -888,8 +909,8 @@ export default function AdminInternshipPage() {
         await adminFetch(`internship/tasks/${task.id}`, { method: "DELETE" });
         showToast("Task deleted");
         await load();
-      } catch (err: any) {
-        showToast(err.message || "Delete failed");
+      } catch (err) {
+        showToast(errorMessage(err) || "Delete failed");
       }
     });
   };
@@ -920,8 +941,8 @@ export default function AdminInternshipPage() {
         });
         showToast("Task created");
         await load();
-      } catch (err: any) {
-        showToast(err.message || "Failed");
+      } catch (err) {
+        showToast(errorMessage(err) || "Failed");
       }
     });
   };
@@ -947,8 +968,8 @@ export default function AdminInternshipPage() {
         });
         showToast(`Assignment #${id} → ${status}`);
         await load();
-      } catch (e: any) {
-        showToast(e.message || "Failed");
+      } catch (e) {
+        showToast(errorMessage(e) || "Failed");
       }
     });
   };
@@ -968,8 +989,8 @@ export default function AdminInternshipPage() {
         showToast(`Assigned to ${assignInternIds.length} intern(s)`);
         setAssignInternIds([]);
         await load();
-      } catch (e: any) {
-        showToast(e.message || "Assign failed");
+      } catch (e) {
+        showToast(errorMessage(e) || "Assign failed");
       }
     });
   };
@@ -995,8 +1016,8 @@ export default function AdminInternshipPage() {
         );
         setAttForm({ applicationId: "", classId: "", date: todayISO(), present: true, notes: "" });
         await load();
-      } catch (err: any) {
-        showToast(err.message || "Failed");
+      } catch (err) {
+        showToast(errorMessage(err) || "Failed");
       }
     });
   };
@@ -1012,8 +1033,8 @@ export default function AdminInternshipPage() {
       setRoster(items);
       // Pre-select whoever is not marked yet, since that is the usual intent.
       setRosterIds(items.filter((i) => !i.markedToday).map((i) => i.id));
-    } catch (err: any) {
-      showToast(err.message || "Could not load the roster");
+    } catch (err) {
+      showToast(errorMessage(err) || "Could not load the roster");
       setRoster([]);
     } finally {
       setRosterLoading(false);
@@ -1031,7 +1052,7 @@ export default function AdminInternshipPage() {
         return;
       }
       try {
-        const res = await adminFetch<{ created: number; updated: number; failed: any[] }>(
+        const res = await adminFetch<{ created: number; updated: number; failed: unknown[] }>(
           "internship/attendance/bulk",
           {
             method: "POST",
@@ -1045,8 +1066,8 @@ export default function AdminInternshipPage() {
         const failed = res.failed?.length ? `, ${res.failed.length} failed` : "";
         showToast(`${res.created} marked, ${res.updated} updated${failed}`);
         await Promise.all([loadRoster(rosterClassId), load()]);
-      } catch (err: any) {
-        showToast(err.message || "Failed");
+      } catch (err) {
+        showToast(errorMessage(err) || "Failed");
       }
     });
 
@@ -1084,35 +1105,35 @@ export default function AdminInternshipPage() {
           ]),
         );
         showToast(`Exported ${rows.length} applications`);
-      } catch (err: any) {
-        showToast(err.message || "Export failed");
+      } catch (err) {
+        showToast(errorMessage(err) || "Export failed");
       }
     });
 
   const exportReportCsv = () => {
     if (!report) return;
-    const app = report.application || {};
+    const app = report.application;
     const tasks = Array.isArray(report.tasks) ? report.tasks : [];
     const attendanceRows = Array.isArray(report.attendance) ? report.attendance : [];
     const moduleRows = Array.isArray(report.modules) ? report.modules : [];
 
     downloadCsv(
-      `intern-${app.id}-report.csv`,
+      `intern-${app?.id}-report.csv`,
       ["Section", "Item", "Status", "Detail"],
       [
-        ...moduleRows.map((m: any) => [
+        ...moduleRows.map((m) => [
           "Module",
           m.title,
           m.status,
           `${m.taskCompleted}/${m.taskTotal} tasks`,
         ]),
-        ...tasks.map((t: any) => [
+        ...tasks.map((t) => [
           "Task",
           t.task?.title || "",
           t.status,
           t.proofUrl || "",
         ]),
-        ...attendanceRows.map((a: any) => [
+        ...attendanceRows.map((a) => [
           "Attendance",
           a.class?.title || "General",
           a.present ? "present" : "absent",
@@ -1150,8 +1171,8 @@ export default function AdminInternshipPage() {
         });
         showToast("Mentor created");
         await load();
-      } catch (err: any) {
-        showToast(err.message || "Failed");
+      } catch (err) {
+        showToast(errorMessage(err) || "Failed");
       }
     });
   };
@@ -1163,8 +1184,8 @@ export default function AdminInternshipPage() {
         await adminFetch(`internship/mentors/${id}`, { method: "DELETE" });
         showToast("Mentor deleted");
         await load();
-      } catch (err: any) {
-        showToast(err.message || "Delete failed");
+      } catch (err) {
+        showToast(errorMessage(err) || "Delete failed");
       }
     });
   };
@@ -1179,8 +1200,8 @@ export default function AdminInternshipPage() {
         );
         showToast(`${internName} unassigned`);
         await load();
-      } catch (err: any) {
-        showToast(err.message || "Unassign failed");
+      } catch (err) {
+        showToast(errorMessage(err) || "Unassign failed");
       }
     });
   };
@@ -1200,8 +1221,8 @@ export default function AdminInternshipPage() {
         showToast(`Assigned mentor to ${assignMentorInternIds.length} intern(s)`);
         setAssignMentorInternIds([]);
         await load();
-      } catch (e: any) {
-        showToast(e.message || "Assign failed");
+      } catch (e) {
+        showToast(errorMessage(e) || "Assign failed");
       }
     });
   };
@@ -1220,8 +1241,8 @@ export default function AdminInternshipPage() {
         setAnnouncementForm({ title: "", body: "", department: "", pinned: false });
         showToast("Announcement posted");
         await load();
-      } catch (err: any) {
-        showToast(err.message || "Failed");
+      } catch (err) {
+        showToast(errorMessage(err) || "Failed");
       }
     });
   };
@@ -1233,8 +1254,8 @@ export default function AdminInternshipPage() {
         await adminFetch(`internship/announcements/${id}`, { method: "DELETE" });
         showToast("Announcement deleted");
         await load();
-      } catch (err: any) {
-        showToast(err.message || "Delete failed");
+      } catch (err) {
+        showToast(errorMessage(err) || "Delete failed");
       }
     });
   };
@@ -1254,8 +1275,8 @@ export default function AdminInternshipPage() {
         setResourceForm({ title: "", url: "", type: "link", description: "", department: "" });
         showToast("Resource created");
         await load();
-      } catch (err: any) {
-        showToast(err.message || "Failed");
+      } catch (err) {
+        showToast(errorMessage(err) || "Failed");
       }
     });
   };
@@ -1267,8 +1288,8 @@ export default function AdminInternshipPage() {
         await adminFetch(`internship/resources/${id}`, { method: "DELETE" });
         showToast("Resource deleted");
         await load();
-      } catch (err: any) {
-        showToast(err.message || "Delete failed");
+      } catch (err) {
+        showToast(errorMessage(err) || "Delete failed");
       }
     });
   };
@@ -1303,8 +1324,8 @@ export default function AdminInternshipPage() {
         });
         showToast("Module created");
         await load();
-      } catch (err: any) {
-        showToast(err.message || "Failed");
+      } catch (err) {
+        showToast(errorMessage(err) || "Failed");
       }
     });
   };
@@ -1316,8 +1337,8 @@ export default function AdminInternshipPage() {
         await adminFetch(`internship/modules/${id}`, { method: "DELETE" });
         showToast("Module deleted");
         await load();
-      } catch (err: any) {
-        showToast(err.message || "Delete failed");
+      } catch (err) {
+        showToast(errorMessage(err) || "Delete failed");
       }
     });
   };
@@ -1557,7 +1578,8 @@ export default function AdminInternshipPage() {
             ) : filtered.length === 0 ? (
               <div className="py-14 text-center">
                 <div className="mx-auto h-24 w-24 portal-empty-float">
-                  <img
+                  <NextImage
+                    unoptimized loading="eager" width={512} height={512}
                     src="/internship/portal/empty/empty-mentors.png"
                     alt=""
                     aria-hidden
@@ -1613,7 +1635,7 @@ export default function AdminInternshipPage() {
                         <td className="px-4 py-4 sticky left-0 bg-white">
                           <div className="flex items-start gap-3">
                             {app.photoUrl ? (
-                              <img src={app.photoUrl} alt="" className="h-10 w-10 rounded-full object-cover border border-[#DCEBE2] shrink-0" />
+                              <NextImage unoptimized loading="eager" width={40} height={40} src={app.photoUrl} alt="" className="h-10 w-10 rounded-full object-cover border border-[#DCEBE2] shrink-0" />
                             ) : (
                               <div className="h-10 w-10 rounded-full bg-[#0B5A2A] text-white text-xs font-bold flex items-center justify-center shrink-0">
                                 {(app.fullName || "?").split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() || "").join("") || "IN"}
@@ -2942,7 +2964,7 @@ export default function AdminInternshipPage() {
                   <p>
                     <span className="text-[#587E67]">Mentor:</span>{" "}
                     <span className="font-semibold">
-                      {report.mentors.map((m: any) => m.name).join(", ")}
+                      {report.mentors.map((m) => m.name).join(", ")}
                     </span>
                   </p>
                 ) : null}
@@ -2952,7 +2974,7 @@ export default function AdminInternshipPage() {
             {report.modules?.length ? (
               <div className="space-y-1.5">
                 <p className="text-[11px] font-bold uppercase text-[#587E67]">Learning path</p>
-                {report.modules.map((m: any) => (
+                {report.modules.map((m) => (
                   <div
                     key={m.id}
                     className="flex items-center justify-between gap-2 rounded-lg border border-[#F0F5F2] px-3 py-2"
@@ -2989,7 +3011,7 @@ export default function AdminInternshipPage() {
                 <p className="text-[11px] font-bold uppercase text-[#587E67]">
                   Tasks ({report.tasks.length})
                 </p>
-                {report.tasks.map((t: any) => (
+                {report.tasks.map((t) => (
                   <div
                     key={t.id}
                     className="flex items-center justify-between gap-2 rounded-lg border border-[#F0F5F2] px-3 py-2"
@@ -3034,7 +3056,7 @@ export default function AdminInternshipPage() {
                     onClick={() =>
                       setCertificateApproval(
                         report.application.id,
-                        !report.certificate.approved,
+                        !report.certificate?.approved,
                       )
                     }
                     disabled={busy === "cert-approve"}
@@ -3083,8 +3105,8 @@ export default function AdminInternshipPage() {
                             showToast("Certificate PDF generated");
                             await openReport(report.application.id);
                             await load();
-                          } catch (err: any) {
-                            showToast(err.message || "Generate failed");
+                          } catch (err) {
+                            showToast(errorMessage(err) || "Generate failed");
                           }
                         })
                       }
@@ -3124,7 +3146,8 @@ export default function AdminInternshipPage() {
           {helpTickets.length === 0 ? (
             <div className="py-10 text-center">
               <div className="mx-auto h-20 w-20 portal-empty-float">
-                <img
+                <NextImage
+                  unoptimized loading="eager" width={512} height={512}
                   src="/internship/portal/empty/empty-sprout.png"
                   alt=""
                   aria-hidden
@@ -3143,7 +3166,7 @@ export default function AdminInternshipPage() {
                 <article key={ticket.id} className="rounded-xl border border-[#EAF2EC] p-4">
                   <div className="flex items-start gap-3">
                     {ticket.application.photoUrl ? (
-                      <img src={ticket.application.photoUrl} alt="" className="h-10 w-10 rounded-full object-cover border border-[#DCEBE2]" />
+                      <NextImage unoptimized loading="eager" width={40} height={40} src={ticket.application.photoUrl} alt="" className="h-10 w-10 rounded-full object-cover border border-[#DCEBE2]" />
                     ) : (
                       <div className="h-10 w-10 rounded-full bg-[#0B5A2A] text-white text-xs font-bold flex items-center justify-center">
                         {(ticket.application.fullName || "?").slice(0, 2).toUpperCase()}
@@ -3200,8 +3223,8 @@ export default function AdminInternshipPage() {
                               });
                               showToast(`Ticket #${ticket.id} updated`);
                               await load();
-                            } catch (e: any) {
-                              showToast(e.message || "Update failed");
+                            } catch (e) {
+                              showToast(errorMessage(e) || "Update failed");
                             }
                             })
                           }
@@ -3288,8 +3311,8 @@ function EditDialog({
         body: JSON.stringify(payload),
       });
       await onSaved(`${target.heading.replace("Edit ", "")} updated`);
-    } catch (err: any) {
-      onError(err.message || "Update failed");
+    } catch (err) {
+      onError(errorMessage(err) || "Update failed");
     } finally {
       setSaving(false);
     }

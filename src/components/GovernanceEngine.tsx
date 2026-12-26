@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from 'react';
-import Link from 'next/link';
+import React, { useState, useRef } from 'react';
+
 import { ArrowUpRight, Globe, Shield, Users, Leaf, Sparkles } from 'lucide-react';
 
 export const InteractiveHologramNews = () => {

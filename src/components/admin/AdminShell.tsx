@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -108,7 +109,7 @@ function AdminSidebar({
     <aside className="flex h-full min-h-0 w-full flex-col bg-[#04330B] text-white">
       <div className="shrink-0 flex items-center gap-3 px-5 py-5 border-b border-white/10">
         <div className="h-10 w-10 rounded-full bg-white flex items-center justify-center overflow-hidden shrink-0">
-          <img src="/PGPlogo.svg" alt="PGP" className="h-7 w-auto" />
+          <NextImage unoptimized loading="eager" width={114} height={60} src="/PGPlogo.svg" alt="PGP" className="h-7 w-auto" />
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-bold tracking-[0.14em] text-[#86EFAC] uppercase">
@@ -237,7 +238,6 @@ export function AdminShell({
   useEffect(() => {
     setScope(getAdminScope());
     void loadNotifications();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

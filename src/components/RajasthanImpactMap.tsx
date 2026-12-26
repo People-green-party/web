@@ -1,13 +1,14 @@
 "use client";
 
+import NextImage from "next/image";
 import React, { useState } from 'react';
-import { MapPin, Users, Sun, Leaf, ArrowRight, ShieldCheck, Zap } from 'lucide-react';
+import { Users, Sun, Leaf, ArrowRight, ShieldCheck, Zap } from 'lucide-react';
 import ScrollReveal from './ScrollReveal';
 
 export const RajasthanImpactMap = ({ language }: { language: string }) => {
     const [activeCity, setActiveCity] = useState<string | null>("Jaipur");
 
-    const translations: any = {
+    const translations = {
         en: {
             tag: "State-Wide Presence",
             watermark: "RAJASTHAN",
@@ -88,9 +89,9 @@ export const RajasthanImpactMap = ({ language }: { language: string }) => {
         }
     };
 
-    const t = translations[language] || translations.en;
+    const t = translations[language === "hi" ? "hi" : "en"];
 
-    const cityIcons: any = {
+    const cityIcons: Record<string, React.ElementType> = {
         "Jaipur": ShieldCheck,
         "Jodhpur": Sun,
         "Udaipur": Leaf,
@@ -98,7 +99,7 @@ export const RajasthanImpactMap = ({ language }: { language: string }) => {
         "Alwar": Users
     };
 
-    const cityImages: any = {
+    const cityImages: Record<string, string> = {
         "Jaipur": "/herosection/1.png",
         "Jodhpur": "/herosection/hero5.svg",
         "Udaipur": "/herosection/6.jpg",
@@ -177,7 +178,7 @@ export const RajasthanImpactMap = ({ language }: { language: string }) => {
                                                     className={`text-[3.5px] font-bold fill-[#04330B] transition-opacity duration-300 ${isActive ? 'opacity-100' : 'opacity-40'}`}
                                                     textAnchor="middle"
                                                 >
-                                                    {t.cities[cityKey].name}
+                                                    {t.cities[cityKey as keyof typeof t.cities].name}
                                                 </text>
                                             </g>
                                         );
@@ -186,14 +187,14 @@ export const RajasthanImpactMap = ({ language }: { language: string }) => {
                             </div>
 
                             <p className="mt-12 text-center text-[#587E67] font-medium text-sm lg:text-base italic">
-                                "{t.quote}"
+                                &quot;{t.quote}&quot;
                             </p>
                         </ScrollReveal>
                     </div>
 
                     {/* Right: Dynamic Info Card */}
                     <div className="w-full lg:w-1/2">
-                        {Object.entries(t.cities).map(([cityKey, data]: [string, any]) => {
+                        {Object.entries(t.cities).map(([cityKey, data]) => {
                             if (activeCity !== cityKey) return null;
                             const Icon = cityIcons[cityKey];
 
@@ -224,7 +225,7 @@ export const RajasthanImpactMap = ({ language }: { language: string }) => {
                                         <div className="relative bg-white border-2 border-[#04330B] rounded-[40px] p-8 lg:p-10 flex items-center justify-between group-hover:-translate-y-1 group-hover:-translate-x-1 transition-transform">
                                             <div className="flex items-center gap-6">
                                                 <div className="w-20 h-20 rounded-2xl overflow-hidden shadow-lg shrink-0">
-                                                    <img src={cityImages[cityKey]} alt={data.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                                                    <NextImage unoptimized loading="eager" width={80} height={80} src={cityImages[cityKey]} alt={data.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                                                 </div>
                                                 <div>
                                                     <p className="font-bold text-[#04330B] text-xl">{t.reportBtn}</p>

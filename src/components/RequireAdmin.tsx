@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
 type Props = {
@@ -16,26 +16,24 @@ function hasAdminSession(): boolean {
   return Boolean(token && String(token).trim());
 }
 
+function subscribeToSession(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+}
+
 /** Password-based admin panel guard (not member Supabase login). */
 export function RequireAdmin({ children }: Props) {
   const router = useRouter();
   const pathname = usePathname();
-  const [allowed, setAllowed] = useState(false);
-  const [checking, setChecking] = useState(true);
+  const allowed = useSyncExternalStore(subscribeToSession, hasAdminSession, () => null);
 
   useEffect(() => {
-    if (hasAdminSession()) {
-      setAllowed(true);
-      setChecking(false);
-      return;
-    }
-    setAllowed(false);
-    setChecking(false);
+    if (allowed !== false) return;
     const next = pathname ? `?next=${encodeURIComponent(pathname)}` : "";
     router.replace(`/admin/login${next}`);
-  }, [router, pathname]);
+  }, [allowed, router, pathname]);
 
-  if (checking || !allowed) {
+  if (!allowed) {
     return (
       <div className="min-h-screen bg-[#F0FBF4] flex items-center justify-center">
         <div className="flex flex-col items-center gap-3 text-[#04330B]">

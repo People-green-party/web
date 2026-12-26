@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
 import React, { useEffect, useState } from "react";
 import {
   AlertTriangle,
@@ -60,8 +61,8 @@ export default function AdminActionQueuePage() {
     try {
       const data = await adminFetch<ActionQueue>("admin/youth/action-queue");
       setQueue(data || {});
-    } catch (e: any) {
-      setError(e?.message || "Failed to load action queue");
+    } catch (e) {
+      setError(errorMessage(e) || "Failed to load action queue");
       setQueue(null);
     } finally {
       setLoading(false);
@@ -87,8 +88,8 @@ export default function AdminActionQueuePage() {
       });
       showToast(`${label} · #${issueId}`);
       await fetchQueue();
-    } catch (e: any) {
-      setError(e?.message || "Failed to review issue");
+    } catch (e) {
+      setError(errorMessage(e) || "Failed to review issue");
     } finally {
       setBusyId(null);
     }

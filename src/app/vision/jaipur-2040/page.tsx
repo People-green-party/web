@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import React from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
@@ -622,7 +623,7 @@ export default function Page() {
     ];
 
     // Helper to get current language content
-    const getPointContent = (point: any) => {
+    const getPointContent = (point: (typeof visionPoints)[number]) => {
         return language === 'hi' ? point.hi : point.en;
     };
 
@@ -660,7 +661,8 @@ export default function Page() {
                             >
                                 {/* Image Container */}
                                 <div className="relative w-full aspect-[16/9] overflow-hidden">
-                                    <img
+                                    <NextImage
+                                        unoptimized loading="eager" fill
                                         src={getCityImage(point.id)}
                                         alt={content.title}
                                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"

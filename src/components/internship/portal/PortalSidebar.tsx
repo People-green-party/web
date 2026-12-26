@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -121,7 +122,8 @@ export function PortalSidebar({ onNavigate }: { onNavigate?: () => void }) {
         <div className="rounded-2xl border border-white/15 bg-white/10 p-4">
           <div className="flex items-center gap-2.5">
             <span className="h-8 w-8 overflow-hidden rounded-lg bg-white shrink-0">
-              <img
+              <NextImage
+                unoptimized loading="eager" width={152} height={192}
                 src="/internship/portal/leaf-icon-v2.png"
                 alt=""
                 className="block h-full w-full object-cover"

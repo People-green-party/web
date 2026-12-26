@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { clearInternSession, getInternToken, internFetch } from "@/lib/internApi";
@@ -36,8 +37,8 @@ export function InternPortalProvider({ children }: { children: React.ReactNode }
         return;
       }
       setData(dash);
-    } catch (e: any) {
-      const msg = e?.message || "Failed to load dashboard";
+    } catch (e) {
+      const msg = errorMessage(e) || "Failed to load dashboard";
       const lower = String(msg).toLowerCase();
       if (lower.includes("not been accepted")) {
         router.replace("/internship/application-status");

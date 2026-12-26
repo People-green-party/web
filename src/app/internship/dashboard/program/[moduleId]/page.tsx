@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -195,8 +196,8 @@ export default function InternModulePage() {
                     });
                     setCompleteMsg(isHi ? "मॉड्यूल पूरा हुआ" : "Module marked complete");
                     await refresh();
-                  } catch (e: any) {
-                    setCompleteMsg(e?.message || (isHi ? "असफल" : "Could not complete"));
+                  } catch (e) {
+                    setCompleteMsg(errorMessage(e) || (isHi ? "असफल" : "Could not complete"));
                   } finally {
                     setCompleteBusy(false);
                   }

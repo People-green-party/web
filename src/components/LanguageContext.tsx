@@ -1,22 +1,43 @@
 "use client";
 
-import React, { useState, useEffect, useContext, createContext, useMemo, useCallback } from "react";
+import React, { useEffect, useContext, createContext, useSyncExternalStore, useMemo, useCallback } from "react";
 import { translations } from "./translations";
 
-const LanguageContext = createContext<any>(null);
+type Language = keyof typeof translations;
+type LanguageValue = {
+    language: Language;
+    setLanguage: (next: Language) => void;
+    t: (typeof translations)[Language];
+};
 
-export const useLanguage = () => useContext(LanguageContext);
+const LanguageContext = createContext<LanguageValue | null>(null);
+
+export const useLanguage = () => {
+    const value = useContext(LanguageContext);
+    if (!value) throw new Error("LanguageProvider is required");
+    return value;
+};
+
+function readLanguage(): Language {
+    return localStorage.getItem("pgp_ui_lang") === "en" ? "en" : "hi";
+}
+
+// The browser storage event does not fire in the tab that changed the language.
+function subscribe(onChange: () => void) {
+    window.addEventListener("pgp-language-change", onChange);
+    return () => window.removeEventListener("pgp-language-change", onChange);
+}
+
+const defaultLanguage = (): Language => "hi";
 
 export const LanguageProvider = ({ children }: { children: React.ReactNode }) => {
     // Hindi is the primary / default language for the public site.
-    const [language, setLanguage] = useState("hi");
+    const language = useSyncExternalStore(subscribe, readLanguage, defaultLanguage);
 
     useEffect(() => {
         // New key so older English defaults don't override Hindi-first policy.
         const savedLang = localStorage.getItem("pgp_ui_lang");
-        if (savedLang === "hi" || savedLang === "en") {
-            setLanguage(savedLang);
-        } else {
+        if (savedLang !== "hi" && savedLang !== "en") {
             localStorage.setItem("pgp_ui_lang", "hi");
             localStorage.removeItem("pgp_language");
         }
@@ -28,16 +49,16 @@ export const LanguageProvider = ({ children }: { children: React.ReactNode }) =>
         }
     }, [language]);
 
-    const updateLanguage = useCallback((newLang: string) => {
-        setLanguage(newLang);
+    const updateLanguage = useCallback((newLang: Language) => {
         localStorage.setItem("pgp_ui_lang", newLang);
+        window.dispatchEvent(new Event("pgp-language-change"));
     }, []);
 
     const value = useMemo(
         () => ({
             language,
             setLanguage: updateLanguage,
-            t: translations[language as keyof typeof translations] || translations.hi,
+            t: translations[language] || translations.hi,
         }),
         [language, updateLanguage]
     );

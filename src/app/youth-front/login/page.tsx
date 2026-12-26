@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "../../../components/LanguageContext";
@@ -45,8 +46,8 @@ export default function YouthOtpLogin() {
       });
       if (otpError) throw otpError;
       setStep("otp"); setInfo(isHi ? `OTP आपके पंजीकृत मोबाइल नंबर +91 ${clean.slice(0, 5)} ${clean.slice(5)} पर भेज दिया गया है।` : `OTP has been sent to your registered mobile number +91 ${clean.slice(0, 5)} ${clean.slice(5)}.`);
-    } catch (err: any) {
-      setError(err?.message || (isHi ? "OTP भेजा नहीं जा सका।" : "Could not send OTP."));
+    } catch (err) {
+      setError(errorMessage(err) || (isHi ? "OTP भेजा नहीं जा सका।" : "Could not send OTP."));
     } finally { setLoading(false); }
   };
 
@@ -58,7 +59,7 @@ export default function YouthOtpLogin() {
     try {
       const phoneNumber = `+91${sanitize(phone)}`;
       const { isAuthDevMode } = await import("../../../lib/authDevMode");
-      let result: any;
+      let result: { access_token?: string; user?: unknown } | null;
       if (otpSimulated && isAuthDevMode()) {
         if (otp !== "123456") throw new Error(isHi ? "OTP गलत है।" : "Invalid OTP.");
         result = await fetchApi("users/login-otp", { method: "POST", body: JSON.stringify({ phone: phoneNumber }) });
@@ -73,7 +74,7 @@ export default function YouthOtpLogin() {
       if (!result?.access_token) throw new Error(isHi ? "लॉगिन नहीं हो सका।" : "Login could not be completed.");
       setPortalToken("youth", result.access_token);
       router.push("/youth-front/my-dashboard");
-    } catch (err: any) { setError(err?.message || (isHi ? "OTP सत्यापन विफल रहा।" : "OTP verification failed.")); }
+    } catch (err) { setError(errorMessage(err) || (isHi ? "OTP सत्यापन विफल रहा।" : "OTP verification failed.")); }
     finally { setLoading(false); }
   };
 

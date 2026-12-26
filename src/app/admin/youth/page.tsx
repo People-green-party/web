@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
 import React, { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -112,27 +113,25 @@ function YouthMergedInner() {
   const [listLoading, setListLoading] = useState(false);
   const [listError, setListError] = useState<string | null>(null);
 
-  const getAdminAccessHeader = (): Record<string, string> => {
-    const token = getAdminToken();
-    return token ? { Authorization: `Bearer ${token}` } : {};
-  };
-
-  const loadDashboard = async () => {
+  const loadDashboard = useCallback(async () => {
     setDashLoading(true);
     setDashError(null);
     try {
-      const res = await fetch(`${API}/admin/youth/dashboard`, { headers: getAdminAccessHeader() });
+      const token = getAdminToken();
+      const res = await fetch(`${API}/admin/youth/dashboard`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
       if (!res.ok) {
         if (res.status === 401) throw new Error("Your admin access has expired. Please enter the password again.");
         throw new Error(await res.text());
       }
       setData(await res.json());
-    } catch (e: any) {
-      setDashError(e?.message || "Failed to load Youth dashboard");
+    } catch (e) {
+      setDashError(errorMessage(e) || "Failed to load Youth dashboard");
     } finally {
       setDashLoading(false);
     }
-  };
+  }, []);
 
   const loadMembers = useCallback(
     async (query: string, pageNum: number, age: string, type: string) => {
@@ -164,8 +163,8 @@ function YouthMergedInner() {
         setTotal(Number(payload.total) || (Array.isArray(payload) ? payload.length : 0));
         setPage(Number(payload.page) || pageNum);
         setPages(Number(payload.pages) || 1);
-      } catch (e: any) {
-        setListError(e?.message || "Failed to load youth members");
+      } catch (e) {
+        setListError(errorMessage(e) || "Failed to load youth members");
       } finally {
         setListLoading(false);
       }
@@ -179,7 +178,7 @@ function YouthMergedInner() {
     sessionStorage.setItem("admin_youth_access_granted", "1");
     setAccessGranted(true);
     loadDashboard();
-  }, []);
+  }, [loadDashboard]);
 
   useEffect(() => {
     const initialAge = searchParams.get("youthAgeGroup") || "";

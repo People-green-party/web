@@ -1,3 +1,5 @@
+import { errorMessage } from "@/lib/errorMessage";
+import NextImage from "next/image";
 import React, { useState, useRef, useEffect } from 'react';
 import { Check, X, ChevronLeft, ArrowRight } from 'lucide-react';
 import { supabase } from '../../../lib/supabaseClient';
@@ -45,7 +47,8 @@ export const ConfirmVotesModal = ({ selectedCandidates, onCancel, onConfirm }: C
                             <div key={candidate.id} className="flex items-center gap-3 p-1">
                                 <div className={`w-14 h-14 rounded-2xl overflow-hidden shrink-0 border border-gray-100 shadow-sm flex items-center justify-center ${candidate.image ? 'bg-white' : 'bg-[#EAF7EE]'}`}>
                                     {candidate.image ? (
-                                        <img
+                                        <NextImage
+                                            unoptimized loading="eager" width={128} height={128}
                                             src={candidate.image}
                                             alt={candidate.name[safeLang]}
                                             className="w-full h-full object-cover"
@@ -204,14 +207,14 @@ export const VerifyMobileModal = ({ onVerify, onCancel, initialPhone }: VerifyMo
 
             alert('OTP sent successfully!');
             return true;
-        } catch (err: any) {
+        } catch (err) {
             console.error('OTP send failed.');
             const { isAuthDevMode } = await import('../../../lib/authDevMode');
             if (isAuthDevMode()) {
                 alert('Dev mode: Simulating OTP sent. Use OTP: 123456');
                 return false;
             }
-            alert(err.message || 'Failed to send OTP. Please try again later.');
+            alert(errorMessage(err) || 'Failed to send OTP. Please try again later.');
             return false;
         }
     };
@@ -263,8 +266,8 @@ export const VerifyMobileModal = ({ onVerify, onCancel, initialPhone }: VerifyMo
             }
 
             await onVerify();
-        } catch (err: any) {
-            setVerifyError(err?.message || 'Vote failed. Please try again.');
+        } catch (err) {
+            setVerifyError(errorMessage(err) || 'Vote failed. Please try again.');
         } finally {
             setSubmitting(false);
         }

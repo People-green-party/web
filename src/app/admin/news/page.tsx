@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
 import React, { useCallback, useEffect, useState } from "react";
 import { Loader2, Newspaper, Plus, Trash2 } from "lucide-react";
 import { adminFetch, getAdminScope } from "@/lib/adminApi";
@@ -50,8 +51,8 @@ export default function AdminNewsPage() {
     try {
       const data = await adminFetch<NewsArticle[]>("admin/news");
       setItems(Array.isArray(data) ? data : []);
-    } catch (e: any) {
-      setError(e?.message || "Failed to load news");
+    } catch (e) {
+      setError(errorMessage(e) || "Failed to load news");
       setItems([]);
     } finally {
       setLoading(false);
@@ -116,8 +117,8 @@ export default function AdminNewsPage() {
       }
       resetForm();
       await load();
-    } catch (err: any) {
-      setError(err?.message || "Save failed");
+    } catch (err) {
+      setError(errorMessage(err) || "Save failed");
     } finally {
       setSaving(false);
     }
@@ -130,8 +131,8 @@ export default function AdminNewsPage() {
       await adminFetch(`admin/news/${id}`, { method: "DELETE" });
       if (editingId === id) resetForm();
       await load();
-    } catch (err: any) {
-      setError(err?.message || "Delete failed");
+    } catch (err) {
+      setError(errorMessage(err) || "Delete failed");
     }
   };
 
@@ -146,8 +147,8 @@ export default function AdminNewsPage() {
         body: JSON.stringify({ items: rawNewsItems }),
       });
       await load();
-    } catch (err: any) {
-      setError(err?.message || "Import failed");
+    } catch (err) {
+      setError(errorMessage(err) || "Import failed");
     } finally {
       setImporting(false);
     }

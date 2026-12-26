@@ -33,8 +33,8 @@ export default function ScrollReveal({
         // Prefer instant paint for above-the-fold / nearby content
         const rect = el.getBoundingClientRect();
         if (rect.top < window.innerHeight + 120) {
-            setIsVisible(true);
-            return;
+            const frame = requestAnimationFrame(() => setIsVisible(true));
+            return () => cancelAnimationFrame(frame);
         }
 
         const observer = new IntersectionObserver(

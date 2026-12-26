@@ -1,11 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import {
-    Building2, MapPin, Tent, Music, ShoppingBag, Palette,
-    Drama, Film, Scissors, BookOpen, Gem, GraduationCap,
-    Lightbulb, Rocket, ShieldCheck, Wifi, Leaf, Trees,
-    Droplets, Waves
-} from 'lucide-react';
+
 import ScrollReveal from './ScrollReveal';
 
 // Reusing same points for demonstration of list

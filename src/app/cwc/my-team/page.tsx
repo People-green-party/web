@@ -1,4 +1,5 @@
 "use client";
+import { errorMessage } from "@/lib/errorMessage";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getAuthHeader } from "../../../lib/supabaseClient";
@@ -19,30 +20,29 @@ export default function CwcMyTeamPage() {
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
-  const load = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const auth = await getAuthHeader();
-      if (!auth?.Authorization) {
-        router.push("/join?returnTo=/cwc/my-team");
-        return;
-      }
-      const res = await fetch(`${API}/cwc/my-team`, { headers: { ...auth }, cache: "no-store" });
-      if (!res.ok) throw new Error(await res.text());
-      const data = await res.json();
-      setCommittee(data.committee || null);
-      setMembers(Array.isArray(data.members) ? data.members : []);
-    } catch (e: any) {
-      setError(e?.message || "Failed to load team");
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
+    const load = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const auth = await getAuthHeader();
+        if (!auth?.Authorization) {
+          router.push("/join?returnTo=/cwc/my-team");
+          return;
+        }
+        const res = await fetch(`${API}/cwc/my-team`, { headers: { ...auth }, cache: "no-store" });
+        if (!res.ok) throw new Error(await res.text());
+        const data = await res.json();
+        setCommittee(data.committee || null);
+        setMembers(Array.isArray(data.members) ? data.members : []);
+      } catch (e) {
+        setError(errorMessage(e) || "Failed to load team");
+      } finally {
+        setLoading(false);
+      }
+    };
     load();
-  }, []);
+  }, [router]);
 
   return (
     <RequireAuth>

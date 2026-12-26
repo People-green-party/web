@@ -1,5 +1,7 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
+import NextImage from "next/image";
 import { RegistrationPrivacyNotice } from "@/components/RegistrationPrivacyNotice";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -91,8 +93,8 @@ export default function InternshipApplyPage() {
       setApplicationId(res?.application?.id ?? null);
       setEmailSent(Boolean(res?.emailSent));
       setSubmitted(true);
-    } catch (err: any) {
-      const msg = String(err?.message || "");
+    } catch (err) {
+      const msg = String(errorMessage(err) || "");
       if (msg.toLowerCase().includes("already exists") || msg.toLowerCase().includes("active application")) {
         setError(a.errorDuplicate);
       } else if (msg.toLowerCase().includes("invalid phone") || msg.toLowerCase().includes("phone number")) {
@@ -155,7 +157,7 @@ export default function InternshipApplyPage() {
               </div>
 
               <div className="mt-10">
-                <img src="/PGPlogo.svg" alt="PGP" className="w-[120px] opacity-90" />
+                <NextImage unoptimized loading="eager" width={114} height={60} src="/PGPlogo.svg" alt="PGP" className="w-[120px] opacity-90" />
                 <div className="mt-4 text-[12px] text-white/70 italic">
                   &ldquo;{a.sidebarQuote}&rdquo;
                 </div>

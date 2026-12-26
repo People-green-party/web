@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -211,8 +212,8 @@ export default function ApplicationStatusPage() {
       }
       setData(dash);
       void loadTickets();
-    } catch (e: any) {
-      const msg = String(e?.message || "");
+    } catch (e) {
+      const msg = String(errorMessage(e) || "");
       if (msg.toLowerCase().includes("unauthorized") || msg.toLowerCase().includes("token")) {
         clearInternSession();
         router.replace("/internship/status");
@@ -247,8 +248,8 @@ export default function ApplicationStatusPage() {
       setMessage("");
       setHelpNote({ tone: "ok", text: t.helpSent });
       await loadTickets();
-    } catch (err: any) {
-      setHelpNote({ tone: "bad", text: err?.message || t.helpFailed });
+    } catch (err) {
+      setHelpNote({ tone: "bad", text: errorMessage(err) || t.helpFailed });
     } finally {
       setSending(false);
     }

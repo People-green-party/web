@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import React, { useState } from "react";
 import { Navbar } from "../../components/Navbar";
 import { Footer } from "../../components/Footer";
@@ -58,7 +59,7 @@ export default function LeadersPage() {
                         </ScrollReveal>
                         <ScrollReveal animation="fade-up" duration={800} delay={300}>
                             <div className="mt-8 w-full max-w-[800px] flex justify-center">
-                                <img src="/Members/Leaders.jpeg" alt="Leaders" className="w-full h-auto object-contain rounded-lg shadow-md" />
+                                <NextImage unoptimized loading="eager" width={1280} height={509} src="/Members/Leaders.jpeg" alt="Leaders" className="w-full h-auto object-contain rounded-lg shadow-md" />
                             </div>
                         </ScrollReveal>
                     </div>
@@ -77,7 +78,7 @@ export default function LeadersPage() {
                                         </p>
                                     </div>
                                     <div className="relative w-full h-[226px] rounded-[8px] overflow-hidden" style={{ background: 'linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.4) 100%)' }}>
-                                        <img src={member.image} alt={member.rawName} className={`absolute bottom-0 w-full h-[95%] object-contain object-bottom ${member.rawName === 'Satish Nagpal' ? 'scale-[1.2] origin-bottom -translate-y-3' : ['Dr. Hari Singh Chauhan', 'Rajaram Nayak'].includes(member.rawName) ? 'scale-110 origin-bottom' : ''}`} onError={(e) => (e.currentTarget.src = 'https://placehold.co/272x226/E8F3EC/587E67?text=Photo')} />
+                                        <NextImage unoptimized loading="eager" width={272} height={226} src={member.image} alt={member.rawName} className={`absolute bottom-0 w-full h-[95%] object-contain object-bottom ${member.rawName === 'Satish Nagpal' ? 'scale-[1.2] origin-bottom -translate-y-3' : ['Dr. Hari Singh Chauhan', 'Rajaram Nayak'].includes(member.rawName) ? 'scale-110 origin-bottom' : ''}`} onError={(e) => (e.currentTarget.src = 'https://placehold.co/272x226/E8F3EC/587E67?text=Photo')} />
                                         {index === 0 && (
                                             <div className="absolute bottom-[16px] left-[16px] flex gap-[12px] z-10">
                                                 <div className="w-[32px] h-[32px] bg-white rounded-full flex items-center justify-center cursor-pointer hover:bg-gray-100 transition-colors">

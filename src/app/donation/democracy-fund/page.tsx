@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import React, { useState } from "react";
 import Link from "next/link";
 import { Navbar } from "../../../components/Navbar";
@@ -93,7 +94,8 @@ export default function DemocracyFundPage() {
 
             {/* Right Column Cover Image */}
             <div className="relative rounded-[22px] overflow-hidden shadow-2xl border-2 border-white/15 aspect-[16/10] bg-black/30">
-              <img
+              <NextImage
+                unoptimized loading="eager" fill
                 src={fund.coverImage}
                 alt="Indian national flag and people marching at India Gate"
                 className="w-full h-full object-cover"

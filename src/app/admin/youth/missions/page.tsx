@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
 import React, { useEffect, useState, useCallback } from "react";
 import {
   CheckCircle2, XCircle, Clock, ExternalLink,
@@ -70,12 +71,12 @@ export default function AdminMissionsPage() {
       if (filterDistrict)         params.set("district", filterDistrict);
       if (filterMember)           params.set("memberId", filterMember);
 
-      const data = await adminFetch(`admin/youth/mission-submissions?${params}`);
+      const data = await adminFetch<{ items: Submission[]; total: number; pages: number }>(`admin/youth/mission-submissions?${params}`);
       setSubmissions(data.items || []);
       setTotal(data.total || 0);
       setPages(data.pages || 1);
-    } catch (e: any) {
-      setError(e.message);
+    } catch (e) {
+      setError(errorMessage(e));
     } finally {
       setLoading(false);
     }
@@ -86,11 +87,11 @@ export default function AdminMissionsPage() {
   const handleApprove = async (id: number) => {
     setActionLoading(id);
     try {
-      const res = await adminFetch(`admin/youth/mission-submissions/${id}/approve`, { method: "POST" });
+      const res = await adminFetch<{ xpAwarded: number }>(`admin/youth/mission-submissions/${id}/approve`, { method: "POST" });
       showToast(`✓ Approved — ${res.xpAwarded} XP awarded`);
       load();
-    } catch (e: any) {
-      showToast(`✗ ${e.message}`);
+    } catch (e) {
+      showToast(`✗ ${errorMessage(e)}`);
     } finally {
       setActionLoading(null);
     }
@@ -108,8 +109,8 @@ export default function AdminMissionsPage() {
       setRejectTarget(null);
       setRejectReason("");
       load();
-    } catch (e: any) {
-      showToast(`✗ ${e.message}`);
+    } catch (e) {
+      showToast(`✗ ${errorMessage(e)}`);
     } finally {
       setActionLoading(null);
     }

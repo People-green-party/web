@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -35,8 +36,8 @@ export default function AdminNotificationsPage() {
       const data = await adminFetch<{ logs?: AdminNotification[] }>("audit/logs?limit=100");
       setItems(Array.isArray(data?.logs) ? data.logs : []);
       setReadState(loadNotifReadState());
-    } catch (e: any) {
-      setError(e?.message || "Failed to load notifications");
+    } catch (e) {
+      setError(errorMessage(e) || "Failed to load notifications");
       setItems([]);
     } finally {
       setLoading(false);

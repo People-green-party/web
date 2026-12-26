@@ -206,6 +206,7 @@ test('member login requires verified OTP before storing a session and opening th
   const state: unknown[] = [];
   let index = 0;
   const page = load('app/login/page.tsx', {
+    '@/lib/errorMessage': load('lib/errorMessage.ts'),
     react: { ...react, useState(initial: unknown) {
       const i = index++;
       if (state.length === i) state.push(initial);
@@ -230,7 +231,7 @@ test('member login requires verified OTP before storing a session and opening th
   const render = () => {
     index = 0;
     return (page().children[0].type as () => Element)().props as {
-      step: string; onPhoneChange: (s: string) => void; onOtpChange: (s: string) => void;
+      step: string; error: string; onPhoneChange: (s: string) => void; onOtpChange: (s: string) => void;
       onSend: () => Promise<void>; onVerify: (e: unknown) => Promise<void>;
     };
   };
@@ -239,6 +240,7 @@ test('member login requires verified OTP before storing a session and opening th
   assert.equal(render().step, 'otp');
   render().onOtpChange('000000');
   await render().onVerify({ preventDefault() {} });
+  assert.equal(render().error, 'Rejected');
   assert.deepEqual(calls, ['users/check-phone', 'send']);
   render().onOtpChange('000001');
   await render().onVerify({ preventDefault() {} });
@@ -272,4 +274,50 @@ test('disclosure links point to the election register and existing audit PDFs on
   const years = JSON.parse(footer.match(/const auditYearEnds = (\[[^\]]+\])/u)![1]) as number[];
   assert.deepEqual(years, [2025, 2024, 2023, 2022, 2021, 2020, 2018, 2017, 2016]);
   for (const year of years) assert.ok(existsSync('public/' + year + '.pdf'));
+});
+
+test('API errors preserve supplied messages and leave unknown failures to the caller fallback', () => {
+  const { errorMessage } = load('lib/errorMessage.ts') as { errorMessage: (e: unknown) => string };
+  assert.equal(errorMessage(new Error('Rejected')), 'Rejected');
+  assert.equal(errorMessage({ message: 'Try again' }), 'Try again');
+  for (const input of [null, undefined, {}, 'unexpected', { message: 123 }]) {
+    assert.equal(errorMessage(input), '');
+  }
+});
+
+test('admin guard withholds content on the server and checks the same local and session tokens', () => {
+  for (const [store, key, token] of [
+    ['local', 'adminToken', 'test'],
+    ['session', 'admin_access_token', 'test'],
+    ['session', 'adminToken', 'test'],
+    ['session', 'adminToken', '  '],
+    ['local', 'unrelated', 'test'],
+  ]) {
+    const { react } = view();
+    const redirects: string[] = [];
+    const storage = (kind: string) => ({
+      getItem: (name: string) => store === kind && name === key ? token : null,
+    });
+    let server = true;
+    const guard = load('components/RequireAdmin.tsx', {
+      react: {
+        ...react,
+        useSyncExternalStore: (_: unknown, current: () => boolean, initial: () => null) =>
+          server ? initial() : current(),
+        useEffect: (effect: () => void) => { if (!server) effect(); },
+      },
+      'next/navigation': {
+        useRouter: () => ({ replace: (url: string) => redirects.push(url) }),
+        usePathname: () => '/admin/users',
+      },
+    }, { window: { localStorage: storage('local'), sessionStorage: storage('session') } })
+      .RequireAdmin as (props: { children: Element }) => Element;
+    const child = react.createElement('section', {});
+    const render = () => guard({ children: child }).children.includes(child);
+    assert.equal(render(), false);
+    server = false;
+    const allowed = key !== 'unrelated' && !!token.trim();
+    assert.equal(render(), allowed);
+    assert.deepEqual(redirects, allowed ? [] : ['/admin/login?next=%2Fadmin%2Fusers']);
+  }
 });

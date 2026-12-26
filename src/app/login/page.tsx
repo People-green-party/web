@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
 import React, { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLanguage } from "../../components/LanguageContext";
@@ -65,8 +66,8 @@ function PartyOtpLogin() {
       setStep("otp");
       setResendTimer(60);
       setInfo(isHi ? `OTP आपके पंजीकृत मोबाइल नंबर +91 ${cleanPhone.slice(0, 5)} ${cleanPhone.slice(5)} पर भेज दिया गया है।` : `OTP has been sent to your registered mobile number +91 ${cleanPhone.slice(0, 5)} ${cleanPhone.slice(5)}.`);
-    } catch (err: any) {
-      setError(err?.message || (isHi ? "OTP भेजा नहीं जा सका।" : "Could not send OTP."));
+    } catch (err) {
+      setError(errorMessage(err) || (isHi ? "OTP भेजा नहीं जा सका।" : "Could not send OTP."));
     } finally {
       setLoading(false);
     }
@@ -83,7 +84,7 @@ function PartyOtpLogin() {
     try {
       const phoneNumber = `+91${sanitize(phone)}`;
       const { isAuthDevMode } = await import("../../lib/authDevMode");
-      let result: any;
+      let result: { access_token?: string; user?: unknown } | null;
       if (otpSimulated && isAuthDevMode()) {
         if (otp !== "123456") throw new Error(isHi ? "OTP गलत है।" : "Invalid OTP.");
         result = await fetchApi("users/login-otp", {
@@ -103,8 +104,8 @@ function PartyOtpLogin() {
       if (result.user) window.localStorage.setItem("user_info", JSON.stringify(result.user));
       const destination = nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/dashboard";
       router.push(destination);
-    } catch (err: any) {
-      setError(err?.message || (isHi ? "OTP सत्यापन विफल रहा।" : "OTP verification failed."));
+    } catch (err) {
+      setError(errorMessage(err) || (isHi ? "OTP सत्यापन विफल रहा।" : "OTP verification failed."));
     } finally {
       setLoading(false);
     }

@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
 import { useEffect, useState } from "react";
 import { adminFetch } from "@/lib/adminApi";
 
@@ -21,9 +22,9 @@ export default function GeoQaPage() {
     try {
       const d = await adminFetch<Qa>("geo/qa");
       setData(d);
-    } catch (e: any) {
+    } catch (e) {
       setData(null);
-      setError(e?.message || "Failed to load QA counts");
+      setError(errorMessage(e) || "Failed to load QA counts");
     } finally {
       setLoading(false);
     }

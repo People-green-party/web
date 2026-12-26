@@ -1,9 +1,11 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
+import NextImage from "next/image";
 import { RegistrationPrivacyNotice } from "@/components/RegistrationPrivacyNotice";
 import React, { useMemo, useRef, useState, useEffect, ChangeEvent, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { supabase } from '../../lib/supabaseClient';
+
 import { getTranslation } from './location_utils';
 import { useLanguage } from '../../components/LanguageContext';
 import { Phone } from 'lucide-react';
@@ -12,15 +14,21 @@ import { FormFieldLabel } from '../../components/FormFieldLabel';
 import html2canvas from 'html2canvas';
 import { getPortalToken, setPortalToken } from '../../lib/portalAuth';
 
+type LocationOption = { id: number; name: string; type?: string };
+type MemberCardData = {
+  name?: string; photoUrl?: string | null; role?: string; cwcName?: string;
+  memberId?: string; referralCode?: string;
+};
+
 // --- Canvas / color helpers ---
 const normalizeCssColor = (() => {
   if (typeof document === 'undefined') {
-    return (c: string, _fallback: string) => c;
+    return (c: string) => c;
   }
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
   if (!ctx) {
-    return (c: string, _fallback: string) => c;
+    return (c: string) => c;
   }
   return (c: string, fallback: string) => {
     const v = (c || '').trim();
@@ -44,7 +52,7 @@ function inlineComputedColors(root: HTMLElement) {
     el.style.backgroundColor = normalizeCssColor(cs.backgroundColor, 'transparent');
     el.style.borderColor = normalizeCssColor(cs.borderColor, 'rgba(0, 0, 0, 0)');
     el.style.outlineColor = normalizeCssColor(cs.outlineColor, 'rgba(0, 0, 0, 0)');
-    (el.style as any).textDecorationColor = normalizeCssColor((cs as any).textDecorationColor || cs.color, 'rgb(0, 0, 0)');
+    el.style.textDecorationColor = normalizeCssColor(cs.textDecorationColor || cs.color, 'rgb(0, 0, 0)');
     el.style.boxShadow = cs.boxShadow;
   }
 }
@@ -53,9 +61,9 @@ function sanitizeForCanvas(root: HTMLElement) {
   const nodes = [root, ...Array.from(root.querySelectorAll<HTMLElement>('*'))];
   for (const el of nodes) {
     el.style.boxShadow = 'none';
-    (el.style as any).textShadow = 'none';
-    (el.style as any).filter = 'none';
-    (el.style as any).backdropFilter = 'none';
+    el.style.textShadow = 'none';
+    el.style.filter = 'none';
+    el.style.backdropFilter = 'none';
   }
 
   const gradientNodes = root.querySelectorAll<HTMLElement>('.bg-gradient-to-br');
@@ -307,9 +315,9 @@ const JoinPageContent = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
-  const [loksabhas, setLoksabhas] = useState<any[]>([]);
-  const [vidhansabhas, setVidhansabhas] = useState<any[]>([]);
-  const [localUnits, setLocalUnits] = useState<any[]>([]);
+  const [loksabhas, setLoksabhas] = useState<LocationOption[]>([]);
+  const [vidhansabhas, setVidhansabhas] = useState<LocationOption[]>([]);
+  const [localUnits, setLocalUnits] = useState<LocationOption[]>([]);
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -340,16 +348,16 @@ const JoinPageContent = () => {
   const [loading, setLoading] = useState(false);
   const [otp, setOtp] = useState('');
   const [otpError, setOtpError] = useState('');
-  const [otpSent, setOtpSent] = useState(false);
-  const [showOtpField, setShowOtpField] = useState(false);
+  const [, setOtpSent] = useState(false);
+  const [, setShowOtpField] = useState(false);
   const [otpSimulated, setOtpSimulated] = useState(false);
   const [resendTimer, setResendTimer] = useState(0); // Countdown in seconds
   const [apiError, setApiError] = useState<string | null>(null);
   const [locLoading, setLocLoading] = useState({ loksabhas: false, vidhansabhas: false, localUnits: false });
   const [userReferralCode, setUserReferralCode] = useState<string | null>(null);
-  const [meSummary, setMeSummary] = useState<any>(null);
-  const [meProgress, setMeProgress] = useState<any>(null);
-  const [meRecruits, setMeRecruits] = useState<any[]>([]);
+  const [meSummary, setMeSummary] = useState<{ user?: MemberCardData } | null>(null);
+  const [meProgress, setMeProgress] = useState<{ localTotal?: number } | null>(null);
+  const [meRecruits, setMeRecruits] = useState<MemberCardData[]>([]);
   const idCardRef = useRef<HTMLDivElement | null>(null);
   const appointmentRef = useRef<HTMLDivElement | null>(null);
 
@@ -440,25 +448,6 @@ const JoinPageContent = () => {
       });
     };
     loadLoksabhas();
-  }, []);
-
-  const normalizeCssColor = useMemo(() => {
-    if (typeof document === 'undefined') return (c: string) => c;
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return (c: string) => c;
-    return (c: string, fallback: string) => {
-      const v = (c || '').trim();
-      if (!v || v === 'none') return v;
-      if (/\b(lab|lch|oklab|oklch|color-mix)\(/i.test(v)) return fallback;
-      ctx.fillStyle = '#000';
-      try {
-        ctx.fillStyle = v;
-        return ctx.fillStyle as string;
-      } catch {
-        return fallback;
-      }
-    };
   }, []);
 
   // Youth referrals should land on Zinda Youth join, not party Join Us
@@ -559,12 +548,12 @@ const JoinPageContent = () => {
       backgroundColor: null,
       useCORS: true,
       onclone: (doc: Document) => {
-        const win = doc.defaultView as any;
+        const win = doc.defaultView as (Window & { __pgpPatchedGetComputedStyle?: boolean }) | null;
         if (win && !win.__pgpPatchedGetComputedStyle) {
           const BAD_COLOR_RE = /\b(lab|lch|oklab|oklch|color-mix)\(/i;
           const origGetComputed = win.getComputedStyle.bind(win);
           win.__pgpPatchedGetComputedStyle = true;
-          win.getComputedStyle = ((elt: Element) => {
+          win.getComputedStyle = (elt: Element) => {
             const cs = origGetComputed(elt);
             return new Proxy(cs, {
               get(target, prop, receiver) {
@@ -577,8 +566,8 @@ const JoinPageContent = () => {
                 }
                 return value;
               },
-            }) as any;
-          }) as any;
+            });
+          };
         }
 
         const cloned = doc.getElementById('pgp-capture-root') as HTMLElement | null;
@@ -588,9 +577,9 @@ const JoinPageContent = () => {
           const cs = doc.defaultView?.getComputedStyle(el);
           if (!cs) continue;
           el.style.boxShadow = 'none';
-          (el.style as any).textShadow = 'none';
-          (el.style as any).filter = 'none';
-          (el.style as any).backdropFilter = 'none';
+          el.style.textShadow = 'none';
+          el.style.filter = 'none';
+          el.style.backdropFilter = 'none';
 
           const hasBadColor = (value: string | null | undefined) => {
             if (!value) return false;
@@ -602,9 +591,9 @@ const JoinPageContent = () => {
             el.style.backgroundImage = 'none';
           }
 
-          const borderImg = (cs as any).borderImageSource as string | undefined;
+          const borderImg = cs.borderImageSource as string | undefined;
           if (hasBadColor(borderImg)) {
-            (el.style as any).borderImage = 'none';
+            el.style.borderImage = 'none';
           }
 
           const outlineColor = cs.outlineColor;
@@ -751,9 +740,9 @@ const JoinPageContent = () => {
       }
 
       router.push('/dashboard');
-    } catch (error: any) {
+    } catch (error) {
       console.error('Registration error');
-      setOtpError(error.message || 'Registration failed. Please try again.');
+      setOtpError(errorMessage(error) || 'Registration failed. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -811,7 +800,7 @@ const JoinPageContent = () => {
       const { supabase } = await import('../../lib/supabaseClient');
       const phoneNumber = formData.mobile.startsWith('+') ? formData.mobile : `+91${formData.mobile}`;
 
-      const { data, error } = await supabase.auth.verifyOtp({
+      const { error } = await supabase.auth.verifyOtp({
         phone: phoneNumber,
         token: otp,
         type: 'sms',
@@ -831,9 +820,9 @@ const JoinPageContent = () => {
       // Wait for the background registration to finish completely
       await handleSubmit(); 
 
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error verifying OTP');
-      setOtpError(error.message || 'Invalid OTP. Please try again.');
+      setOtpError(errorMessage(error) || 'Invalid OTP. Please try again.');
       
       // Only turn off the loading spinner if there was an actual error
       setLoading(false); 
@@ -917,13 +906,14 @@ const JoinPageContent = () => {
       setShowOtpField(true);
       setResendTimer(60); // Start 60 second countdown
       setStep(2);
-    } catch (error: any) {
+    } catch (error) {
+      const message = errorMessage(error);
       console.error('Error sending OTP');
-      const isConfigError = error.message === 'Unsupported phone provider' ||
-        error.message?.includes('Unsupported phone provider') ||
-        error.message === 'Failed to fetch' ||
-        error.message?.includes('apikey') ||
-        error.message?.includes('Signups not allowed');
+      const isConfigError = message === 'Unsupported phone provider' ||
+        message?.includes('Unsupported phone provider') ||
+        message === 'Failed to fetch' ||
+        message?.includes('apikey') ||
+        message?.includes('Signups not allowed');
 
       if (isConfigError && isAuthDevMode()) {
         console.warn('SMS provider not configured (dev simulation).');
@@ -936,7 +926,7 @@ const JoinPageContent = () => {
       } else if (isConfigError) {
         setOtpError('SMS is temporarily unavailable. Please try again later.');
       } else {
-        setOtpError(error.message || 'Failed to send OTP. Please try again.');
+        setOtpError(message || 'Failed to send OTP. Please try again.');
       }
     } finally {
       setLoading(false);
@@ -948,7 +938,7 @@ const JoinPageContent = () => {
     if (step === 2) return t.joinPage.wizard.step2;
     if (step === 3) return t.joinPage.wizard.step3;
     return t.joinPage.wizard.step4;
-  }, [step]);
+  }, [step, t]);
 
   const selectedLoksabhaName = useMemo(() => {
     const id = Number(formData.loksabhaId);
@@ -1030,7 +1020,7 @@ const JoinPageContent = () => {
             </div>
 
             <div className="mt-10">
-              <img src="/PGPlogo.svg" alt="PGP" className="w-[120px] opacity-90" />
+              <NextImage unoptimized loading="eager" width={114} height={60} src="/PGPlogo.svg" alt="PGP" className="w-[120px] opacity-90" />
               <div className="mt-4 text-[12px] text-white/70 italic">
                 {language === "hi" ? "“हम मिलकर जनता की पसंद की ताकत और राजस्थान के भविष्य का प्रतिनिधित्व करते हैं।”" : "“Together we represent the power of choice and the future of Rajasthan.”"}
               </div>
@@ -1107,7 +1097,7 @@ const JoinPageContent = () => {
                         className="w-full h-[46px] rounded-[10px] border border-[#DDEEE4] px-4 font-semibold text-[#587E67] bg-white outline-none"
                       >
                         <option value="">{language === "hi" ? "लोकसभा क्षेत्र चुनें" : "Select a Lok Sabha constituency"}</option>
-                        {loksabhas.map((l: any) => (
+                        {loksabhas.map((l) => (
                           <option key={l.id} value={l.id}>{getTranslation(l.name, language)}</option>
                         ))}
                       </select>
@@ -1123,7 +1113,7 @@ const JoinPageContent = () => {
                         className="w-full h-[46px] rounded-[10px] border border-[#DDEEE4] px-4 font-semibold text-[#587E67] bg-white outline-none"
                       >
                         <option value="">{language === "hi" ? "विधानसभा क्षेत्र चुनें" : "Select a Vidhan Sabha constituency"}</option>
-                        {vidhansabhas.map((v: any) => (
+                        {vidhansabhas.map((v) => (
                           <option key={v.id} value={v.id}>{getTranslation(v.name, language)}</option>
                         ))}
                       </select>
@@ -1140,7 +1130,7 @@ const JoinPageContent = () => {
                       className="w-full h-[46px] rounded-[10px] border border-[#DDEEE4] px-4 font-semibold text-[#587E67] bg-white outline-none"
                     >
                       <option value="">{language === "hi" ? "वार्ड या गाँव चुनें" : "Select a ward or village"}</option>
-                      {localUnits.map((u: any) => (
+                      {localUnits.map((u) => (
                         <option key={u.id} value={u.id}>{getTranslation(u.name, language)}{u.type ? ` (${u.type})` : ''}</option>
                       ))}
                     </select>
@@ -1249,7 +1239,7 @@ const JoinPageContent = () => {
 
                     <div className="flex items-start justify-between">
                       <div className="bg-white rounded-md px-2 py-1">
-                        <img src="/PGPlogo.svg" alt="PGP" className="h-6" />
+                        <NextImage unoptimized loading="eager" width={114} height={60} src="/PGPlogo.svg" alt="PGP" className="h-6 w-auto" />
                       </div>
                       <div className="w-10 h-10 rounded-md bg-white/15 flex items-center justify-center">
                         <UserIcon />
@@ -1341,7 +1331,8 @@ const JoinPageContent = () => {
                       </div>
                       <div className="w-[96px] h-[96px] rounded-[14px] border border-[#DDEEE4] bg-[#F7FCF9] flex items-center justify-center overflow-hidden">
                         {String(userReferralCode || meSummary?.user?.referralCode || '').trim() ? (
-                          <img
+                          <NextImage
+                            unoptimized loading="eager" width={160} height={160}
                             src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(
                               `${effectiveOrigin}/join?ref=${String(userReferralCode || meSummary?.user?.referralCode || '').trim().toUpperCase()}`
                             )}`}
@@ -1475,7 +1466,7 @@ function SlotCircle({ label, filled, name, photoUrl }: { label: string; filled: 
     <div className="flex flex-col items-center gap-2 w-[92px]">
       <div className={filled ? 'w-14 h-14 rounded-full bg-[#04330B] text-white flex items-center justify-center border-4 border-[#EAF7EE]' : 'w-14 h-14 rounded-full bg-white text-[#587E67] flex items-center justify-center border border-dashed border-[#B9D3C4]'}>
         {filled && photoUrl ? (
-          <img src={photoUrl.startsWith('http') ? photoUrl : photoUrl} alt={name || label} className="w-full h-full rounded-full object-cover" />
+          <NextImage unoptimized loading="eager" width={128} height={128} src={photoUrl.startsWith('http') ? photoUrl : photoUrl} alt={name || label} className="w-full h-full rounded-full object-cover" />
         ) : (
           <UserIcon />
         )}

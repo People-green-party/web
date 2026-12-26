@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Navbar } from "../../../components/Navbar";
@@ -202,8 +203,8 @@ export default function ReportIssuePage() {
       setTimeout(() => {
         router.push("/youth-front/my-dashboard");
       }, 3000);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(errorMessage(err));
     } finally {
       setLoading(false);
     }

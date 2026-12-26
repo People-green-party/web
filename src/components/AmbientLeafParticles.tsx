@@ -15,7 +15,8 @@ export const AmbientLeafParticles = () => {
             size: 10 + Math.random() * 20,
             rotation: Math.random() * 360,
         }));
-        setLeaves(newLeaves);
+        const frame = requestAnimationFrame(() => setLeaves(newLeaves));
+        return () => cancelAnimationFrame(frame);
     }, []);
 
     return (

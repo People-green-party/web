@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
 import React, { useEffect, useState, useCallback } from "react";
 import {
   CheckCircle2, XCircle, Flag, Users,
@@ -57,12 +58,12 @@ export default function AdminSquadsPage() {
       const params = new URLSearchParams({ page: String(page), limit: "20" });
       if (filterStatus !== "All") params.set("status", filterStatus);
       if (filterDistrict) params.set("district", filterDistrict);
-      const data = await adminFetch(`admin/youth/squads?${params}`);
+      const data = await adminFetch<{ items: Squad[]; total: number; pages: number }>(`admin/youth/squads?${params}`);
       setSquads(data.items || []);
       setTotal(data.total || 0);
       setPages(data.pages || 1);
-    } catch (e: any) {
-      setError(e.message);
+    } catch (e) {
+      setError(errorMessage(e));
     } finally {
       setLoading(false);
     }
@@ -76,7 +77,7 @@ export default function AdminSquadsPage() {
       await adminFetch(`admin/youth/squads/${id}/approve`, { method: "POST" });
       showToast("✓ Squad approved — 500 XP awarded to leader");
       load();
-    } catch (e: any) { showToast(`✗ ${e.message}`); }
+    } catch (e) { showToast(`✗ ${errorMessage(e)}`); }
     finally { setActionLoading(null); }
   };
 
@@ -89,7 +90,7 @@ export default function AdminSquadsPage() {
       });
       showToast("Squad rejected");
       setRejectTarget(null); setRejectReason(""); load();
-    } catch (e: any) { showToast(`✗ ${e.message}`); }
+    } catch (e) { showToast(`✗ ${errorMessage(e)}`); }
     finally { setActionLoading(null); }
   };
 
@@ -102,7 +103,7 @@ export default function AdminSquadsPage() {
       });
       showToast("Squad flagged");
       setFlagTarget(null); setFlagReason(""); load();
-    } catch (e: any) { showToast(`✗ ${e.message}`); }
+    } catch (e) { showToast(`✗ ${errorMessage(e)}`); }
     finally { setActionLoading(null); }
   };
 
@@ -112,7 +113,7 @@ export default function AdminSquadsPage() {
       await adminFetch(`admin/youth/squads/${id}/freeze-xp`, { method: "POST" });
       showToast("Squad XP frozen");
       load();
-    } catch (e: any) { showToast(`✗ ${e.message}`); }
+    } catch (e) { showToast(`✗ ${errorMessage(e)}`); }
     finally { setActionLoading(null); }
   };
 

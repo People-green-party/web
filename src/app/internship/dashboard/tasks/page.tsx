@@ -1,5 +1,6 @@
 "use client";
 
+import { usePortalTime } from "@/components/internship/portal/usePortalTime";
 import React, { useState } from "react";
 import {
   CalendarClock,
@@ -27,6 +28,7 @@ import PortalEmptyState from "@/components/internship/portal/PortalEmptyState";
 import { internFetch } from "@/lib/internApi";
 
 export default function InternTasksPage() {
+  const now = usePortalTime();
   const { language } = useLanguage();
   const isHi = language === "hi";
   const lang = isHi ? "hi" : "en";
@@ -183,6 +185,7 @@ export default function InternTasksPage() {
                   isHi={isHi}
                   lang={lang}
                   locale={locale}
+                  now={now}
                   internDept={internDept}
                   proofDrafts={proofDrafts}
                   setProofDrafts={setProofDrafts}
@@ -292,6 +295,7 @@ export default function InternTasksPage() {
                       isHi={isHi}
                       lang={lang}
                       locale={locale}
+                      now={now}
                       internDept={internDept}
                       proofDrafts={proofDrafts}
                       setProofDrafts={setProofDrafts}
@@ -310,6 +314,7 @@ export default function InternTasksPage() {
 }
 
 function TaskCard({
+  now,
   item,
   isHi,
   lang,
@@ -322,6 +327,7 @@ function TaskCard({
   submitProof,
   uploadProof,
 }: {
+  now: number;
   item: NonNullable<ReturnType<typeof useInternPortal>["data"]>["tasks"][number];
   isHi: boolean;
   lang: "en" | "hi";
@@ -414,7 +420,7 @@ function TaskCard({
         ? (() => {
             const due = new Date(item.task.dueAt);
             const overdue =
-              item.status !== "completed" && due.getTime() < Date.now();
+              item.status !== "completed" && due.getTime() < now;
             return (
               <p
                 className={`mt-3 inline-flex items-center gap-1.5 text-[12px] font-semibold ${

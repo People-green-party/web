@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -92,13 +93,14 @@ export function InternPortalShell({ children }: { children: React.ReactNode }) {
       <div className="hidden lg:flex h-full w-[260px] shrink-0 flex-col bg-[#04330B]">
         <div className="shrink-0 flex items-center gap-2.5 px-4 py-4 border-b border-white/10">
           <div className="h-9 w-9 rounded-full bg-white flex items-center justify-center overflow-hidden shrink-0">
-            <img src="/PGPlogo.svg" alt="PGP" className="h-6 w-auto" />
+            <NextImage unoptimized loading="eager" width={114} height={60} src="/PGPlogo.svg" alt="PGP" className="h-6 w-auto" />
           </div>
           <div className="min-w-0 leading-tight">
             <p className="text-[14px] font-bold text-white truncate flex items-center gap-1.5">
               {isHi ? "पीजीपी इंटर्नशिप" : "PGP Internships"}
               <span className="inline-flex h-3.5 w-3.5 overflow-hidden rounded-sm shrink-0 bg-white">
-                <img
+                <NextImage
+                  unoptimized loading="eager" width={152} height={192}
                   src="/internship/portal/leaf-icon-v2.png"
                   alt=""
                   className="block h-full w-full object-cover"
@@ -128,7 +130,7 @@ export function InternPortalShell({ children }: { children: React.ReactNode }) {
             <div className="shrink-0 flex items-center justify-between gap-2 px-4 py-4 border-b border-white/10">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="h-8 w-8 rounded-full bg-white flex items-center justify-center overflow-hidden shrink-0">
-                  <img src="/PGPlogo.svg" alt="PGP" className="h-5 w-auto" />
+                  <NextImage unoptimized loading="eager" width={114} height={60} src="/PGPlogo.svg" alt="PGP" className="h-5 w-auto" />
                 </div>
                 <p className="text-sm font-bold text-white truncate">
                   {isHi ? "पीजीपी इंटर्नशिप" : "PGP Internships"}
@@ -210,7 +212,8 @@ export function InternPortalShell({ children }: { children: React.ReactNode }) {
                       {notifications.length === 0 ? (
                         <div className="px-4 py-6 text-center">
                           <div className="mx-auto h-16 w-16 portal-empty-float">
-                            <img
+                            <NextImage
+                              unoptimized loading="eager" width={512} height={512}
                               src="/internship/portal/empty/empty-announcements.png"
                               alt=""
                               aria-hidden
@@ -269,7 +272,7 @@ export function InternPortalShell({ children }: { children: React.ReactNode }) {
                 >
                 <span className="h-8 w-8 rounded-full bg-[#0B5A2A] text-white text-xs font-bold flex items-center justify-center overflow-hidden">
                   {app?.photoUrl ? (
-                    <img src={app.photoUrl} alt="" className="h-full w-full object-cover" />
+                    <NextImage unoptimized loading="eager" width={128} height={128} src={app.photoUrl} alt="" className="h-full w-full object-cover" />
                   ) : (
                     initials
                   )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Navbar } from "../../../../components/Navbar";
@@ -54,9 +55,9 @@ function StartSquadInner() {
   const [step, setStep]       = useState<"form" | "success">("form");
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState("");
-  const [result, setResult]   = useState<any>(null);
+  const [result, setResult]   = useState<{ inviteCode: string; name: string; squadType: string } | null>(null);
   const [copied, setCopied]   = useState(false);
-  const [existingSquad, setExistingSquad] = useState<any | null>(null);
+  const [existingSquad, setExistingSquad] = useState<{ name: string } | null>(null);
 
   const [form, setForm] = useState({
     name:          "",
@@ -98,8 +99,8 @@ function StartSquadInner() {
       });
       setResult(data);
       setStep("success");
-    } catch (e: any) {
-      setError(e.message || "Failed to create Squad");
+    } catch (e) {
+      setError(errorMessage(e) || "Failed to create Squad");
     } finally {
       setLoading(false);
     }
@@ -186,7 +187,7 @@ function StartSquadInner() {
         <div className="mb-8">
           <h1 className="text-3xl font-black text-[#04330B]">Start a Squad ⚔️</h1>
           <p className="text-[#587E67] mt-2 text-sm">
-            A Squad is a 10-member local team. You'll be the Squad Leader. Once 10 verified members join, submit for activation.
+            A Squad is a 10-member local team. You&apos;ll be the Squad Leader. Once 10 verified members join, submit for activation.
           </p>
         </div>
 

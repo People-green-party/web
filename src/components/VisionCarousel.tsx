@@ -13,7 +13,7 @@ import {
     Paintbrush, Building, Siren, Briefcase, Globe, Bus,
     Moon, Gift, Handshake, Calendar, FileText, Sparkles
 } from 'lucide-react';
-import { ChevronLeft, ChevronRight, ArrowRight, Pause, Play } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import ScrollReveal from '@/components/ScrollReveal';
 
 const VisionCarousel = ({ language }: { language: string }) => {
@@ -627,8 +627,7 @@ const VisionCarousel = ({ language }: { language: string }) => {
     };
 
     // Card component
-    const VisionCard = ({ point, isActive, isSide }: { point: any, isActive: boolean, isSide: boolean }) => {
-        const Icon = point.icon;
+    const VisionCard = ({ point, isActive }: { point: (typeof visionPoints)[number], isActive: boolean }) => {
         const content = language === 'hi' ? point.hi : point.en;
 
         return (
@@ -875,7 +874,7 @@ const VisionCarousel = ({ language }: { language: string }) => {
                                     }
                                 }}
                             >
-                                <VisionCard point={point} isActive={isActive} isSide={offset !== 0} />
+                                <VisionCard point={point} isActive={isActive} />
                             </div>
                         );
                     })}

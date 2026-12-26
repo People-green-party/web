@@ -7,7 +7,7 @@ import ScrollReveal from './ScrollReveal';
 export const PolicyImpactToggle = ({ language }: { language: string }) => {
     const [isPGPActive, setIsPGPActive] = useState(false);
 
-    const translations: any = {
+    const translations = {
         en: {
             title: "The Power of",
             highlight: "Political Choice",
@@ -68,7 +68,7 @@ export const PolicyImpactToggle = ({ language }: { language: string }) => {
         }
     };
 
-    const t = translations[language] || translations.en;
+    const t = translations[language === "hi" ? "hi" : "en"];
 
     const data = [
         {

@@ -46,7 +46,7 @@ export default function InternClassesPage() {
 
   const live = upcomingLiveSessions(data);
   const recorded = data?.classes.recorded || [];
-  const allLive = data?.classes.live || [];
+  const allLive = useMemo(() => data?.classes.live || [], [data?.classes.live]);
   const checkedIn = new Set(
     (data?.attendance || [])
       .filter((a) => a.present && a.class?.id)

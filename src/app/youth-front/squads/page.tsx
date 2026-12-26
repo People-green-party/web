@@ -1,10 +1,11 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
 import React, { useEffect, useState, useCallback, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Navbar } from "../../../components/Navbar";
 import { fetchApi } from "../../../lib/api";
-import { Users, Search, ChevronRight, Plus, Filter } from "lucide-react";
+import { Users, Search, ChevronRight, Plus } from "lucide-react";
 import { RequireAuth } from "../../components/RequireAuth";
 
 const SQUAD_TYPE_LABELS: Record<string, string> = {
@@ -56,7 +57,7 @@ function SquadsContent() {
   const [joinSuccess, setJoinSuccess] = useState("");
   const [joinError, setJoinError] = useState("");
   const [tab, setTab]             = useState<"browse" | "code">("browse");
-  const [existingSquad, setExistingSquad] = useState<any | null>(null);
+  const [existingSquad, setExistingSquad] = useState<Pick<Squad, "name"> | null>(null);
 
   const loadSquads = useCallback(async () => {
     setLoading(true);
@@ -102,14 +103,14 @@ function SquadsContent() {
     if (!joinTarget && !joinCode) { setJoinError("Select a squad or enter an invite code"); return; }
     setJoining(true);
     try {
-      const payload: any = { preferredRole: joinRole, requestNote: joinNote };
+      const payload: { preferredRole: string; requestNote: string; inviteCode?: string; squadId?: number } = { preferredRole: joinRole, requestNote: joinNote };
       if (joinCode.trim()) payload.inviteCode = joinCode.trim().toUpperCase();
       else if (joinTarget)  payload.squadId   = joinTarget.id;
       await fetchApi("youth/squads/join", { method: "POST", body: JSON.stringify(payload) });
       setJoinSuccess(joinTarget?.name || "the Squad via invite code");
       setJoinTarget(null);
-    } catch (e: any) {
-      setJoinError(e.message || "Failed to join");
+    } catch (e) {
+      setJoinError(errorMessage(e) || "Failed to join");
     } finally {
       setJoining(false);
     }

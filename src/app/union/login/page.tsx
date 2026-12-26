@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
 import React, { useState, useEffect, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from '../../../lib/supabaseClient';
@@ -143,11 +144,12 @@ const UnionLoginPageContent = () => {
 
       setStep('otp');
       setResendTimer(60);
-    } catch (err: any) {
+    } catch (err) {
+      const message = errorMessage(err);
       console.error('Send OTP error:', err);
-      const isConfigError = err.message?.includes('Unsupported phone provider') ||
-                           err.message?.includes('Failed to fetch') ||
-                           err.message?.includes('Signups not allowed');
+      const isConfigError = message?.includes('Unsupported phone provider') ||
+                           message?.includes('Failed to fetch') ||
+                           message?.includes('Signups not allowed');
 
       const { isAuthDevMode } = await import('../../../lib/authDevMode');
       if (isConfigError && isAuthDevMode()) {
@@ -157,7 +159,7 @@ const UnionLoginPageContent = () => {
       } else if (isConfigError) {
         setError('SMS login is temporarily unavailable. Please try again later.');
       } else {
-        setError(err.message || 'Failed to send OTP');
+        setError(message || 'Failed to send OTP');
       }
     } finally {
       setLoading(false);
@@ -217,9 +219,9 @@ const UnionLoginPageContent = () => {
       if (!loginRes?.access_token) throw new Error('Login could not be completed');
       setPortalToken('union', loginRes.access_token);
       router.push('/union/dashboard');
-    } catch (err: any) {
+    } catch (err) {
       console.error('Verify OTP error:', err);
-      setError(err.message || t.loginPage.invalidOtp);
+      setError(errorMessage(err) || t.loginPage.invalidOtp);
     } finally {
       setLoading(false);
     }

@@ -14,7 +14,7 @@ import ScrollReveal from './ScrollReveal';
 
 export const JanSamadhan = ({ language }: { language: string }) => {
 
-    const translations: any = {
+    const translations = {
         en: {
             title: "Your Problem,",
             highlight: "Our System.",
@@ -83,7 +83,7 @@ export const JanSamadhan = ({ language }: { language: string }) => {
         }
     };
 
-    const t = translations[language] || translations.en;
+    const t = translations[language === "hi" ? "hi" : "en"];
 
     return (
         <section className="py-[100px] lg:py-[180px] bg-[#F8FBF9] relative overflow-hidden flex justify-center">
@@ -109,7 +109,7 @@ export const JanSamadhan = ({ language }: { language: string }) => {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-10">
-                    {t.cards.map((card: any, i: number) => (
+                    {t.cards.map((card, i: number) => (
                         <ScrollReveal key={i} animation="fade-up" delay={i * 100}>
                             <div className="bg-white rounded-[40px] p-8 lg:p-12 border border-[#0D5229]/5 shadow-sm hover:shadow-xl transition-all duration-500 group relative overflow-hidden h-full">
 

@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import React from "react";
 import Link from "next/link";
 import { Footer } from "./Footer";
@@ -190,8 +191,9 @@ export function PortalLoginScreen(props: Props) {
     <div className="min-h-screen bg-[#f7fcf9] font-['Familjen_Grotesk'] text-[#062c1b]">
       <Navbar />
       <div className="relative min-h-[calc(100svh-70px)] overflow-hidden pt-[70px] lg:min-h-[calc(100vh-92px)] lg:pt-[92px]">
-        <img src={variantImages[props.variant]} alt="" className="absolute inset-0 hidden h-full w-full object-cover object-center lg:block" />
-        <img
+        <NextImage unoptimized loading="eager" fill src={variantImages[props.variant]} alt="" className="absolute inset-0 hidden h-full w-full object-cover object-center lg:block" />
+        <NextImage
+          unoptimized loading="eager" fill
           src={variantImages[props.variant]}
           alt=""
           className="absolute inset-0 h-full w-full object-cover opacity-70 lg:hidden"

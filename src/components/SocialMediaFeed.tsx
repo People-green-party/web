@@ -1,7 +1,8 @@
 "use client";
 
+import NextImage from "next/image";
 import React, { useState, useEffect } from 'react';
-import { Facebook, Instagram, X, Youtube, ArrowUpRight, Heart, MessageCircle, Share2 } from 'lucide-react';
+import { Facebook, Instagram, X, Youtube, ArrowUpRight } from 'lucide-react';
 import ScrollReveal from '@/components/ScrollReveal';
 
 // --- DATA STRUCTURE (EXACT SAME AS YOURS) ---
@@ -60,7 +61,7 @@ const SOCIAL_DATA = {
     }
 };
 
-const SocialCard = ({ platform, data }: { platform: string, data: any }) => {
+const SocialCard = ({ platform, data }: { platform: string, data: (typeof SOCIAL_DATA)[keyof typeof SOCIAL_DATA] }) => {
     const [index, setIndex] = useState(0);
     const Icon = data.icon;
 
@@ -103,12 +104,13 @@ const SocialCard = ({ platform, data }: { platform: string, data: any }) => {
 
             {/* 2. Visual Content (Center) */}
             <div className="absolute inset-0 flex flex-col items-center justify-center px-6 pt-12">
-                {data.posts.map((p: any, i: number) => (
+                {data.posts.map((p, i: number) => (
                     <div
                         key={i}
                         className={`absolute inset-x-6 top-[80px] aspect-square rounded-2xl overflow-hidden shadow-xl border border-gray-100 transition-all duration-1000 ${i === index ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-4 scale-95 pointer-events-none'}`}
                     >
-                        <img
+                        <NextImage
+                            unoptimized loading="eager" fill
                             src={p.img}
                             alt="Social Post"
                             className="w-full h-full object-cover"
@@ -123,7 +125,7 @@ const SocialCard = ({ platform, data }: { platform: string, data: any }) => {
 
                     {/* Animated Text */}
                     <div className="relative h-[85px] w-full">
-                        {data.posts.map((p: any, i: number) => (
+                        {data.posts.map((p, i: number) => (
                             <div
                                 key={i}
                                 className={`absolute inset-0 flex flex-col justify-center transition-all duration-700 ease-out ${i === index
@@ -140,7 +142,7 @@ const SocialCard = ({ platform, data }: { platform: string, data: any }) => {
 
                     {/* Pagination Dots (Replaced Progress Bar) */}
                     <div className="flex justify-center items-center gap-1.5 mt-5">
-                        {data.posts.map((_: any, i: number) => (
+                        {data.posts.map((_, i: number) => (
                             <div
                                 key={i}
                                 className={`h-1.5 rounded-full transition-all duration-500 ${i === index

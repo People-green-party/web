@@ -6,7 +6,7 @@ import { ExternalLink, FileText, Link2, PlayCircle, BookOpen } from "lucide-reac
 import { useLanguage } from "@/components/LanguageContext";
 import { useInternPortal } from "@/components/internship/portal/InternPortalContext";
 import { deptLabel, resourceTypeLabel } from "@/components/internship/portal/types";
-import PortalEmptyState from "@/components/internship/portal/PortalEmptyState";
+
 
 function typeIcon(type: string) {
   const t = type.toLowerCase();

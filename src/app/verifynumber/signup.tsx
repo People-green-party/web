@@ -1,3 +1,5 @@
+import { errorMessage } from "@/lib/errorMessage";
+import NextImage from "next/image";
 import React, { useState, useRef } from 'react';
 import { ChevronLeft, X, Eye, EyeOff, Calendar } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -110,16 +112,17 @@ export default function SignUpScreen() {
                 // Success - Open Dashboard
                 router.push('/dashboard');
             }
-        } catch (err: any) {
+        } catch (err) {
+          const message = errorMessage(err);
             console.error('Unexpected error:', err);
             // Catch generic fetch errors
-            if (err.message && (err.message.includes('fetch') || err.message.includes('URL'))) {
+            if (message && (message.includes('fetch') || message.includes('URL'))) {
                 console.warn("Supabase unreachable (in catch). Enabling Demo Mode.");
                 alert("Backend connection failed. Logging you in via Demo Mode.");
                 localStorage.setItem('demo_user', JSON.stringify({ name, email }));
                 router.push('/dashboard');
             } else {
-                alert('An unexpected error occurred: ' + err.message);
+                alert('An unexpected error occurred: ' + message);
             }
         } finally {
             setLoading(false);
@@ -135,18 +138,17 @@ export default function SignUpScreen() {
                 },
             });
             if (error) throw error;
-        } catch (error: any) {
-            console.error('Social Login Error:', error.message);
-            alert(`Error logging in with ${provider}: ${error.message}`);
+        } catch (error) {
+          const message = errorMessage(error);
+            console.error('Social Login Error:', message);
+            alert(`Error logging in with ${provider}: ${message}`);
         }
     };
 
     const handleCalendarClick = () => {
         if (dobInputRef.current) {
             // showPicker() is the modern way to open date picker from JS
-            // @ts-ignore
             if (typeof dobInputRef.current.showPicker === 'function') {
-                // @ts-ignore
                 dobInputRef.current.showPicker();
             } else {
                 dobInputRef.current.focus();
@@ -315,7 +317,7 @@ export default function SignUpScreen() {
                                         className="w-[122px] h-[46px] rounded-[8px] border border-[#B9D3C4] p-[12px] flex items-center justify-center gap-[8px] hover:bg-gray-50 transition-colors"
                                     >
                                         <div className="w-[20px] h-[20px] flex items-center justify-center">
-                                            <img src="/login/Google-login.svg" alt="Google" className="w-[20px] h-[20px]" />
+                                            <NextImage unoptimized loading="eager" width={20} height={20} src="/login/Google-login.svg" alt="Google" className="w-[20px] h-[20px]" />
                                         </div>
                                         <span className="font-['Familjen_Grotesk'] font-semibold text-[16px] leading-[22px] tracking-[-0.3px] text-[#0D5229]">
                                             Google
@@ -328,7 +330,7 @@ export default function SignUpScreen() {
                                         className="w-[122px] h-[46px] rounded-[8px] border border-[#B9D3C4] p-[12px] flex items-center justify-center gap-[8px] hover:bg-gray-50 transition-colors"
                                     >
                                         <div className="w-[20px] h-[20px] flex items-center justify-center">
-                                            <img src="/login/Fb-login.svg" alt="Facebook" className="w-[20px] h-[20px]" />
+                                            <NextImage unoptimized loading="eager" width={20} height={20} src="/login/Fb-login.svg" alt="Facebook" className="w-[20px] h-[20px]" />
                                         </div>
                                         <span className="font-['Familjen_Grotesk'] font-semibold text-[16px] leading-[22px] tracking-[-0.3px] text-[#0D5229]">
                                             Facebook
@@ -341,7 +343,7 @@ export default function SignUpScreen() {
                                         className="w-[122px] h-[46px] rounded-[8px] border border-[#B9D3C4] p-[12px] flex items-center justify-center gap-[8px] hover:bg-gray-50 transition-colors"
                                     >
                                         <div className="w-[20px] h-[20px] flex items-center justify-center">
-                                            <img src="/login/Apple-login.svg" alt="Apple" className="w-[20px] h-[20px]" />
+                                            <NextImage unoptimized loading="eager" width={20} height={20} src="/login/Apple-login.svg" alt="Apple" className="w-[20px] h-[20px]" />
                                         </div>
                                         <span className="font-['Familjen_Grotesk'] font-semibold text-[16px] leading-[22px] tracking-[-0.3px] text-[#0D5229]">
                                             Apple

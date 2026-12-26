@@ -1,11 +1,13 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
+import NextImage from "next/image";
 import { RegistrationPrivacyNotice } from "@/components/RegistrationPrivacyNotice";
 import React, { useMemo, useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabase } from '../../../lib/supabaseClient';
 import { useLanguage } from '../../../components/LanguageContext';
-import { Phone, Eye, EyeOff } from 'lucide-react';
+import { Phone } from 'lucide-react';
 import { Navbar } from '../../../components/Navbar';
 import { FormFieldLabel } from '../../../components/FormFieldLabel';
 import { compressImageForUpload } from '../../../lib/compressImage';
@@ -172,14 +174,12 @@ const UnionJoinPageContent = () => {
     photoUrl: '',
     referralCode: '',
   });
-  const [showPin, setShowPin] = useState(false);
   const [loading, setLoading] = useState(false);
   const [otp, setOtp] = useState('');
   const [otpError, setOtpError] = useState('');
-  const [otpSent, setOtpSent] = useState(false);
+  const [, setOtpSent] = useState(false);
   const [showOtpField, setShowOtpField] = useState(false);
-  const [otpSimulated, setOtpSimulated] = useState(false);
-  const [meSummary, setMeSummary] = useState<any>(null);
+  const [, setOtpSimulated] = useState(false);
   const [phoneVerified, setPhoneVerified] = useState(false);
   const [resendTimer, setResendTimer] = useState(0); // Countdown in seconds
   const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null); // Store File for upload after registration
@@ -328,9 +328,9 @@ const UnionJoinPageContent = () => {
 
       // Redirect to union dashboard after successful registration
       router.push('/union/dashboard');
-    } catch (error: any) {
+    } catch (error) {
       console.error('Registration error');
-      setOtpError(error.message || 'Registration failed. Please try again.');
+      setOtpError(errorMessage(error) || 'Registration failed. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -392,13 +392,14 @@ const UnionJoinPageContent = () => {
       setOtpSent(true);
       setResendTimer(60); // Start 60 second countdown
       setOtpError(language === "hi" ? "OTP भेज दिया गया।" : "OTP sent.");
-    } catch (error: any) {
+    } catch (error) {
+      const message = errorMessage(error);
       console.error('Error sending OTP');
-      const isConfigError = error.message === 'Unsupported phone provider' ||
-        error.message?.includes('Unsupported phone provider') ||
-        error.message === 'Failed to fetch' ||
-        error.message?.includes('apikey') ||
-        error.message?.includes('Signups not allowed');
+      const isConfigError = message === 'Unsupported phone provider' ||
+        message?.includes('Unsupported phone provider') ||
+        message === 'Failed to fetch' ||
+        message?.includes('apikey') ||
+        message?.includes('Signups not allowed');
 
       if (isConfigError && isAuthDevMode()) {
         console.warn('SMS provider not configured (dev simulation).');
@@ -407,13 +408,13 @@ const UnionJoinPageContent = () => {
         setOtpError('SMS provider not configured. Use OTP: 123456');
         setResendTimer(60);
       } else if (isConfigError) {
-        setOtpError(friendlyOtpError(error.message));
+        setOtpError(friendlyOtpError(message));
         setShowOtpField(true); // still show field so user can retry / change number
       } else {
-        setOtpError(friendlyOtpError(error.message));
+        setOtpError(friendlyOtpError(message));
         // Rate-limit: keep OTP field open so they can wait + resend
-        if (String(error.message || '').toLowerCase().includes('security purposes') ||
-            String(error.message || '').toLowerCase().includes('rate')) {
+        if (String(message || '').toLowerCase().includes('security purposes') ||
+            String(message || '').toLowerCase().includes('rate')) {
           setShowOtpField(true);
           setResendTimer(60);
         }
@@ -458,9 +459,9 @@ const UnionJoinPageContent = () => {
       setPhoneVerified(true);
       setShowOtpField(false);
       setOtpError('');
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error verifying OTP');
-      setOtpError(error.message || 'Failed to verify OTP. Please try again.');
+      setOtpError(errorMessage(error) || 'Failed to verify OTP. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -470,7 +471,7 @@ const UnionJoinPageContent = () => {
     if (step === 1) return t.joinPage.wizard.step1;
     if (step === 2) return t.joinPage.wizard.step2;
     return t.joinPage.wizard.step3;
-  }, [step]);
+  }, [step, t]);
 
   return (
     <div className="min-h-screen bg-[#F0FDF4] text-gray-800 flex flex-col items-center font-['Familjen_Grotesk'] pt-[70px] lg:pt-[92px]">
@@ -507,7 +508,7 @@ const UnionJoinPageContent = () => {
 
             <div className="mt-10">
               <div className="mt-4 text-[12px] text-white/70 italic">
-                "हम मजदूरों के अधिकारों और सम्मान के लिए एक साथ लड़ते हैं।"
+                &quot;हम मजदूरों के अधिकारों और सम्मान के लिए एक साथ लड़ते हैं।&quot;
               </div>
             </div>
           </div>
@@ -714,9 +715,9 @@ const UnionJoinPageContent = () => {
                             }
                             setFormData({ ...formData, photoUrl: URL.createObjectURL(compressed) });
                             setPhotoHint(language === "hi" ? "फ़ोटो तैयार है। फ़ॉर्म जमा करने के बाद कार्ड पर दिखेगी।" : "Your photo will appear on the card after submission.");
-                          } catch (err: any) {
+                          } catch (err) {
                             setSelectedPhoto(null);
-                            setPhotoHint(err?.message || 'Photo failed. Use a clear JPG/PNG under 5MB.');
+                            setPhotoHint(errorMessage(err) || 'Photo failed. Use a clear JPG/PNG under 5MB.');
                           } finally {
                             setPhotoBusy(false);
                             e.target.value = '';
@@ -743,7 +744,7 @@ const UnionJoinPageContent = () => {
                       </p>
                     )}
                     {formData.photoUrl && (
-                      <img src={formData.photoUrl} alt="Preview" className="w-20 h-20 rounded-full object-cover mx-auto" />
+                      <NextImage unoptimized loading="eager" width={80} height={80} src={formData.photoUrl} alt="Preview" className="w-20 h-20 rounded-full object-cover mx-auto" />
                     )}
                   </div>
 
@@ -875,14 +876,6 @@ const UnionJoinPageContent = () => {
   );
 };
 
-function UserIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M20 21V19C20 16.7909 18.2091 15 16 15H8C5.79086 15 4 16.7909 4 19V21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      <path d="M12 11C14.2091 11 16 9.20914 16 7C16 4.79086 14.2091 3 12 3C9.79086 3 8 4.79086 8 7C8 9.20914 9.79086 11 12 11Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 export default function UnionJoinPage() {
   return (

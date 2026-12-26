@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Navbar } from "../../../components/Navbar";
 import Link from "next/link";
-import { Copy, CheckCircle2, AlertCircle, Users, MapPin, Award, Flame, Zap, Shield, Star, ClipboardList, ChevronRight, Swords, Upload, X, ExternalLink } from "lucide-react";
+import { Copy, CheckCircle2, Users, Flame, Zap, ClipboardList, ChevronRight, Swords, Upload, X, ExternalLink } from "lucide-react";
 import { fetchApi } from "../../../lib/api";
 import { RequireAuth } from "../../components/RequireAuth";
 
@@ -45,15 +45,32 @@ const MISSION_STATUS_LABEL: Record<string, { label: string; color: string }> = {
   expired:   { label: 'Expired',     color: 'text-[#9CA3AF]' },
 };
 
+type YouthProfile = {
+  points: number; memberLevel: string; name?: string; zindaId?: string; jindaId?: string;
+  currentStreak: number; bestStreak: number;
+  member?: {
+    name?: string; referralCode?: string;
+    youthPointLedgers?: { id: number; reason: string; createdAt: string; points: number }[];
+  };
+};
+type Issue = { id: number; status: string; title: string; category: string; district?: string };
+type Referral = { id: number; name: string; registrationStatus: string; youthProfile?: { memberLevel: string } };
+type Mission = { userMissionId: number; title: string; completionKey: string; status: string; xpReward: number };
+type BadgeAward = { id: number; badge: { name: string; icon: string; rarity: string } };
+type MySquad = {
+  name: string; status: string; myPreferredRole?: string; myRole: string;
+  inviteCode?: string; memberCount: number; members?: unknown[];
+};
+
 export default function MyDashboardPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
-  const [profile, setProfile] = useState<any>(null);
-  const [issues, setIssues] = useState<any[]>([]);
-  const [referrals, setReferrals] = useState<any[]>([]);
-  const [missions, setMissions] = useState<any[]>([]);
-  const [badges, setBadges] = useState<any[]>([]);
-  const [squad, setSquad] = useState<any>(null);
+  const [profile, setProfile] = useState<YouthProfile | null>(null);
+  const [issues, setIssues] = useState<Issue[]>([]);
+  const [referrals, setReferrals] = useState<Referral[]>([]);
+  const [missions, setMissions] = useState<Mission[]>([]);
+  const [badges, setBadges] = useState<BadgeAward[]>([]);
+  const [squad, setSquad] = useState<MySquad | null>(null);
   const [copied, setCopied] = useState(false);
   const [squadCodeCopied, setSquadCodeCopied] = useState(false);
   const [showAllMissions, setShowAllMissions] = useState(false);
@@ -148,7 +165,6 @@ export default function MyDashboardPage() {
   const zindaId = profile?.zindaId || profile?.jindaId || '—';
   const streak = profile?.currentStreak || 0;
   const bestStreak = profile?.bestStreak || 0;
-  const hasSquad = !!squad;
   const completedMissions = missions.filter((m) => m.status === 'completed' || m.status === 'approved').length;
 
   if (loading) {
@@ -376,7 +392,7 @@ export default function MyDashboardPage() {
                       </div>
                     ) : (
                       <div className="space-y-3">
-                        {(showAllMissions ? missions : missions.slice(0, 5)).map((m: any, i: number) => {
+                        {(showAllMissions ? missions : missions.slice(0, 5)).map((m, i: number) => {
                           const done = m.status === 'completed' || m.status === 'approved';
                           const submitted = m.status === 'submitted';
                           const statusInfo = MISSION_STATUS_LABEL[m.status] || MISSION_STATUS_LABEL['assigned'];
@@ -568,7 +584,7 @@ export default function MyDashboardPage() {
                     {referrals.length > 0 ? (
                       <div className="space-y-3">
                         <div className="text-xs font-bold text-[#04330b]">Your Recruits ({referrals.length})</div>
-                        {referrals.slice(0, 3).map((r: any) => (
+                        {referrals.slice(0, 3).map((r) => (
                           <div key={r.id} className="flex items-center gap-3 p-2.5 rounded-xl bg-[#F5FBF7]">
                             <div className="h-7 w-7 rounded-full bg-[#E8F5E9] flex items-center justify-center text-xs font-black text-[#16A34A] shrink-0">
                               {r.name?.[0] || '?'}
@@ -608,9 +624,9 @@ export default function MyDashboardPage() {
               {/* ── XP History ── */}
               <div className="bg-white p-6 rounded-[32px] border border-gray-200/50 shadow-sm flex flex-col">
                 <h2 className="text-xl font-black mb-4 flex items-center gap-1.5 text-[#04330b]">⚡ XP History</h2>
-                {profile?.member?.youthPointLedgers?.length > 0 ? (
+                {profile?.member?.youthPointLedgers?.length ? (
                   <div className="space-y-4 flex-1">
-                    {profile.member.youthPointLedgers.map((ledger: any) => (
+                    {profile.member.youthPointLedgers.map((ledger) => (
                       <div key={ledger.id} className="flex justify-between items-start pb-4 border-b border-gray-100 last:border-0 last:pb-0">
                         <div className="min-w-0 pr-2">
                           <div className="font-bold text-xs text-[#04330b] leading-tight">{ledger.reason}</div>
@@ -672,7 +688,7 @@ export default function MyDashboardPage() {
               <div className="bg-white p-6 rounded-[32px] border border-gray-200/50 shadow-sm flex flex-col">
                 <h2 className="text-xl font-black mb-4 flex items-center gap-1.5 text-[#04330b]">🏆 Your Badges</h2>
                 <div className="flex flex-col gap-3 flex-1 justify-start">
-                  {badges.map((ub: any) => (
+                  {badges.map((ub) => (
                     <div key={ub.id} className="flex flex-col items-center justify-center p-3 rounded-2xl bg-[#F5FBF7] border border-[#E8F5E9] text-center w-full">
                       <span className="text-3xl mb-1">{ub.badge.icon}</span>
                       <div className="font-bold text-xs text-[#04330B] truncate w-full">{ub.badge.name}</div>

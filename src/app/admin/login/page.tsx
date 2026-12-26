@@ -1,5 +1,7 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
+import NextImage from "next/image";
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -49,8 +51,8 @@ function AdminLoginForm() {
       sessionStorage.setItem("admin_youth_access_granted", "1");
       sessionStorage.setItem("admin_users_access_granted", "1");
       router.push(safeAdminNext(searchParams.get("next")));
-    } catch (e: any) {
-      setError(e.message || "Login failed");
+    } catch (e) {
+      setError(errorMessage(e) || "Login failed");
     } finally {
       setLoading(false);
     }
@@ -71,7 +73,7 @@ function AdminLoginForm() {
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
             <div className="mx-auto mb-4 h-16 w-16 rounded-2xl bg-white border border-[#DDEEE4] shadow-sm flex items-center justify-center overflow-hidden p-2">
-              <img src="/PGPlogo.svg" alt="PGP" className="h-full w-full object-contain" />
+              <NextImage unoptimized loading="eager" width={114} height={60} src="/PGPlogo.svg" alt="PGP" className="h-full w-full object-contain" />
             </div>
             <p className="text-[11px] font-bold tracking-[0.16em] uppercase text-[#16A34A]">
               Peoples Green Party

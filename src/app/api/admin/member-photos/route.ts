@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errorMessage";
 import { NextRequest, NextResponse } from "next/server";
 import postgres from "postgres";
 
@@ -103,8 +104,8 @@ export async function POST(req: NextRequest) {
       photos[String(row.id)] = photoUrl;
     }
     return NextResponse.json({ photos });
-  } catch (err: any) {
-    console.error("[member-photos]", err?.message || err);
+  } catch (err) {
+    console.error("[member-photos]", errorMessage(err) || err);
     return NextResponse.json(
       { message: "Could not load photos from database", photos: {} },
       { status: 502 },

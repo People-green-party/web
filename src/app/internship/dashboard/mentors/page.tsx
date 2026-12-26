@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import React from "react";
 import { Mail, MessageCircle, Phone } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
@@ -49,7 +50,8 @@ export default function InternMentorsPage() {
               <article key={m.id} className="rounded-2xl border border-[#DCEBE2] bg-white p-5 shadow-sm">
                 <div className="flex items-start gap-4">
                   {m.photoUrl ? (
-                    <img
+                    <NextImage
+                      unoptimized loading="eager" width={56} height={56}
                       src={m.photoUrl}
                       alt=""
                       className="h-14 w-14 rounded-full object-cover border border-[#DCEBE2]"

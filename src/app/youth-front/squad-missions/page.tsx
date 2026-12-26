@@ -1,11 +1,12 @@
 'use client';
 
+import { errorMessage } from "@/lib/errorMessage";
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Navbar } from '../../../components/Navbar';
 import { fetchApi } from '../../../lib/api';
 import { RequireAuth } from '../../components/RequireAuth';
-import { CheckCircle2, Clock, XCircle, ChevronRight, Users, Upload } from 'lucide-react';
+import { CheckCircle2, Clock, XCircle, Users, Upload } from 'lucide-react';
 
 const STATUS_UI: Record<string, { label: string; icon: React.ReactNode; color: string; bg: string }> = {
   submitted: { label: 'Under Review', icon: <Clock size={13} />,        color: 'text-yellow-700', bg: 'bg-yellow-50' },
@@ -18,6 +19,10 @@ type Mission = {
   squadStatus: string | null; squadXpAwarded: number;
 };
 
+type SquadProgress = {
+  status: string; memberCount: number; name: string; squadRank: string;
+  squadXp: number; nextRankXp?: number; nextRankName?: string;
+};
 type Member = { id: number; name: string };
 
 export default function SquadMissionsPage() {
@@ -30,7 +35,7 @@ export default function SquadMissionsPage() {
 
 function SquadMissionsInner() {
   const router = useRouter();
-  const [squad, setSquad]           = useState<any>(null);
+  const [squad, setSquad]           = useState<SquadProgress | null>(null);
   const [missions, setMissions]     = useState<Mission[]>([]);
   const [members, setMembers]       = useState<Member[]>([]);
   const [loading, setLoading]       = useState(true);
@@ -45,7 +50,7 @@ function SquadMissionsInner() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const [squadData, myProfile] = await Promise.all([
+    const [squadData] = await Promise.all([
       fetchApi('youth/my-squad').catch(() => null),
       fetchApi('youth/me/profile').catch(() => null),
     ]);
@@ -57,7 +62,7 @@ function SquadMissionsInner() {
         fetchApi(`youth/my-squad`).catch(() => null),
       ]);
       setMissions(Array.isArray(missionData) ? missionData : []);
-      setMembers(squadDetail?.members?.map((m: any) => ({ id: m.memberId, name: m.name || String(m.memberId) })) || []);
+      setMembers(squadDetail?.members?.map((m: { memberId: number; name?: string }) => ({ id: m.memberId, name: m.name || String(m.memberId) })) || []);
     }
     setLoading(false);
   }, []);
@@ -91,8 +96,8 @@ function SquadMissionsInner() {
       } else {
         showToast(res?.message || 'Submission failed');
       }
-    } catch (e: any) {
-      showToast(e?.message || 'Submission failed');
+    } catch (e) {
+      showToast(errorMessage(e) || 'Submission failed');
     } finally {
       setSubmitting(false);
     }
@@ -100,7 +105,6 @@ function SquadMissionsInner() {
 
   const notInSquad  = !squad;
   const notActive   = squad && squad.status !== 'Active';
-  const squadId     = squad?.id;
 
   return (
       <div className="min-h-screen bg-[#F0FBF4] text-[#04330B] font-['Familjen_Grotesk'] pt-[70px] lg:pt-[92px]">

@@ -1,12 +1,12 @@
 "use client";
 
+import NextImage from "next/image";
 import React from 'react';
 import Link from 'next/link';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import ScrollReveal from './ScrollReveal';
-import { ArrowRight, CheckCircle2, Globe, Shield, Leaf, Target, Info, ArrowUpRight, MousePointer2 } from 'lucide-react';
-import { useLanguage } from './LanguageContext';
+import { Target, ArrowUpRight, MousePointer2 } from 'lucide-react';
 
 interface MissionLayoutProps {
     title: string;
@@ -33,10 +33,7 @@ export const MissionLayout = ({
     tags = ["SUSTAINABLE", "CITIZEN FIRST", "INNOVATIVE"],
     theme = 'green',
     initiatives,
-    secondaryTitle,
-    secondaryContent
 }: MissionLayoutProps) => {
-    const { language } = useLanguage();
 
     const themes = {
         green: {
@@ -114,7 +111,7 @@ export const MissionLayout = ({
                                     <div className="flex -space-x-4">
                                         {[1, 2, 3, 4].map(i => (
                                             <div key={i} className="w-12 h-12 rounded-full border-4 border-white overflow-hidden shadow-md bg-gray-100">
-                                                <img src={`/herosection/${i + 6}.jpg`} className="w-full h-full object-cover" alt="Supporter" />
+                                                <NextImage unoptimized loading="eager" width={48} height={48} src={`/herosection/${i + 6}.jpg`} className="w-full h-full object-cover" alt="Supporter" />
                                             </div>
                                         ))}
                                     </div>
@@ -123,7 +120,8 @@ export const MissionLayout = ({
 
                             {/* Right: Immersive Image with Overlays */}
                             <div className="w-full lg:w-[48%] relative">
-                                <img
+                                <NextImage
+                                    unoptimized loading="eager" width={800} height={600}
                                     src={heroImage}
                                     alt={title}
                                     className="w-full h-full object-cover grayscale-[20%] hover:grayscale-0 transition-all duration-1000"
@@ -158,7 +156,7 @@ export const MissionLayout = ({
                         <div className="flex flex-col items-center text-center">
                             <span className="text-[#E85C2F] font-bold text-xs tracking-[0.5em] uppercase mb-12">The Philosophy</span>
                             <h2 className="text-[32px] md:text-[48px] lg:text-[64px] font-bold text-[#04330B] leading-[1.1] tracking-tighter italic">
-                                "{content}"
+                                &quot;{content}&quot;
                             </h2>
                             <div className={`mt-16 w-24 h-2 bg-gradient-to-r ${tColor.gradient} rounded-full`} />
                         </div>
@@ -183,7 +181,8 @@ export const MissionLayout = ({
                             <ScrollReveal key={i} animation="scale-up" delay={i * 100}>
                                 <div className="group relative w-full h-[550px] rounded-[48px] overflow-hidden shadow-xl hover:shadow-[0_50px_100px_-20px_rgba(4,51,11,0.2)] transition-all duration-700 bg-white border border-gray-100 hover:border-[#B9D3C4]">
                                     <div className="absolute inset-0">
-                                        <img
+                                        <NextImage
+                                            unoptimized loading="eager" fill
                                             src={item.image || heroImage}
                                             alt={item.title}
                                             className="w-full h-full object-cover opacity-10 group-hover:opacity-100 transition-all duration-1000 group-hover:scale-110"

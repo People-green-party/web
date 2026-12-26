@@ -66,10 +66,6 @@ function MemberAvatar({
   const [broken, setBroken] = useState(false);
   const src = resolveAdminPhotoUrl(photoUrl);
 
-  useEffect(() => {
-    setBroken(false);
-  }, [src]);
-
   const initials = String(name || "?")
     .trim()
     .split(/\s+/)
@@ -599,7 +595,7 @@ export default function AdminUsersPage() {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex items-start gap-3">
-                      <MemberAvatar name={u.name} photoUrl={u.photoUrl} />
+                      <MemberAvatar key={u.photoUrl} name={u.name} photoUrl={u.photoUrl} />
                       <div className="min-w-0">
                         <h3 className="font-bold text-[#04330B] text-base break-words">
                           {u.name?.trim() || "Name not provided"}
@@ -732,7 +728,7 @@ export default function AdminUsersPage() {
                       <tr key={u.id} className="hover:bg-[#FAFCFB] transition-colors">
                         <td className="px-6 py-4">
                           <div className="flex items-start gap-3">
-                            <MemberAvatar name={u.name} photoUrl={u.photoUrl} />
+                            <MemberAvatar key={u.photoUrl} name={u.name} photoUrl={u.photoUrl} />
                             <div className="min-w-0">
                               <div className="font-bold text-[#04330B] text-[16px]">
                                 {u.name?.trim() || "Name not provided"}

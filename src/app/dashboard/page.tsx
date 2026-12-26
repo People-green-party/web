@@ -1,22 +1,17 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
+import { preinit } from "react-dom";
+import NextImage from "next/image";
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import Link from "next/link";
-import {
-    User,
-    Mail,
-    Trash2,
-    Camera,
-    Share2,
-    Copy
-} from 'lucide-react';
+
+import { User } from 'lucide-react';
 import { useLanguage } from '../../components/LanguageContext';
 import { Navbar } from '../../components/Navbar';
 import { Footer } from '../../components/Footer';
 import { fetchApi, getApiBaseUrl } from '../../lib/api';
 import { RequireAuth } from '../components/RequireAuth';
 import { toPng } from 'html-to-image';
-import { jsPDF } from 'jspdf';
 import { getAuthHeader } from '../../lib/supabaseClient';
 import { MyDonations } from '../../components/donation/MyDonations';
 
@@ -91,7 +86,7 @@ async function downloadAsPng(ref: React.RefObject<HTMLDivElement | null>, filena
                 get() {
                     try {
                         return originalCssRules.get?.call(this) || [];
-                    } catch (e) {
+                    } catch {
                         return []; // Ignore CORS security errors!
                     }
                 },
@@ -115,55 +110,13 @@ async function downloadAsPng(ref: React.RefObject<HTMLDivElement | null>, filena
         link.download = filename;
         link.href = dataUrl;
         link.click();
-    } catch (error: any) {
+    } catch (error) {
         console.error("Capture Error:", error);
         alert("Download failed. Please try again or take a screenshot.");
     }
 }
 
-async function downloadAsPdf(ref: React.RefObject<HTMLDivElement | null>, filename: string) {
-    if (!ref.current) return;
-    try {
-        const element = ref.current;
-        await document.fonts.ready;
-
-        // Patch CSSStyleSheet to prevent SecurityError from html-to-image
-        const originalCssRules = Object.getOwnPropertyDescriptor(CSSStyleSheet.prototype, 'cssRules');
-        if (originalCssRules) {
-            Object.defineProperty(CSSStyleSheet.prototype, 'cssRules', {
-                get() {
-                    try {
-                        return originalCssRules.get?.call(this) || [];
-                    } catch (e) {
-                        return [];
-                    }
-                },
-                configurable: true
-            });
-        }
-
-        const dataUrl = await toPng(element, {
-            pixelRatio: 2,
-            style: { opacity: '1', visibility: 'visible', pointerEvents: 'auto' }
-        });
-
-        if (originalCssRules) {
-            Object.defineProperty(CSSStyleSheet.prototype, 'cssRules', originalCssRules);
-        }
-
-        const pdf = new jsPDF('p', 'mm', 'a4');
-        const imgProps = pdf.getImageProperties(dataUrl);
-        const pdfWidth = pdf.internal.pageSize.getWidth();
-        const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
-        pdf.addImage(dataUrl, 'PNG', 0, 0, pdfWidth, pdfHeight);
-        pdf.save(filename);
-    } catch (error) {
-        console.error("Failed to download PDF:", error);
-        alert("Could not download PDF.");
-    }
-}
-
-function getDesignation(role: string | null, cwcName: string | null, t: any) {
+function getDesignation(role: string | null, cwcName: string | null, t: ReturnType<typeof useLanguage>["t"]) {
     const r = role || 'Member';
     const rawName = cwcName || '';
     let cwcLabel = '';
@@ -186,7 +139,6 @@ function getDesignation(role: string | null, cwcName: string | null, t: any) {
 
 // Union ID Card Component (Green theme)
 const UnionIdCard = ({ summary, loading }: { summary: DashboardUserSummary | null, loading: boolean }) => {
-    const { t } = useLanguage();
     const user = summary?.user;
     const idCardRef = useRef<HTMLDivElement | null>(null);
 
@@ -213,7 +165,8 @@ const UnionIdCard = ({ summary, loading }: { summary: DashboardUserSummary | nul
                     </div>
                     <div className="w-14 h-14 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center overflow-hidden border border-white/30">
                         {user?.photoUrl ? (
-                            <img
+                            <NextImage
+                                unoptimized loading="eager" width={128} height={128}
                                 src={user.photoUrl.startsWith('http') ? user.photoUrl : `${getApiBaseUrl().replace(/\/v1\/?$/, '')}${user.photoUrl}`}
                                 alt="Profile"
                                 className="w-full h-full object-cover"
@@ -250,30 +203,10 @@ const UnionIdCard = ({ summary, loading }: { summary: DashboardUserSummary | nul
     );
 };
 
-const NewMemberIdCard = ({ summary, loading, onPhotoUpdated }: { summary: DashboardUserSummary | null, loading: boolean, onPhotoUpdated: () => void }) => {
+const NewMemberIdCard = ({ summary, loading }: { summary: DashboardUserSummary | null, loading: boolean }) => {
     const { t } = useLanguage();
     const user = summary?.user;
     const idCardRef = useRef<HTMLDivElement | null>(null);
-    const [uploading, setUploading] = useState(false);
-
-    const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
-        const file = event.target.files?.[0];
-        if (!file) return;
-        event.target.value = '';
-        setUploading(true);
-        try {
-            const authHeader = await getAuthHeader();
-            if (!authHeader.Authorization) throw new Error('Not logged in');
-            const { uploadMemberPhoto } = await import('../../lib/uploadMemberPhoto');
-            await uploadMemberPhoto(file, authHeader.Authorization, file.name || 'profile.jpg');
-            onPhotoUpdated();
-        } catch (e) {
-            alert('Failed to upload photo');
-        } finally {
-            setUploading(false);
-        }
-    };
-
     const designation = useMemo(() => getDesignation(user?.role || null, user?.cwcName || null, t), [user?.role, user?.cwcName, t]);
 
     const placeLine = useMemo(() => {
@@ -281,7 +214,7 @@ const NewMemberIdCard = ({ summary, loading, onPhotoUpdated }: { summary: Dashbo
         const vid = user?.localUnit?.vidhansabha?.name;
         const lu = user?.localUnit ? `${user.localUnit.name}${user.localUnit.type ? ` (${user.localUnit.type})` : ''}` : '';
         return [lok, vid, lu].filter(Boolean).join(', ');
-    }, [user?.localUnit]);
+    }, [user]);
 
     return (
         <div className="rounded-[2.5rem] p-8 subtle-pattern flex flex-col items-center justify-between h-full bg-white/20 backdrop-blur-md border border-[#04330B]/10 shadow-[0_20px_50px_-12px_rgba(4,51,11,0.15)] min-h-[420px]">
@@ -302,11 +235,12 @@ const NewMemberIdCard = ({ summary, loading, onPhotoUpdated }: { summary: Dashbo
 
                 <div className="flex justify-between items-start relative z-10 mb-auto">
                     <div className="bg-white rounded-lg p-1.5 flex items-center justify-center">
-                        <img src="/PGPlogo.svg" alt="PGP" className="h-7" />
+                        <NextImage unoptimized loading="eager" width={114} height={60} src="/PGPlogo.svg" alt="PGP" className="h-7 w-auto" />
                     </div>
                     <div className="w-14 h-14 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center overflow-hidden border border-white/30">
                         {user?.photoUrl ? (
-                            <img
+                            <NextImage
+                                unoptimized loading="eager" width={128} height={128}
                                 src={user.photoUrl.startsWith('http') ? user.photoUrl : `${getApiBaseUrl().replace(/\/v1\/?$/, '')}${user.photoUrl}`}
                                 alt="Profile"
                                 className="w-full h-full object-cover"
@@ -352,7 +286,7 @@ const NewMemberIdCard = ({ summary, loading, onPhotoUpdated }: { summary: Dashbo
 export default function DemoDashboard() {
     const { language, t } = useLanguage();
     const [summary, setSummary] = useState<DashboardUserSummary | null>(null);
-    const [progress, setProgress] = useState<DashboardRecruitProgress | null>(null);
+    const [, setProgress] = useState<DashboardRecruitProgress | null>(null);
     const [recruits, setRecruits] = useState<DashboardRecruitsListItem[]>([]);
     const [loading, setLoading] = useState(true);
     const [copied, setCopied] = useState(false);
@@ -493,10 +427,12 @@ export default function DemoDashboard() {
         );
     }
 
+    // Load the icon stylesheet only for the rendered member dashboard.
+    preinit("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap", { as: "style" });
+
     return (
         <RequireAuth>
             <div className={`min-h-screen ${isUnionWorker ? 'bg-gradient-to-br from-[#F0FDF4] to-[#DCFCE7]' : 'bg-white'} text-slate-900 overflow-x-hidden pt-[104px]`} style={{ fontFamily: "var(--pgp-ui-font)" }}>
-                <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" />
 
                 <style jsx global>{`
           .glass-sidebar { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(20px); border: 1px solid rgba(4, 51, 11, 0.1); }
@@ -517,7 +453,7 @@ export default function DemoDashboard() {
                             <div className="relative shrink-0">
                                 <div className="w-40 h-40 rounded-full border-[6px] border-white p-1.5 bg-white shadow-xl flex items-center justify-center overflow-hidden">
                                     {summary?.user?.photoUrl ? (
-                                        <img alt={`${summary.user.name || 'Member'} profile`} className="w-full h-full object-cover rounded-full" src={summary.user.photoUrl.startsWith('http') ? summary.user.photoUrl : `${getApiBaseUrl().replace(/\/v1\/?$/, '')}${summary.user.photoUrl}`} />
+                                        <NextImage unoptimized loading="eager" width={128} height={128} alt={`${summary.user.name || 'Member'} profile`} className="w-full h-full object-cover rounded-full" src={summary.user.photoUrl.startsWith('http') ? summary.user.photoUrl : `${getApiBaseUrl().replace(/\/v1\/?$/, '')}${summary.user.photoUrl}`} />
                                     ) : (
                                         <div className="w-full h-full bg-slate-50 flex items-center justify-center"><User size={48} className="text-slate-200" /></div>
                                     )}
@@ -537,8 +473,8 @@ export default function DemoDashboard() {
                                         const { uploadMemberPhoto } = await import('../../lib/uploadMemberPhoto');
                                         await uploadMemberPhoto(file, auth.Authorization, file.name || 'profile.jpg');
                                         refreshSummary();
-                                    } catch (err: any) {
-                                        alert(`Upload failed: ${err.message || 'Server error'}`);
+                                    } catch (err) {
+                                        alert(`Upload failed: ${errorMessage(err) || 'Server error'}`);
                                     } finally {
                                         if (fileInputRef.current) {
                                             fileInputRef.current.value = '';
@@ -594,7 +530,7 @@ export default function DemoDashboard() {
                                     onClick={handleBecomeLeader}
                                     className="py-5 px-10 bg-[#04330B] text-white rounded-2xl font-bold flex items-center justify-center gap-3 hover:scale-105 active:scale-95 transition-all shadow-[0_10px_30px_-10px_rgba(4,51,11,0.5)] text-lg sm:text-xl w-full max-w-sm disabled:opacity-70 disabled:hover:scale-100"
                                 >
-                                    {isBecomingLeader ? 'Updating...' : (t.dashboard?.becomeLeaderBtn || 'Yes, Become a Leader')}
+                                    {isBecomingLeader ? 'Updating...' : 'Yes, Become a Leader'}
                                     {!isBecomingLeader && <span className="material-symbols-outlined text-3xl shrink-0 font-bold">arrow_forward</span>}
                                 </button>
                             </div>
@@ -612,7 +548,8 @@ export default function DemoDashboard() {
                                         </div>
                                         <div className="w-28 h-28 bg-white rounded-xl p-2 border border-[#04330B]/5 shadow-sm overflow-hidden flex items-center justify-center shrink-0">
                                             {referralLink ? (
-                                                <img
+                                                <NextImage
+                                                    unoptimized loading="eager" width={400} height={400}
                                                     src={`https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(referralLink)}`}
                                                     alt="QR Code"
                                                     className="w-full h-full"
@@ -682,7 +619,7 @@ export default function DemoDashboard() {
                         )}
 
                         {/* ID Card Section */}
-                        <NewMemberIdCard summary={summary} loading={loading} onPhotoUpdated={refreshSummary} />
+                        <NewMemberIdCard summary={summary} loading={loading} />
                         </div>
                     )}
 
@@ -711,7 +648,7 @@ export default function DemoDashboard() {
                                                 <div className="flex items-center gap-4 w-full min-w-0">
                                                     <div className="w-12 h-12 rounded-full bg-[#B9D3C4]/20 overflow-hidden shrink-0 border border-[#04330B]/5">
                                                         {m.photoUrl ? (
-                                                            <img alt={`${m.name || 'Member'} profile`} src={m.photoUrl.startsWith('http') ? m.photoUrl : `${getApiBaseUrl().replace(/\/v1\/?$/, '')}${m.photoUrl}`} className="w-full h-full object-cover" />
+                                                            <NextImage unoptimized loading="eager" width={128} height={128} alt={`${m.name || 'Member'} profile`} src={m.photoUrl.startsWith('http') ? m.photoUrl : `${getApiBaseUrl().replace(/\/v1\/?$/, '')}${m.photoUrl}`} className="w-full h-full object-cover" />
                                                         ) : (
                                                             <div className="w-full h-full flex items-center justify-center text-[#04330B]/40"><User size={20} /></div>
                                                         )}
@@ -776,7 +713,7 @@ export default function DemoDashboard() {
                             {/* Header Section */}
                             <div className="w-full border-b-[3px] border-[#04330B] pb-8 mb-12 flex items-center gap-8">
                                 <div className="bg-[#04330B] p-5 rounded-2xl shadow-lg">
-                                    <img src="/PGPlogo.svg" className="h-20" style={{ filter: 'brightness(0) invert(1)' }} alt="Logo" />
+                                    <NextImage unoptimized loading="eager" width={114} height={60} src="/PGPlogo.svg" className="h-20 w-auto" style={{ filter: 'brightness(0) invert(1)' }} alt="Logo" />
                                 </div>
                                 <div className="flex-1">
                                     <h1 className="text-[52px] font-black leading-tight text-[#04330B] tracking-tight m-0 uppercase" style={{ fontFamily: "var(--pgp-ui-font)" }}>
@@ -838,7 +775,7 @@ export default function DemoDashboard() {
 
                                 <div className="mt-auto pt-24 flex justify-between items-end border-t-2 border-[#04330B]/10">
                                     <div className="w-16 h-16 opacity-10">
-                                        <img src="/PGPlogo.svg" className="w-full grayscale brightness-0" alt="Watermark" />
+                                        <NextImage unoptimized loading="eager" width={114} height={60} src="/PGPlogo.svg" className="w-full grayscale brightness-0" alt="Watermark" />
                                     </div>
                                     <div className="text-center w-80">
                                         <div className="h-0.5 w-full bg-[#04330B] mb-2"></div>

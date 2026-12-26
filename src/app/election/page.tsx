@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ChevronDown } from 'lucide-react';
@@ -9,11 +10,19 @@ import { useLanguage } from '../../components/LanguageContext';
 import { fetchApi } from '../../lib/api';
 import { RequireAuth } from '../components/RequireAuth';
 
+type ElectionRecord = {
+    id: number; position: string; status: string; openedAt: string; closedAt?: string;
+    candidateCount?: number; _count?: { candidates?: number };
+};
+type ElectionRow = {
+    id: number; name: string; candidates: number; start: string; end: string; status: string; vote: boolean;
+};
+
 // --- Table Component ---
 const ElectionTable = () => {
     const { t } = useLanguage();
     const router = useRouter();
-    const [data, setData] = useState<any[]>([]);
+    const [data, setData] = useState<ElectionRow[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -21,8 +30,8 @@ const ElectionTable = () => {
         const loadElections = async () => {
             try {
                 setError(null);
-                const result = await fetchApi('elections');
-                const formatted = result.map((e: any) => ({
+                const result: ElectionRecord[] = await fetchApi('elections');
+                const formatted = result.map((e) => ({
                     id: e.id,
                     name: e.position,
                     candidates: e.candidateCount ?? e._count?.candidates ?? 0,
@@ -32,7 +41,7 @@ const ElectionTable = () => {
                     vote: false
                 }));
                 setData(formatted);
-            } catch (err: any) {
+            } catch (err) {
                 console.error("Failed to fetch elections:", err);
                 setError('Failed to load elections. Please try again later.');
                 setData([]);
@@ -201,7 +210,7 @@ const ElectionPageContent = () => {
                             </div>
 
                             <div className="w-full h-[200px] lg:h-[342px] rounded-[8px] overflow-hidden bg-gray-100">
-                                <img src="/party-images/DSC_0006.JPG" alt="Hero 1" className="w-full h-full object-cover" />
+                                <NextImage unoptimized loading="eager" width={1280} height={848} src="/party-images/DSC_0006.JPG" alt="Hero 1" className="w-full h-full object-cover" />
                             </div>
                         </div>
 
@@ -210,10 +219,10 @@ const ElectionPageContent = () => {
                         {/* Middle Column Images */}
                         <div className="flex flex-col w-full lg:w-[23%] shrink-0 gap-[16px] lg:gap-[24px] mt-[16px] lg:mt-0">
                             <div className="w-full h-[200px] lg:h-[256px] rounded-[8px] overflow-hidden bg-gray-100">
-                                <img src="/party-images/DSC_0007.JPG" alt="Hero 2" className="w-full h-full object-cover" />
+                                <NextImage unoptimized loading="eager" width={1280} height={848} src="/party-images/DSC_0007.JPG" alt="Hero 2" className="w-full h-full object-cover" />
                             </div>
                             <div className="w-full h-[200px] lg:h-[222px] rounded-[8px] overflow-hidden bg-gray-100 hidden lg:block">
-                                <img src="/party-images/DSC_0008.JPG" alt="Hero 3" className="w-full h-full object-cover" />
+                                <NextImage unoptimized loading="eager" width={1280} height={848} src="/party-images/DSC_0008.JPG" alt="Hero 3" className="w-full h-full object-cover" />
                             </div>
                         </div>
 
@@ -222,10 +231,10 @@ const ElectionPageContent = () => {
                         {/* Right Column Images */}
                         <div className="flex flex-col w-full lg:w-[22%] shrink-0 gap-[24px] mt-[16px] lg:mt-0 hidden lg:flex">
                             <div className="w-full h-[230px] rounded-[8px] overflow-hidden bg-gray-100">
-                                <img src="/party-images/DSC_0009.JPG" alt="Hero 4" className="w-full h-full object-cover" />
+                                <NextImage unoptimized loading="eager" width={1280} height={848} src="/party-images/DSC_0009.JPG" alt="Hero 4" className="w-full h-full object-cover" />
                             </div>
                             <div className="w-full h-[246px] rounded-[8px] overflow-hidden bg-gray-100">
-                                <img src="/party-images/DSC_0014.JPG" alt="Hero 5" className="w-full h-full object-cover" />
+                                <NextImage unoptimized loading="eager" width={1280} height={848} src="/party-images/DSC_0014.JPG" alt="Hero 5" className="w-full h-full object-cover" />
                             </div>
                         </div>
                     </div>

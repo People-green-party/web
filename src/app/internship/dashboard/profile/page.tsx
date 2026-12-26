@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -275,7 +276,8 @@ export default function InternProfilePage() {
           <div className="mt-5 flex items-center gap-4">
             <div className="relative">
               {app.photoUrl ? (
-                <img
+                <NextImage
+                  unoptimized loading="eager" width={80} height={80}
                   src={app.photoUrl}
                   alt=""
                   className="h-20 w-20 rounded-full object-cover border border-[#DCEBE2]"

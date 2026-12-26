@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import React, { useState, useRef, useEffect } from 'react';
 import { MoveHorizontal, Sparkles, Trees, CloudSun } from 'lucide-react';
 import ScrollReveal from './ScrollReveal';
@@ -26,8 +27,8 @@ export const GreenTransformationSlider = () => {
     useEffect(() => {
         const timer = setTimeout(() => {
             let start = 50;
-            let end = 40;
-            let step = 0.5;
+            const end = 40;
+            const step = 0.5;
             const animate = () => {
                 if (start > end) {
                     start -= step;
@@ -53,7 +54,7 @@ export const GreenTransformationSlider = () => {
                             Experience the <br /> <span className="text-[#E85C2F]">Transformation</span>
                         </h2>
                         <p className="text-[#587E67] text-lg lg:text-2xl max-w-[800px] font-medium leading-relaxed">
-                            Slide to see how PGP's policies will turn the tide from resource depletion to a flourishing, sustainable Rajasthan.
+                            Slide to see how PGP&apos;s policies will turn the tide from resource depletion to a flourishing, sustainable Rajasthan.
                         </p>
                     </ScrollReveal>
                 </div>
@@ -70,7 +71,8 @@ export const GreenTransformationSlider = () => {
                 >
                     {/* Background: The "After" (Green Vision) */}
                     <div className="absolute inset-0">
-                        <img
+                        <NextImage
+                            unoptimized loading="eager" width={768} height={576}
                             src="/herosection/6.jpg"
                             alt="Green Vision"
                             className="w-full h-full object-cover"
@@ -85,7 +87,8 @@ export const GreenTransformationSlider = () => {
                         className="absolute inset-0 z-10 overflow-hidden"
                         style={{ width: `${sliderPos}%` }}
                     >
-                        <img
+                        <NextImage
+                            unoptimized loading="eager" width={1024} height={576}
                             src="/herosection/4.jpg"
                             alt="Current State"
                             className="absolute inset-0 w-full h-[400px] md:h-[600px] lg:h-[750px] object-cover max-w-none"

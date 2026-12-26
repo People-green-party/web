@@ -1,3 +1,4 @@
+import NextImage from "next/image";
 import React, { useState } from 'react';
 import {
     Building2, MapPin, Tent, Music, ShoppingBag, Palette,
@@ -149,7 +150,7 @@ export default function JaipurVision2040() {
                                     onClick={() => setSelectedPoint(index)}
                                 >
                                     <div className="w-full h-48 relative overflow-hidden">
-                                        <img src={`/vision/${index + 1}.png`} alt={point.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                                        <NextImage unoptimized loading="eager" fill src={`/vision/${index + 1}.png`} alt={point.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                                         <div className="absolute top-4 left-4 w-12 h-12 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center text-[#BE1E2D] shadow-sm">
                                             <Icon size={24} />
                                         </div>
@@ -194,7 +195,7 @@ export default function JaipurVision2040() {
                         </button>
 
                         <div className="w-full h-64 md:h-80 relative rounded-t-3xl overflow-hidden">
-                            <img src={`/vision/${selectedPoint + 1}.png`} alt={VISION_POINTS[selectedPoint].title} className="w-full h-full object-cover" />
+                            <NextImage unoptimized loading="eager" fill src={`/vision/${selectedPoint + 1}.png`} alt={VISION_POINTS[selectedPoint].title} className="w-full h-full object-cover" />
                             <div className="absolute -bottom-8 left-8 w-20 h-20 rounded-2xl bg-white flex items-center justify-center text-[#BE1E2D] shadow-lg border-4 border-white z-10">
                                 {React.createElement(VISION_POINTS[selectedPoint].icon, { size: 36 })}
                             </div>

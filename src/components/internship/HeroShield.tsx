@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import React from "react";
 
 export function HeroShield() {
@@ -9,7 +10,8 @@ export function HeroShield() {
 
       <div className="relative">
         <div className="relative rounded-[22px] overflow-hidden aspect-[5/4] border border-white/10 shadow-[0_30px_80px_rgba(0,0,0,0.4)]">
-          <img
+          <NextImage
+            unoptimized loading="eager" width={1400} height={933}
             src="/internship/hero-students.jpg"
             alt="Students collaborating at PGP Internship"
             className="w-full h-full object-cover object-[center_30%]"

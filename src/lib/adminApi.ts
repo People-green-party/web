@@ -36,7 +36,7 @@ export function clearAdminSession() {
   window.sessionStorage.removeItem("admin_users_access_granted");
 }
 
-export async function adminFetch<T = any>(
+export async function adminFetch<T = unknown>(
   path: string,
   opts: RequestInit = {}
 ): Promise<T> {
@@ -68,11 +68,10 @@ export async function adminFetch<T = any>(
 
   if (!res.ok) {
     const message =
-      (data as any)?.message ||
+      data?.message ||
       (typeof data === "string" ? data : "") ||
       `Request failed (${res.status})`;
-    const err = new Error(Array.isArray(message) ? message.join(", ") : String(message));
-    (err as any).status = res.status;
+    const err = Object.assign(new Error(Array.isArray(message) ? message.join(", ") : String(message)), { status: res.status });
 
     // Stale / wrong JWT: clear session and send user back to admin login
     if (

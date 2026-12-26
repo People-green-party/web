@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import React from 'react';
 import Link from 'next/link';
 import {
@@ -166,7 +167,8 @@ function FittedArt({
       className={`relative w-full overflow-hidden ${fill ? "h-full min-h-full" : ""} ${className}`}
       style={{ aspectRatio: aspect }}
     >
-      <img
+      <NextImage
+        unoptimized loading="eager" fill
         src={src}
         alt={alt}
         className={`absolute inset-0 h-full w-full ${objectFit === "contain" ? "object-contain" : "object-cover"} transition-transform duration-500 group-hover:scale-[1.03]`}
@@ -321,7 +323,8 @@ export default function ZindaYouthPage() {
             
             {/* Right — live-site merge, new #ZINDAHAI emblem */}
             <div className="md:w-[50%] relative flex justify-center items-center -mt-4 md:mt-0 md:-mr-6 lg:-mr-10">
-              <img
+              <NextImage
+                unoptimized loading="eager" width={1024} height={768}
                 src="/zinda-youth/hero-logo-hi.png?v=11"
                 alt="ज़िंदा यूथ — #ZINDAHAI — ज़िद्दी. ज़िंदा. बेखौफ़."
                 className="relative z-10 w-full max-w-[560px] lg:max-w-[640px] h-auto object-contain select-none pointer-events-none scale-110 md:scale-125 origin-center mix-blend-lighten [mask-image:radial-gradient(ellipse_70%_76%_at_50%_48%,#000_32%,transparent_72%)] [-webkit-mask-image:radial-gradient(ellipse_70%_76%_at_50%_48%,#000_32%,transparent_72%)]"
@@ -461,7 +464,8 @@ export default function ZindaYouthPage() {
           <section className="bg-[#021d12] text-white rounded-[32px] overflow-hidden relative shadow-2xl border border-[#22c55e]/20 min-h-[380px] flex items-center justify-between">
             <div className="hidden xl:block absolute -left-10 top-0 bottom-0 w-[24%] z-10 pointer-events-none">
               <div className="relative w-full h-full rounded-r-full overflow-hidden border-r-[4px] border-[#22c55e] shadow-[0_0_30px_rgba(34,197,94,0.3)]">
-                <img
+                <NextImage
+                  unoptimized loading="eager" width={1024} height={1024}
                   src="/jinda_cta_left.png"
                   alt="Passionate Indian Youth"
                   className="w-full h-full object-cover filter saturate-[1.1] brightness-[0.85]"
@@ -499,7 +503,8 @@ export default function ZindaYouthPage() {
 
             <div className="hidden xl:block absolute -right-10 top-0 bottom-0 w-[24%] z-10 pointer-events-none">
               <div className="relative w-full h-full rounded-l-full overflow-hidden border-l-[4px] border-[#22c55e] shadow-[0_0_30px_rgba(34,197,94,0.3)]">
-                <img
+                <NextImage
+                  unoptimized loading="eager" width={1024} height={1024}
                   src="/jinda_cta_right.png"
                   alt="Ground Youth Action"
                   className="w-full h-full object-cover filter saturate-[1.1] brightness-[0.85]"

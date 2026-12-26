@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import React from "react";
 import { Navbar } from "../../../components/Navbar";
 import { Footer } from "../../../components/Footer";
@@ -84,7 +85,8 @@ export default function EmpowermentPage() {
             <div className={`relative w-full min-h-[600px] lg:min-h-[85vh] flex flex-col justify-center mt-[70px] lg:mt-[90px] py-24 lg:py-32 overflow-visible`}>
                 {/* Background Image */}
                 <div className="absolute inset-0 z-0">
-                    <img
+                    <NextImage
+                        unoptimized loading="eager" width={1280} height={848}
                         src={content.image}
                         alt={content.title}
                         className="w-full h-full object-cover"
@@ -139,7 +141,8 @@ export default function EmpowermentPage() {
 
                             {/* Left: Image Side (Desktop) */}
                             <div className="lg:w-2/5 h-[300px] lg:h-auto relative overflow-hidden rounded-t-[32px] lg:rounded-l-[32px] lg:rounded-tr-none">
-                                <img
+                                <NextImage
+                                    unoptimized loading="eager" width={1280} height={848}
                                     src={content.image}
                                     className="w-full h-full object-cover"
                                     alt="Vision Details"
@@ -269,12 +272,12 @@ export default function EmpowermentPage() {
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                        {visionCards.map((card: any, idx: number) => (
+                        {visionCards.map((card, idx: number) => (
                             <ScrollReveal key={idx} animation="fade-up" delay={idx * 100}>
                                 <Link href={card.link} className="block group h-full bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
                                     <div className="relative h-48 overflow-hidden">
                                         <div className={`absolute inset-0 ${theme.primary} opacity-0 group-hover:opacity-20 transition-opacity z-10`} />
-                                        <img src={card.image} alt={language === 'hi' ? card.hi.title : card.en.title} className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500" />
+                                        <NextImage unoptimized loading="eager" fill src={card.image} alt={language === 'hi' ? card.hi.title : card.en.title} className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500" />
                                     </div>
                                     <div className="p-6">
                                         <h3 className="font-['Familjen_Grotesk'] font-bold text-lg text-gray-900 group-hover:text-green-700 transition-colors">

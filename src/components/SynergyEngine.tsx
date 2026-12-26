@@ -1,10 +1,17 @@
 "use client";
 
+import NextImage from "next/image";
 import React, { useState, useRef } from 'react';
 import { Sun, Droplets, BookOpen, Tractor, Zap, ArrowRight, LucideIcon } from 'lucide-react';
-import { motion, useScroll, useTransform, useMotionValueEvent, AnimatePresence } from 'framer-motion';
+import { type MotionValue, motion, useScroll, useTransform, useMotionValueEvent, AnimatePresence } from 'framer-motion';
 
-const SynergyCard = React.memo(({ item, i, scrollYProgress, activeIndex, pillarColors, t }: any) => {
+const SynergyCard = React.memo(({ item, i, scrollYProgress, pillarColors, t }: {
+    item: { isDefault: boolean; title: string; desc: string; label?: string; stats?: string };
+    i: number;
+    scrollYProgress: MotionValue<number>;
+    pillarColors: string[];
+    t: { impactTarget: string };
+}) => {
     // The scroll location where this card should be exactly at 0px and fully opaque
     const centerPoint = i * 0.25;
 
@@ -112,7 +119,7 @@ export const SynergyEngine = ({ language }: { language: string }) => {
         }
     });
 
-    const translations: any = {
+    const translations = {
         en: {
             tag: "The Synergy Engine",
             title: "A Future Built on",
@@ -145,7 +152,7 @@ export const SynergyEngine = ({ language }: { language: string }) => {
         }
     };
 
-    const t = translations[language] || translations.en;
+    const t = translations[language === "hi" ? "hi" : "en"];
     const pillarIcons: LucideIcon[] = [Droplets, Sun, Tractor, BookOpen];
     const pillarColors = ["#3B82F6", "#F59E0B", "#10B981", "#8B5CF6"];
 
@@ -153,10 +160,11 @@ export const SynergyEngine = ({ language }: { language: string }) => {
         {
             id: 0,
             isDefault: true,
+            label: undefined,
             title: t.defaultTitle,
             desc: t.defaultDesc,
         },
-        ...t.pillars.map((p: any) => ({ ...p, isDefault: false }))
+        ...t.pillars.map((p) => ({ ...p, isDefault: false }))
     ];
 
     return (
@@ -196,7 +204,7 @@ export const SynergyEngine = ({ language }: { language: string }) => {
                                                     className="flex flex-col items-center justify-center"
                                                 >
                                                     {activeIndex === 0 ? (
-                                                        <img src="/PGPlogo.svg" className="w-16 h-16 md:w-24 md:h-24 opacity-90" alt="Logo" />
+                                                        <NextImage unoptimized loading="eager" width={114} height={60} src="/PGPlogo.svg" className="w-16 h-16 md:w-24 md:h-24 opacity-90" alt="Logo" />
                                                     ) : (
                                                         <div className="flex flex-col items-center gap-3 md:gap-4">
                                                             {React.createElement(pillarIcons[activeIndex - 1], {
@@ -224,7 +232,6 @@ export const SynergyEngine = ({ language }: { language: string }) => {
                                     item={item}
                                     i={i}
                                     scrollYProgress={scrollYProgress}
-                                    activeIndex={activeIndex}
                                     pillarColors={pillarColors}
                                     t={t}
                                 />

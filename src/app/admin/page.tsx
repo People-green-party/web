@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -43,7 +44,7 @@ type InternshipStats = {
 
 type Election = { id: number; status?: string; councilLevel?: string; position?: string };
 type AuditLog = { id: number; action?: string; entityType?: string; createdAt?: string };
-type Countish = { total?: number; items?: any[]; data?: any[] } | any[];
+type Countish = { total?: number; items?: unknown[]; data?: unknown[] } | unknown[];
 
 const STATUS_STYLE: Record<string, string> = {
   pending: "bg-sky-50 text-sky-700",
@@ -53,20 +54,20 @@ const STATUS_STYLE: Record<string, string> = {
   waitlisted: "bg-purple-50 text-purple-700",
 };
 
-function asList(data: Countish): any[] {
+function asList(data: Countish): unknown[] {
   if (Array.isArray(data)) return data;
-  if (Array.isArray((data as any)?.items)) return (data as any).items;
-  if (Array.isArray((data as any)?.data)) return (data as any).data;
+  if (Array.isArray(data?.items)) return data.items;
+  if (Array.isArray(data?.data)) return data.data;
   return [];
 }
 
 function asTotal(data: Countish): number {
   if (Array.isArray(data)) return data.length;
-  if (typeof (data as any)?.total === "number") return (data as any).total;
+  if (typeof data?.total === "number") return data.total;
   return asList(data).length;
 }
 
-function actionQueueTotal(data: any): number {
+function actionQueueTotal(data: Record<string, unknown> | unknown[]): number {
   if (!data || typeof data !== "object") return 0;
   if (Array.isArray(data)) return data.length;
   const keys = [
@@ -130,7 +131,7 @@ export default function AdminPage() {
         adminFetch<Countish>("admin/youth/squad-missions?status=submitted&limit=1").catch(() => ({
           total: 0,
         })),
-        adminFetch<Countish>("admin/youth/action-queue").catch(() => []),
+        adminFetch<Record<string, unknown> | unknown[]>("admin/youth/action-queue").catch(() => []),
         adminFetch<{ total?: number }>("users/admin/unions/stats").catch(() => ({ total: 0 })),
         adminFetch<Countish>("users/admin/users/search?segment=all&take=1&page=1").catch(() => ({
           total: 0,
@@ -153,8 +154,8 @@ export default function AdminPage() {
       setAudit(
         Array.isArray(auditLogs)
           ? auditLogs
-          : Array.isArray((auditLogs as any)?.logs)
-            ? ((auditLogs as any).logs as AuditLog[])
+          : Array.isArray(auditLogs?.logs)
+            ? auditLogs.logs
             : []
       );
       setPendingSquads(asTotal(squads));
@@ -165,8 +166,8 @@ export default function AdminPage() {
       setMemberTotal(asTotal(membersPage));
       setDonationTotal(Number(donationsPage?.total || 0));
       setDonationConfirmedSum(Number(donationsPage?.confirmedAmountSum || 0));
-    } catch (e: any) {
-      setError(e?.message || "Could not load dashboard data");
+    } catch (e) {
+      setError(errorMessage(e) || "Could not load dashboard data");
     } finally {
       setLoading(false);
     }

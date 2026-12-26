@@ -1,4 +1,5 @@
 "use client";
+import { errorMessage } from "@/lib/errorMessage";
 import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ADMIN_API, adminFetch, getAdminToken } from "@/lib/adminApi";
@@ -56,8 +57,8 @@ export default function AdminCommitteesPage() {
     try {
       const data = await adminFetch<CommitteeRow[]>("admin/committees");
       setCommittees(Array.isArray(data) ? data : []);
-    } catch (e: any) {
-      setListErr(e?.message || "Failed to load committees");
+    } catch (e) {
+      setListErr(errorMessage(e) || "Failed to load committees");
     } finally {
       setListLoading(false);
     }
@@ -152,8 +153,8 @@ export default function AdminCommitteesPage() {
       setVidhansabhaId("");
       setLocalUnitId("");
       await loadCommittees();
-    } catch (e: any) {
-      setCreateErr(e?.message || "Failed to create committee");
+    } catch (e) {
+      setCreateErr(errorMessage(e) || "Failed to create committee");
     } finally {
       setCreating(false);
     }
@@ -183,8 +184,8 @@ export default function AdminCommitteesPage() {
       setMemberHits([]);
       setIsPresident(false);
       await loadCommittees();
-    } catch (e: any) {
-      setMemberErr(e?.message || "Failed to add member");
+    } catch (e) {
+      setMemberErr(errorMessage(e) || "Failed to add member");
     } finally {
       setAdding(false);
     }

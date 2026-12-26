@@ -1,12 +1,13 @@
 "use client";
 
+import NextImage from "next/image";
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useLanguage } from './LanguageContext';
-import { ArrowRight, Info } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 export const FloatingBrandingBanner = () => {
-    const { language, t } = useLanguage();
+    const { language } = useLanguage();
     const [isVisible, setIsVisible] = useState(false);
 
     useEffect(() => {
@@ -28,7 +29,8 @@ export const FloatingBrandingBanner = () => {
                     <div className="relative shrink-0">
                         <div className="absolute inset-0 bg-blue-400/30 blur-xl rounded-full animate-pulse" />
                         <div className="relative w-16 h-16 lg:w-20 lg:h-20 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl flex items-center justify-center overflow-hidden shadow-[0_0_30px_rgba(59,130,246,0.3)]">
-                            <img
+                            <NextImage
+                                unoptimized loading="eager" width={114} height={60}
                                 src="/PGPlogo.svg"
                                 alt="PGP"
                                 className="w-[80%] h-[80%] object-contain drop-shadow-[0_0_10px_rgba(255,255,255,0.8)]"

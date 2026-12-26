@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import React, { useState, useEffect } from "react";
 import { X, Copy, Check, Link2 } from "lucide-react";
 
@@ -56,11 +57,11 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({
             // Slight delay to trigger animation
             const timer = setTimeout(() => setAnimateIn(true), 50);
             document.body.style.overflow = "hidden";
-            return () => clearTimeout(timer);
-        } else {
-            setAnimateIn(false);
-            // Wait for exit transition if any before unset
-            document.body.style.overflow = "unset";
+            return () => {
+                clearTimeout(timer);
+                setAnimateIn(false);
+                document.body.style.overflow = "unset";
+            };
         }
     }, [isOpen]);
 
@@ -123,7 +124,7 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({
                     {image && (
                         <div className="flex gap-4 p-4 bg-[#F4F7F5] border border-gray-100 rounded-2xl">
                             <div className="w-20 h-20 rounded-xl overflow-hidden shrink-0 bg-gray-200">
-                                <img src={image} alt={title} className="w-full h-full object-cover" />
+                                <NextImage unoptimized loading="eager" width={80} height={80} src={image} alt={title} className="w-full h-full object-cover" />
                             </div>
                             <div className="flex flex-col justify-center min-w-0">
                                 <span className="text-xs font-bold text-[#0D5229] uppercase tracking-wider mb-1">

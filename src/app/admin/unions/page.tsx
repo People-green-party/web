@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
 import React, { useCallback, useEffect, useState } from "react";
 import { Building2, ChevronLeft, ChevronRight, Loader2, Search } from "lucide-react";
 import { adminFetch } from "@/lib/adminApi";
@@ -42,8 +43,8 @@ export default function AdminUnionsPage() {
       setTotal(Number(statsRes?.total) || 0);
       setItems(Array.isArray(listRes?.items) ? listRes.items : []);
       setPages(Number(listRes?.pages) || 1);
-    } catch (e: any) {
-      setError(e?.message || "Failed to load unions");
+    } catch (e) {
+      setError(errorMessage(e) || "Failed to load unions");
     } finally {
       setLoading(false);
     }

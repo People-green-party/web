@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { adminFetch, getAdminToken } from "@/lib/adminApi";
@@ -61,8 +62,8 @@ export default function AdminSquadMissionsPage() {
       setItems(d.items || []);
       setTotal(d.total || 0);
       setPages(d.pages || 1);
-    } catch (e: any) {
-      setError(e?.message || "Failed to load submissions");
+    } catch (e) {
+      setError(errorMessage(e) || "Failed to load submissions");
       setItems([]);
     } finally {
       setLoading(false);
@@ -81,7 +82,7 @@ export default function AdminSquadMissionsPage() {
   const approve = async (id: number) => {
     setActionLoading(true);
     try {
-      const d = await adminFetch<any>(`admin/youth/squad-missions/${id}/approve`, {
+      const d = await adminFetch<{ success: boolean; message?: string; squadXpAwarded: number; participantCount: number; memberXpAwarded: number }>(`admin/youth/squad-missions/${id}/approve`, {
         method: "POST",
         body: JSON.stringify({}),
       });
@@ -94,8 +95,8 @@ export default function AdminSquadMissionsPage() {
       } else {
         showToast(d.message || "Approval failed");
       }
-    } catch (e: any) {
-      showToast(e?.message || "Approval failed");
+    } catch (e) {
+      showToast(errorMessage(e) || "Approval failed");
     } finally {
       setActionLoading(false);
     }
@@ -108,7 +109,7 @@ export default function AdminSquadMissionsPage() {
     }
     setActionLoading(true);
     try {
-      const d = await adminFetch<any>(`admin/youth/squad-missions/${id}/reject`, {
+      const d = await adminFetch<{ success: boolean; message?: string }>(`admin/youth/squad-missions/${id}/reject`, {
         method: "POST",
         body: JSON.stringify({ reason: rejectReason }),
       });
@@ -120,8 +121,8 @@ export default function AdminSquadMissionsPage() {
       } else {
         showToast(d.message || "Reject failed");
       }
-    } catch (e: any) {
-      showToast(e?.message || "Reject failed");
+    } catch (e) {
+      showToast(errorMessage(e) || "Reject failed");
     } finally {
       setActionLoading(false);
     }

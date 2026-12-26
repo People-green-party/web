@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import Cropper from 'react-easy-crop';
+import Cropper, { type Area } from 'react-easy-crop';
 import getCroppedImg from '../utils/cropImage';
 
 interface ImageCropperModalProps {
@@ -11,7 +11,7 @@ interface ImageCropperModalProps {
 const ImageCropperModal = ({ imageSrc, onCancel, onCropComplete }: ImageCropperModalProps) => {
     const [crop, setCrop] = useState({ x: 0, y: 0 });
     const [zoom, setZoom] = useState(1);
-    const [croppedAreaPixels, setCroppedAreaPixels] = useState<any>(null);
+    const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
     const [loading, setLoading] = useState(false);
 
     const onCropChange = (crop: { x: number; y: number }) => {
@@ -22,11 +22,12 @@ const ImageCropperModal = ({ imageSrc, onCancel, onCropComplete }: ImageCropperM
         setZoom(zoom);
     };
 
-    const onCropCompleteHandler = useCallback((croppedArea: any, croppedAreaPixels: any) => {
+    const onCropCompleteHandler = useCallback((croppedArea: Area, croppedAreaPixels: Area) => {
         setCroppedAreaPixels(croppedAreaPixels);
     }, []);
 
     const handleSave = async () => {
+        if (!croppedAreaPixels) return;
         setLoading(true);
         try {
             const croppedImage = await getCroppedImg(imageSrc, croppedAreaPixels);

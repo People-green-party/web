@@ -17,7 +17,7 @@ import ScrollReveal from './ScrollReveal';
 export const ProsperityTracker = ({ language }: { language: string }) => {
     const [selectedRole, setSelectedRole] = useState<string>('Farmer');
 
-    const translations: any = {
+    const translations = {
         en: {
             tag: "The Prosperity Tracker",
             title: "Calculate Your",
@@ -122,10 +122,10 @@ export const ProsperityTracker = ({ language }: { language: string }) => {
         }
     };
 
-    const t = translations[language] || translations.en;
-    const activeData = t.roles[selectedRole];
+    const t = translations[language === "hi" ? "hi" : "en"];
+    const activeData = t.roles[selectedRole as keyof typeof t.roles];
 
-    const roleIcons: any = {
+    const roleIcons: Record<string, React.ElementType> = {
         Farmer: Tractor,
         Youth: Briefcase,
         Resident: Zap
@@ -171,7 +171,7 @@ export const ProsperityTracker = ({ language }: { language: string }) => {
                                                     ${isActive ? 'bg-white/10' : 'bg-[#10B981]/10'}`}>
                                                     <Icon size={24} />
                                                 </div>
-                                                <span className="font-bold text-xl">{t.roles[role].name}</span>
+                                                <span className="font-bold text-xl">{t.roles[role as keyof typeof t.roles].name}</span>
                                             </div>
                                             <ArrowRight size={20} className={`transition-transform duration-300 ${isActive ? 'translate-x-0' : '-translate-x-4 opacity-0 group-hover:opacity-50'}`} />
                                         </div>
@@ -224,7 +224,7 @@ export const ProsperityTracker = ({ language }: { language: string }) => {
 
                                 {/* Dynamic Stats */}
                                 <div className="grid grid-cols-2 gap-6 mb-12">
-                                    {activeData.stats.map((stat: any, i: number) => (
+                                    {activeData.stats.map((stat, i: number) => (
                                         <div key={i} className="p-6 rounded-[32px] border border-[#0D5229]/5 bg-white shadow-sm flex flex-col items-center">
                                             <p className="text-[#587E67] text-[10px] font-bold uppercase tracking-widest mb-2">{stat.label}</p>
                                             <p className="text-3xl font-bold" style={{ color: stat.color }}>{stat.val}</p>

@@ -1,5 +1,6 @@
 'use client';
 
+import { errorMessage } from "@/lib/errorMessage";
 import React, { useState, useRef, useEffect } from 'react';
 import { ChevronLeft, X } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -68,13 +69,13 @@ function VerifyOtpContent() {
 
             alert('OTP sent successfully!');
             return true;
-        } catch (err: any) {
+        } catch (err) {
             const { isAuthDevMode } = await import('../../lib/authDevMode');
             if (isAuthDevMode()) {
                 alert('Dev mode: Simulating OTP sent. Use OTP: 123456');
                 return true;
             }
-            alert(err.message || 'Failed to send OTP. Please try again later.');
+            alert(errorMessage(err) || 'Failed to send OTP. Please try again later.');
             return false;
         }
     };
@@ -134,7 +135,7 @@ function VerifyOtpContent() {
                 setIsError(false);
                 setIsSuccess(true);
             }
-        } catch (err) {
+        } catch {
             const { isAuthDevMode } = await import('../../lib/authDevMode');
             if (isAuthDevMode() && token === '123456') {
                 setIsError(false);

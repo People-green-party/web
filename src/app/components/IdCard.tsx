@@ -1,17 +1,7 @@
+import NextImage from "next/image";
 import React from 'react';
-import Link from "next/link";
-import {
-  Copy,
-  MapPin,
-  Phone,
-  Mail,
-  Youtube,
-  Facebook,
-  Instagram,
-  X, // Twitter icon
-  User,
-  Menu
-} from 'lucide-react';
+
+import { Copy, MapPin, Phone, Mail, Youtube, Facebook, Instagram, X } from 'lucide-react';
 
 // --- Types ---
 interface Member {
@@ -52,7 +42,8 @@ const MemberIdCard = () => {
 
       {/* Photo */}
       <div className="w-full h-48 mb-6 overflow-hidden rounded-lg bg-gray-100">
-        <img
+        <NextImage
+          unoptimized loading="eager" width={128} height={128}
           src={currentUser.avatar}
           alt={currentUser.name}
           className="w-full h-full object-cover object-top"
@@ -107,7 +98,8 @@ const RecruitsPanel = () => {
         {/* QR Code Placeholder */}
         <div className="mt-4 md:mt-0 md:ml-4 flex-shrink-0">
           {/* Using a generic QR code image for visual fidelity */}
-          <img
+          <NextImage
+            unoptimized loading="eager" width={100} height={100}
             src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=Example"
             alt="QR Code"
             className="w-24 h-24 border border-gray-200"
@@ -121,7 +113,8 @@ const RecruitsPanel = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {recruitsList.map((recruit) => (
             <div key={recruit.id} className="flex items-center gap-3">
-              <img
+              <NextImage
+                unoptimized loading="eager" width={40} height={40}
                 src={recruit.avatar}
                 alt={recruit.name}
                 className="w-10 h-10 rounded-lg object-cover bg-gray-200"
@@ -146,7 +139,7 @@ const Footer = () => {
         {/* Column 1: Logo & Socials */}
         <div className="space-y-6">
           <div className="flex flex-col items-start leading-none">
-            <img src="/PGPlogo.svg" alt="PGP Logo" className="w-40 h-25" />
+            <NextImage unoptimized loading="eager" width={114} height={60} src="/PGPlogo.svg" alt="PGP Logo" className="w-40 h-25" />
           </div>
 
           <div>
@@ -223,7 +216,7 @@ const Footer = () => {
 };
 
 // Helper Components for Footer
-const SocialIcon = ({ Icon, href }: { Icon: any, href: string }) => (
+const SocialIcon = ({ Icon, href }: { Icon: typeof Facebook, href: string }) => (
   <a href={href} target="_blank" rel="noopener noreferrer" className="p-2 border border-gray-200 rounded-md hover:bg-gray-50 text-green-900">
     <Icon size={18} />
   </a>

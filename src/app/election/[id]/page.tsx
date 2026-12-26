@@ -1,18 +1,9 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
+import NextImage from "next/image";
 import React, { useState, useMemo } from 'react';
-import {
-    Clock,
-    Calendar,
-    Users,
-    Search,
-    ChevronDown,
-    Check,
-    X,
-    ChevronLeft,
-    ChevronRight,
-    UserX
-} from 'lucide-react';
+import { Clock, Calendar, Users, ChevronDown, Check, X, ChevronLeft, ChevronRight, UserX } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { Navbar } from '../../../components/Navbar';
 import { useLanguage } from '../../../components/LanguageContext';
@@ -151,7 +142,6 @@ const FilterBar = ({ searchQuery, setSearchQuery, ageFilter, setAgeFilter, regio
 const CandidateCard = ({ candidate, onToggle }: { candidate: Candidate, onToggle: (id: string) => void }) => {
     const { language } = useLanguage();
     const t = translations[language as keyof typeof translations] || translations.en;
-    const safeLang = (language === 'hi' || language === 'en') ? (language as 'en' | 'hi') : 'en';
 
     // NOTA Card
     if (candidate.isNota) {
@@ -208,14 +198,15 @@ const CandidateCard = ({ candidate, onToggle }: { candidate: Candidate, onToggle
             {/* Image Container 184x184 */}
             <div className="relative w-[184px] h-[184px] rounded-[8px] overflow-hidden shrink-0 bg-gray-100">
                 {hasImage ? (
-                    <img
+                    <NextImage
+                        unoptimized loading="eager" width={128} height={128}
                         src={candidate.image as string}
-                        alt={candidate.name[safeLang]}
+                        alt={candidate.name[language]}
                         className="w-full h-full object-cover"
                     />
                 ) : (
                     <div className="w-full h-full flex items-center justify-center bg-gray-100 text-[#587E67] font-['Familjen_Grotesk'] font-semibold text-[18px]">
-                        {candidate.name[safeLang].charAt(0)}
+                        {candidate.name[language].charAt(0)}
                     </div>
                 )}
 
@@ -238,10 +229,10 @@ const CandidateCard = ({ candidate, onToggle }: { candidate: Candidate, onToggle
             {/* Text Section 184x40 */}
             <div className="w-[184px] h-[40px] flex flex-col">
                 <h3 className="w-[184px] h-[22px] font-['Familjen_Grotesk'] font-semibold text-[16px] leading-[22px] tracking-[-0.3px] text-[#04330B] truncate">
-                    {candidate.name[safeLang]}
+                    {candidate.name[language]}
                 </h3>
                 <p className="w-[184px] h-[18px] font-['Familjen_Grotesk'] font-semibold text-[14px] leading-[18px] tracking-[-0.3px] text-[#587E67] truncate">
-                    {candidate.role[safeLang]}
+                    {candidate.role[language]}
                 </p>
             </div>
         </div>
@@ -252,7 +243,6 @@ const CandidateCard = ({ candidate, onToggle }: { candidate: Candidate, onToggle
 const SelectedSidebar = ({ selectedCandidates, onRemove, onSubmit }: { selectedCandidates: Candidate[], onRemove: (id: string) => void, onSubmit: () => void }) => {
     const { language } = useLanguage();
     const t = translations[language as keyof typeof translations] || translations.en;
-    const safeLang = (language === 'hi' || language === 'en') ? (language as 'en' | 'hi') : 'en';
 
     const count = selectedCandidates.length;
     const max = 21;
@@ -302,10 +292,10 @@ const SelectedSidebar = ({ selectedCandidates, onRemove, onSubmit }: { selectedC
                         ) : (
                             <div key={candidate.id} className="flex items-center justify-between shrink-0">
                                 <div className="flex items-center gap-3">
-                                    <img src={candidate.image!} alt="" className="w-10 h-10 rounded-lg object-cover bg-gray-200" />
+                                    <NextImage unoptimized loading="eager" width={40} height={40} src={candidate.image!} alt="" className="w-10 h-10 rounded-lg object-cover bg-gray-200" />
                                     <div>
-                                        <p className="text-sm font-bold text-[#04330B] font-['Familjen_Grotesk']">{candidate.name[safeLang]}</p>
-                                        <p className="text-xs text-[#587E67] font-['Familjen_Grotesk']">{candidate.role[safeLang]}</p>
+                                        <p className="text-sm font-bold text-[#04330B] font-['Familjen_Grotesk']">{candidate.name[language]}</p>
+                                        <p className="text-xs text-[#587E67] font-['Familjen_Grotesk']">{candidate.role[language]}</p>
                                     </div>
                                 </div>
                                 <button onClick={() => onRemove(candidate.id)} className="text-[#587E67] hover:text-red-500 transition-colors">
@@ -330,11 +320,25 @@ const SelectedSidebar = ({ selectedCandidates, onRemove, onSubmit }: { selectedC
     );
 };
 
+type ElectionDetails = {
+    councilLevel?: string; position?: string; openedAt?: string; createdAt?: string; closedAt?: string; status?: string;
+};
+type ElectionResponse = ElectionDetails & {
+    election?: ElectionDetails;
+    candidates?: {
+        id: number;
+        userId?: number;
+        user?: {
+            id?: number; name?: string; role?: string; address?: string; photoUrl?: string;
+            youthAgeGroup?: string; gender?: string; localUnit?: { name?: string; vidhansabha?: { name?: string } };
+        };
+    }[];
+};
+
 // --- Main Page Component ---
 const ElectionVotingContent = () => {
     const { language, t: navT } = useLanguage();
     const t = translations[language as keyof typeof translations] || translations.en;
-    const safeLang = (language === 'hi' || language === 'en') ? (language as 'en' | 'hi') : 'en';
 
     const params = useParams<{ id: string }>();
     const electionId = params?.id;
@@ -372,11 +376,11 @@ const ElectionVotingContent = () => {
             }
             try {
                 setIsLoading(true);
-                const res: any = await fetchApi(`elections/${electionId}`);
+                const res: ElectionResponse = await fetchApi(`elections/${electionId}`);
                 const apiCandidates = Array.isArray(res?.candidates) ? res.candidates : [];
                 const election = res?.election || res;
 
-                const mapped: Candidate[] = apiCandidates.map((c: any) => {
+                const mapped: Candidate[] = apiCandidates.map((c) => {
                     const u = c.user || {};
                     const region =
                         u.localUnit?.vidhansabha?.name ||
@@ -413,7 +417,7 @@ const ElectionVotingContent = () => {
                 ];
 
                 if (!cancelled) {
-                    const title = [election?.councilLevel, election?.position].filter(Boolean).join(' · ') || t.election;
+                    const title = [election?.councilLevel, election?.position].filter(Boolean).join(' · ');
                     const opened = election?.openedAt || election?.createdAt;
                     const closed = election?.closedAt;
                     const dateLabel = opened
@@ -422,8 +426,8 @@ const ElectionVotingContent = () => {
                               ? ` – ${new Date(closed).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`
                               : ' – ongoing'
                           }`
-                        : t.date;
-                    let timeRemaining = t.timeRemaining;
+                        : '';
+                    let timeRemaining = '';
                     if (election?.status === 'Closed' || election?.status === 'closed') {
                         timeRemaining = 'Closed';
                     } else if (closed) {
@@ -465,7 +469,7 @@ const ElectionVotingContent = () => {
         }
         // Prefer live profile when available
         fetchApi('users/me')
-            .then((me: any) => {
+            .then((me: { phone?: string }) => {
                 const phone = String(me?.phone || '').replace(/\D/g, '');
                 if (phone) setMemberPhone(phone.slice(-10));
             })
@@ -746,8 +750,8 @@ const ElectionVotingContent = () => {
                         try {
                             await submitVoteToApi();
                             setVotingState('success');
-                        } catch (e: any) {
-                            setVoteError(e?.message || 'Failed to submit vote');
+                        } catch (e) {
+                            setVoteError(errorMessage(e) || 'Failed to submit vote');
                             throw e;
                         }
                     }}

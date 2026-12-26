@@ -1,10 +1,12 @@
 "use client";
 
+import { errorMessage } from "@/lib/errorMessage";
+import NextImage from "next/image";
 import { RegistrationPrivacyNotice } from "@/components/RegistrationPrivacyNotice";
 import React, { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Navbar } from "../../../components/Navbar";
-import { Phone, Eye, EyeOff, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { useLanguage } from "../../../components/LanguageContext";
 import { FormFieldLabel, RequiredMark } from "../../../components/FormFieldLabel";
 import { setPortalToken } from "../../../lib/portalAuth";
@@ -305,8 +307,8 @@ function YouthJoinPageInner() {
       }
 
       setStep(2);
-    } catch (err: any) {
-      setError(err.message || t.errors.sendOtpFailed);
+    } catch (err) {
+      setError(errorMessage(err) || t.errors.sendOtpFailed);
     } finally {
       setLoading(false);
     }
@@ -333,7 +335,7 @@ function YouthJoinPageInner() {
       const { supabase } = await import('../../../lib/supabaseClient');
       const phoneNumber = formData.mobile.startsWith('+') ? formData.mobile : `+91${formData.mobile}`;
 
-      const { data, error } = await supabase.auth.verifyOtp({
+      const { error } = await supabase.auth.verifyOtp({
         phone: phoneNumber,
         token: formData.otp,
         type: 'sms',
@@ -344,8 +346,8 @@ function YouthJoinPageInner() {
       }
 
       setStep(3);
-    } catch (err: any) {
-      setError(err.message || t.errors.otpFailed);
+    } catch (err) {
+      setError(errorMessage(err) || t.errors.otpFailed);
     } finally {
       setLoading(false);
     }
@@ -484,8 +486,8 @@ function YouthJoinPageInner() {
       }
 
       router.push('/youth-front/thank-you');
-    } catch (err: any) {
-      setError(err.message || t.errors.regFailed);
+    } catch (err) {
+      setError(errorMessage(err) || t.errors.regFailed);
     } finally {
       setLoading(false);
     }
@@ -546,7 +548,7 @@ function YouthJoinPageInner() {
             </div>
             <div className="mt-9 border-t border-white/15 pt-7">
               <div className="inline-flex rounded-xl bg-white p-3">
-                <img src="/PGPlogo.svg" alt="PGP" className="w-[105px]" />
+                <NextImage unoptimized loading="eager" width={114} height={60} src="/PGPlogo.svg" alt="PGP" className="w-[105px]" />
               </div>
               <p className="mt-4 text-sm font-semibold leading-6 text-white/70">{language === 'hi' ? 'युवा सोच। हरित कल। बदलाव में अपनी भूमिका निभाएँ।' : 'Youth ideas. Green future. Build your role in the change.'}</p>
             </div>

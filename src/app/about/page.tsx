@@ -1,5 +1,6 @@
 'use client';
 
+import NextImage from "next/image";
 import React, { useEffect, useRef, useState } from 'react';
 import { useLanguage } from "../../components/LanguageContext";
 import { Navbar } from "../../components/Navbar";
@@ -108,7 +109,7 @@ const translations = {
 const PrincipleItem = ({ iconUrl, text }: { iconUrl: string, text: string }) => (
   <div className="w-full flex items-center gap-[10px]">
     <div className="w-[48px] h-[48px] rounded-[8px] border border-[#B9D3C4] bg-white flex items-center justify-center p-[10px] shrink-0">
-      <img src={iconUrl} alt="icon" className="w-[24px] h-[24px] object-contain" />
+      <NextImage unoptimized loading="eager" width={24} height={24} src={iconUrl} alt="icon" className="w-[24px] h-[24px] object-contain" />
     </div>
     <p className="flex-1 font-['Familjen_Grotesk'] font-semibold text-[16px] leading-[22px] tracking-[-0.3px] text-[#04330B] lg:line-clamp-3">
       {text}
@@ -119,7 +120,7 @@ const PrincipleItem = ({ iconUrl, text }: { iconUrl: string, text: string }) => 
 const VisionCard = ({ iconUrl, title, text }: { iconUrl: string, title: string, text: string }) => (
   <div className="w-[300px] lg:w-[377px] min-h-[304px] shrink-0 rounded-[8px] border border-[#B9D3C4] bg-white p-[24px] flex flex-col gap-[16px] hover:shadow-lg transition-shadow">
     <div className="w-[48px] h-[48px] rounded-[8px] bg-white text-green-700 flex items-center justify-center">
-      <img src={iconUrl} alt="icon" className="w-[48px] h-[48px] object-contain" />
+      <NextImage unoptimized loading="eager" width={48} height={48} src={iconUrl} alt="icon" className="w-[48px] h-[48px] object-contain" />
     </div>
 
     <div className="w-full flex flex-col gap-[8px]">
@@ -191,7 +192,8 @@ const AboutPageContent = () => {
 
             {/* Image Section */}
             <ScrollReveal animation="fade-in" duration={1000} delay={400} className="w-full h-[300px] lg:h-[420px] rounded-[8px] overflow-hidden bg-gray-100">
-              <img
+              <NextImage
+                unoptimized loading="eager" width={1280} height={848}
                 src="/party-images/DSC_0006.JPG"
                 alt="Conference"
                 className="w-full h-full object-cover"
@@ -251,7 +253,8 @@ const AboutPageContent = () => {
 
             {/* Middle Image */}
             <ScrollReveal animation="fade-in" duration={1000} className="w-full lg:w-[32%] h-[300px] lg:h-auto rounded-[8px] overflow-hidden bg-gray-100 self-stretch">
-              <img
+              <NextImage
+                unoptimized loading="eager" width={1280} height={848}
                 src="/party-images/DSC_0110.JPG"
                 alt="Principles Image"
                 className="w-full h-full object-cover"
@@ -297,7 +300,7 @@ const AboutPageContent = () => {
             aria-label={language === 'hi' ? 'हमारे विजन के मुख्य बिंदु' : 'Our vision highlights'}
           >
             <div className="flex flex-row gap-[24px]">
-              {t.vision.cards.map((card: any, i: number) => (
+              {t.vision.cards.map((card, i: number) => (
                 <ScrollReveal key={i} animation="scale-up" delay={i * 150} className="snap-start shrink-0">
                   <VisionCard
                     iconUrl={`/About/about-Icon-${9 + i}.svg`}

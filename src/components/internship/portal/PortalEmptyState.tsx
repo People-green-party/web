@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import React from "react";
 
 export type PortalEmptyArt =
@@ -71,7 +72,8 @@ export default function PortalEmptyState({
       />
       <div className="relative">
         <div className={`mx-auto ${s.box} portal-empty-float`}>
-          <img
+          <NextImage
+            unoptimized loading="eager" width={512} height={512}
             src={ART[art]}
             alt=""
             aria-hidden

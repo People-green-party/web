@@ -1,3 +1,4 @@
+import NextImage from "next/image";
 import React, { useRef, useEffect, useState } from 'react';
 import { User } from 'lucide-react';
 import { toPng } from 'html-to-image';
@@ -18,11 +19,6 @@ interface UnionIdCardProps {
 function PhotoSlot({ url, emptyLabel }: { url: string | null; emptyLabel: string }) {
   const [broken, setBroken] = useState(false);
 
-  // New / changed photo must remount — otherwise a previous load error sticks forever
-  useEffect(() => {
-    setBroken(false);
-  }, [url]);
-
   if (!url || broken) {
     return (
       <div className="w-full h-full flex flex-col items-center justify-center gap-1 bg-black/30">
@@ -33,8 +29,8 @@ function PhotoSlot({ url, emptyLabel }: { url: string | null; emptyLabel: string
   }
 
   return (
-    <img
-      key={url}
+    <NextImage
+      unoptimized loading="eager" width={128} height={128}
       src={url}
       alt="Profile"
       className="w-full h-full object-cover"
@@ -154,7 +150,7 @@ export function UnionIdCard({ user }: UnionIdCardProps) {
 
             {/* Top Left: Logo */}
             <div className="absolute top-8 left-8 w-[95px] h-[95px] bg-white rounded-[18px] flex items-center justify-center p-2 shadow-lg">
-              <img src="/PGPlogo.svg" alt="PGP Logo" className="w-full h-full object-contain" crossOrigin="anonymous" />
+              <NextImage unoptimized loading="eager" width={114} height={60} src="/PGPlogo.svg" alt="PGP Logo" className="w-full h-full object-contain" crossOrigin="anonymous" />
             </div>
 
             {/* Top Middle: Union Titles */}
@@ -179,6 +175,7 @@ export function UnionIdCard({ user }: UnionIdCardProps) {
               style={{ border: '2px solid rgba(255, 255, 255, 0.3)' }}
             >
               <PhotoSlot
+                key={user.photoUrl}
                 url={getPhotoUrl(user.photoUrl)}
                 emptyLabel={isHi ? 'फोटो नहीं' : 'NO PHOTO'}
               />
