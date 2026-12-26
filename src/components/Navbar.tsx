@@ -122,7 +122,7 @@ export const Navbar = ({ links: customLinks, showAuthButtons = true, showProfile
                             </Link>
                         </div>
 
-                        <div className="hidden lg:flex flex-1 items-center justify-center gap-[4px] xl:gap-[8px] px-2 min-w-0">
+                        <div className="hidden lg:grid lg:grid-cols-4 xl:flex xl:flex-wrap flex-1 items-center justify-center gap-x-1 min-[1440px]:gap-x-2 min-w-0">
                             {links.map((link) => {
                                 const isActive = isLinkActive(link.href);
                                 return (
@@ -131,7 +131,7 @@ export const Navbar = ({ links: customLinks, showAuthButtons = true, showProfile
                                         href={link.href}
                                         target={(link as any).target}
                                         rel={(link as any).target === '_blank' ? "noopener noreferrer" : undefined}
-                                        className={`flex items-center justify-center rounded-[6px] px-[8px] xl:px-[12px] 2xl:px-[16px] h-[42px] transition-colors font-['Familjen_Grotesk'] font-semibold text-[13px] xl:text-[14px] 2xl:text-[16px] leading-[22px] tracking-[-0.2px] text-center whitespace-nowrap ${isActive
+                                        className={`flex items-center justify-center rounded-[6px] px-1.5 min-[1440px]:px-3 min-[1600px]:px-4 h-[42px] transition-colors font-['Familjen_Grotesk'] font-semibold text-[13px] min-[1360px]:text-[14px] min-[1600px]:text-[16px] leading-[22px] tracking-[-0.2px] text-center whitespace-nowrap ${isActive
                                             ? 'bg-[#EAF7EE] text-[#04330B]'
                                             : 'bg-transparent text-[#587E67] hover:bg-gray-50'
                                             }`}

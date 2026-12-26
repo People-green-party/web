@@ -358,7 +358,7 @@ export default function GreenFundPage() {
           </div>
 
           {/* 8 Occasions Cards Grid (Image on top, Title & Tagline below matching reference image) */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5">
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5">
             {OCCASIONS.filter((occ) => occ.value !== "Other").map((occ) => {
               const hasArtwork = Boolean(occ.image);
 
@@ -396,10 +396,10 @@ export default function GreenFundPage() {
                   {/* Occasion Title & Tagline below Image */}
                   <div className="pt-2.5 flex flex-col flex-grow justify-between">
                     <div>
-                      <h3 className="font-['Familjen_Grotesk'] text-[15px] sm:text-[16px] font-bold text-[#04330B] truncate">
+                      <h3 className="font-['Familjen_Grotesk'] text-[15px] sm:text-[16px] font-bold text-[#04330B] wrap-anywhere">
                         {isHi ? occ.label.hi : occ.label.en}
                       </h3>
-                      <p className="text-[12px] sm:text-[12.5px] text-[#557862] leading-snug font-medium line-clamp-2 mt-0.5">
+                      <p className="text-[12px] sm:text-[12.5px] text-[#557862] leading-snug font-medium mt-0.5">
                         {isHi ? occ.tagline.hi : occ.tagline.en}
                       </p>
                     </div>

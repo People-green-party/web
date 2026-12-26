@@ -475,12 +475,12 @@ const DonationPageContent = () => {
         <div className="mx-auto w-full max-w-[1320px] px-4 lg:px-8 flex flex-col-reverse gap-[48px] items-stretch lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(440px,560px)] lg:gap-[64px] lg:items-start">
 
           {/* LEFT: Text Section */}
-          <div className="min-w-0 w-full flex flex-col gap-[20px]">
-            <h1 className={`font-['Familjen_Grotesk'] font-bold leading-[0.98] text-[#04330B] ${language === "hi" ? "text-[clamp(20px,5.5vw,68px)] whitespace-nowrap tracking-[-0.5px]" : "text-[clamp(42px,5.8vw,76px)] tracking-[-1.5px]"}`}>
+          <div className="@container min-w-0 w-full flex flex-col gap-[20px]">
+            <h1 className={`font-['Familjen_Grotesk'] font-bold text-balance wrap-anywhere text-[#04330B] ${language === "hi" ? "text-[clamp(20px,5.5vw,68px)] lg:text-[min(12cqw,68px)] leading-[1.2]" : "text-[clamp(42px,5.8vw,76px)] lg:text-[min(12cqw,76px)] leading-[1.05] tracking-[-1.5px]"}`}>
               {t.hero.titleLines.join(" ")}
             </h1>
 
-            <p className={`font-['Familjen_Grotesk'] font-bold text-[16px] lg:text-[18px] text-[#04330B] leading-[1.4]${language === 'hi' ? ' lg:whitespace-nowrap' : ''}`}>
+            <p className="font-['Familjen_Grotesk'] font-bold text-[16px] lg:text-[18px] text-[#04330B] leading-[1.4] text-pretty wrap-anywhere">
               {t.hero.subTitle}
             </p>
 
@@ -518,10 +518,10 @@ const DonationPageContent = () => {
           <div id="donation-form-card" className="w-full scroll-mt-[110px] lg:max-w-[560px] lg:justify-self-end bg-white rounded-[16px] p-[24px] lg:p-[32px] shadow-[0px_20px_60px_rgba(0,0,0,0.08)] border border-[#EFF5F1] flex flex-col justify-center relative">
 
             <div className="relative z-10">
-              <h2 className="text-center font-['Familjen_Grotesk'] font-bold text-[22px] sm:text-[24px] xl:text-[25px] leading-tight lg:whitespace-nowrap text-[#04330B] mb-[8px]">
+              <h2 className="text-center font-['Familjen_Grotesk'] font-bold text-[22px] sm:text-[24px] xl:text-[25px] leading-tight text-balance wrap-anywhere text-[#04330B] mb-[8px]">
                 {t.form.title}
               </h2>
-              <p className="text-center font-['Familjen_Grotesk'] font-semibold text-[12px] xl:text-[13px] leading-snug lg:whitespace-nowrap text-[#587E67] mb-[18px]">
+              <p className="text-center font-['Familjen_Grotesk'] font-semibold text-[12px] xl:text-[13px] leading-snug text-balance wrap-anywhere text-[#587E67] mb-[18px]">
                 {t.form.subtitle}
               </p>
             </div>
