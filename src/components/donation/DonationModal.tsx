@@ -1,7 +1,7 @@
 "use client";
 
 import { getAuthHeader } from "../../lib/supabaseClient";
-import React, { useState, useRef } from "react";
+import React, { useLayoutEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { useLanguage } from "../LanguageContext";
 import { ApiRequestError, fetchApi } from "../../lib/api";
@@ -80,7 +80,53 @@ export function DonationModal({
     }
   }
 
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const alertRef = useRef<HTMLParagraphElement>(null);
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!isOpen || !dialog) return;
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    const opener = document.activeElement;
+    dialog.showModal();
+    root.style.overflow = "hidden";
+    return () => {
+      root.style.overflow = previousOverflow;
+      dialog.close();
+      if (opener instanceof HTMLElement && opener.isConnected) {
+        opener.focus({ preventScroll: true });
+      }
+    };
+  }, [isOpen]);
+
+  useLayoutEffect(() => {
+    if (!isOpen || !contentRef.current) return;
+    contentRef.current.scrollTop = 0;
+    dialogRef.current?.querySelector("button")?.focus({ preventScroll: true });
+  }, [isOpen, formStep]);
+
+  useLayoutEffect(() => {
+    if (isOpen && submitMsg?.type === "err") {
+      alertRef.current?.scrollIntoView({ block: "nearest" });
+    }
+  }, [isOpen, submitMsg]);
+
   if (!isOpen) return null;
+
+  const keepFocusInside = (event: React.KeyboardEvent<HTMLDialogElement>) => {
+    if (event.key !== "Tab") return;
+    const controls = event.currentTarget.querySelectorAll<HTMLElement>(
+      "button:enabled, a[href], input:enabled, select:enabled, textarea:enabled"
+    );
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    if (document.activeElement === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  };
 
   const setField = (key: keyof typeof form, value: string) =>
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -267,38 +313,36 @@ export function DonationModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 p-3 sm:p-5 backdrop-blur-md overflow-y-auto"
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="donation-modal-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onKeyDown={keepFocusInside}
+      className="m-auto w-[calc(100%-1.5rem)] max-w-[620px] max-h-[calc(100dvh-1.5rem)] open:flex flex-col overflow-hidden rounded-[24px] border border-[#DDEEE4] bg-white p-0 text-[#2D3A31] shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-md"
     >
-      <div
-        className="relative my-8 w-full max-w-[620px] rounded-[24px] bg-white p-6 sm:p-8 text-[#2D3A31] shadow-2xl border border-[#DDEEE4] overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Close button */}
+      <div className="flex shrink-0 items-center justify-between gap-2 px-5 pt-3 sm:px-8 sm:pt-5">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+          {isHi ? currentFundInfo.category.hi : currentFundInfo.category.en}
+        </span>
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-5 top-5 flex size-9 items-center justify-center rounded-full bg-[#F0F5F2] text-[#04330B] hover:bg-[#E2EDE6] text-lg font-bold transition-colors"
-          aria-label="Close"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#F0F5F2] text-[#04330B] hover:bg-[#E2EDE6] text-lg font-bold transition-colors"
+          aria-label={isHi ? "बंद करें" : "Close"}
         >
           ✕
         </button>
-
-        {/* Verified results and receipts are rendered on the CCAvenue result page. */}
-        {/* Main Multi-step Form: donor details do not require an account. */}
-          <div>
-            {/* Header */}
-            <div className="pr-8 mb-5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
-                {isHi ? currentFundInfo.category.hi : currentFundInfo.category.en}
-              </span>
-              <h2 className="font-['Familjen_Grotesk'] text-[22px] sm:text-[25px] font-bold text-[#04330B] mt-2">
+      </div>
+      <div ref={contentRef} className="min-h-0 overflow-y-auto overscroll-contain px-5 pb-6 sm:px-8 sm:pb-8">
+            <div className="mb-5">
+              <h2 id="donation-modal-title" className="font-['Familjen_Grotesk'] text-[22px] sm:text-[25px] font-bold text-[#04330B]">
                 {isHi ? currentFundInfo.title.hi : currentFundInfo.title.en}
               </h2>
               {dedicationName ? (
-                <p className="text-xs text-[#0B5A2A] font-semibold mt-1">
+                <p className="text-xs text-[#0B5A2A] font-semibold mt-1 wrap-anywhere">
                   🌿 {isHi ? "समर्पण" : "Dedication"}: {dedicationName} · {plantCount} {isHi ? "पेड़" : "Plant(s)"} ({dedicationOccasion})
                 </p>
               ) : (
@@ -310,7 +354,7 @@ export function DonationModal({
 
             {/* Stepper indicator */}
             <div className="mb-5 flex items-center justify-center gap-3">
-              <div className="flex items-center gap-2">
+              <div aria-current={formStep === 1 ? "step" : undefined} className="flex items-center gap-2">
                 <span
                   className={`flex size-8 items-center justify-center rounded-full text-xs font-bold ${
                     formStep >= 1 ? "bg-[#04330B] text-white" : "border border-[#B9D3C4] text-[#587E67]"
@@ -323,7 +367,7 @@ export function DonationModal({
                 </span>
               </div>
               <span className={`h-px w-8 ${formStep === 2 ? "bg-[#04330B]" : "bg-[#B9D3C4]"}`} />
-              <div className="flex items-center gap-2">
+              <div aria-current={formStep === 2 ? "step" : undefined} className="flex items-center gap-2">
                 <span
                   className={`flex size-8 items-center justify-center rounded-full text-xs font-bold ${
                     formStep === 2 ? "bg-[#04330B] text-white" : "border border-[#B9D3C4] text-[#789080]"
@@ -339,8 +383,8 @@ export function DonationModal({
 
             {submitMsg && (
               <p
+                ref={alertRef}
                 role="alert"
-                aria-live="polite"
                 className={`mb-4 text-xs font-semibold rounded-lg px-3 py-2 ${
                   submitMsg.type === "ok" ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-700"
                 }`}
@@ -442,7 +486,7 @@ export function DonationModal({
                         onChange={(e) => setField("phone", e.target.value.replace(/\D/g, "").slice(0, 10))}
                         placeholder={isHi ? "10 अंक" : "10 digits"}
                         maxLength={10}
-                        className="flex-1 h-11 rounded-lg border border-[#C5DCCF] px-3 text-sm font-medium text-[#04330B] focus:outline-none focus:border-[#04330B]"
+                        className="min-w-0 flex-1 h-11 rounded-lg border border-[#C5DCCF] px-3 text-sm font-medium text-[#04330B] focus:outline-none focus:border-[#04330B]"
                       />
                     </div>
                   </div>
@@ -649,7 +693,7 @@ export function DonationModal({
                       type="submit"
                       aria-describedby="donation-modal-payment-status"
                       disabled={!payment.canPay || attemptGuard.blocked || !isDeclared || !acceptedPolicies || form.citizen !== "yes" || submitting || paymentOutcome === "pending-verification"}
-                      className={`h-12 rounded-xl font-['Familjen_Grotesk'] text-[16px] font-bold text-white shadow-md transition-all ${
+                      className={`min-h-12 rounded-xl font-['Familjen_Grotesk'] text-[16px] font-bold text-white shadow-md transition-all ${
                         payment.canPay && !attemptGuard.blocked && isDeclared && acceptedPolicies && form.citizen === "yes" && !submitting && paymentOutcome !== "pending-verification"
                           ? "bg-[#04330B] hover:bg-[#064e11] active:scale-[0.98]"
                           : "bg-gray-400 cursor-not-allowed"
@@ -669,8 +713,7 @@ export function DonationModal({
                 </>
               )}
             </form>
-          </div>
       </div>
-    </div>
+    </dialog>
   );
 }

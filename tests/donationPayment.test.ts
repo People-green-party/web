@@ -902,6 +902,31 @@ for (const [name, path] of donationForms) {
   });
 }
 
+test('donation dialog wraps Tab at each boundary and leaves normal navigation alone', () => {
+  const source = initializerSource('../src/components/donation/DonationModal.tsx', 'keepFocusInside');
+  const controls = ['close', 'name', 'continue'].map((name) => ({
+    focus: () => { focused = name; },
+  }));
+  let focused = '';
+  const doc = { activeElement: controls[0] };
+  const sandbox = { document: doc } as { document: typeof doc; auditHandler: (event: unknown) => void };
+  runInNewContext(source, sandbox, { timeout: 1000 });
+  for (const [index, key, shiftKey, expected] of [
+    [0, 'Tab', true, 'continue'], [2, 'Tab', false, 'close'],
+    [1, 'Tab', false, ''], [1, 'Tab', true, ''], [0, 'Escape', true, ''],
+  ] as const) {
+    focused = '';
+    doc.activeElement = controls[index];
+    let prevented = false;
+    sandbox.auditHandler({
+      key, shiftKey, currentTarget: { querySelectorAll: () => controls },
+      preventDefault: () => { prevented = true; },
+    });
+    assert.equal(focused, expected);
+    assert.equal(prevented, Boolean(expected));
+  }
+});
+
 test('guest Green Fund sponsorship preserves the plant amount, dedication and public-consent choice', async () => {
   const source = initializerSource('../src/components/donation/DonationModal.tsx', 'onSubmit');
   const result = await submitCcavenueFixture(source, 'test', guestOrder, undefined, {
