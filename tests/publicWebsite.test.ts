@@ -140,12 +140,18 @@ test('registration forms retain privacy links and associated field labels', () =
   }
 });
 
-test('homepage rotates every four seconds, pauses and resumes with one visible heading', () => {
+test('homepage rotates every four seconds without play/pause buttons and respects reduced motion', () => {
   const { react, elements } = view();
   const { translations } = load('components/translations.ts', { '@/data/visionData': { visionCards: [] } });
   const states: unknown[] = [];
   let current = 0;
   const timers = new Set<() => void>();
+  const listeners = new Set<() => void>();
+  const motion = {
+    matches: true,
+    addEventListener(_: string, fn: () => void) { listeners.add(fn); },
+    removeEventListener(_: string, fn: () => void) { listeners.delete(fn); },
+  };
   const effects: Array<() => void> = [];
   const page = load('app/page.tsx', {
     react: { ...react,
@@ -159,6 +165,7 @@ test('homepage rotates every four seconds, pauses and resumes with one visible h
     '@/components/translations': { translations },
     '@/components/LanguageContext': { useLanguage: () => ({ language: 'en', t: (translations as {en: unknown}).en }) },
   }, {
+    window: { matchMedia(query: string) { assert.equal(query, '(prefers-reduced-motion: reduce)'); return motion; } },
     setInterval(fn: () => void, ms: number) { assert.equal(ms, 4000); timers.add(fn); return fn; },
     clearInterval(fn: () => void) { timers.delete(fn); },
   }).default as () => Element;
@@ -169,26 +176,28 @@ test('homepage rotates every four seconds, pauses and resumes with one visible h
     assert.equal(headings.length, 1);
     return headings[0].children[0];
   }
-  function toggle(label: string) {
-    const button = elements.find(e => e.type === 'button' && e.props['aria-label'] === label);
-    assert.ok(button);
-    (button.props.onClick as () => void)();
-  }
   const first = render();
-  const stop = effects[0]() as unknown as () => void;
+  assert.ok(!elements.some(e => e.type === 'button' && /slideshow/i.test(String(e.props['aria-label']))));
+  const unsubscribe = effects[0]() as unknown as () => void;
+  effects[1]();
+  assert.equal(timers.size, 0);
+  motion.matches = false;
+  listeners.forEach(update => update());
+  render();
+  const stop = effects[1]() as unknown as () => void;
   assert.equal(timers.size, 1);
   timers.forEach(tick => tick());
   const second = render();
   assert.notEqual(first, second);
-  toggle('Pause slideshow');
+  const preference = elements.find(e => e.type === 'input' && e.props.type === 'checkbox');
+  assert.ok(preference);
+  (preference.props.onChange as (event: unknown) => void)({ target: { checked: false } });
   stop();
   assert.equal(render(), second);
-  effects[0]();
+  effects[1]();
   assert.equal(timers.size, 0);
-  toggle('Play slideshow');
-  render();
-  effects[0]();
-  assert.equal(timers.size, 1);
+  unsubscribe();
+  assert.equal(listeners.size, 0);
 });
 
 test('member login requires verified OTP before storing a session and opening the dashboard', async () => {
@@ -234,4 +243,33 @@ test('member login requires verified OTP before storing a session and opening th
   render().onOtpChange('000001');
   await render().onVerify({ preventDefault() {} });
   assert.deepEqual(calls, ['users/check-phone', 'send', 'complete', 'party', '/dashboard']);
+});
+
+test('donation tax notes refer to the current Act without promising a deduction', () => {
+  const donation = source('app/donation/page.tsx');
+  assert.match(donation, /Section 137 of the Income-tax Act, 2025/);
+  assert.match(donation, /आयकर अधिनियम, 2025 की धारा 137/);
+  assert.match(donation, /1 April 2026/);
+  assert.match(donation, /tax regime/);
+  assert.doesNotMatch(donation + source('components/donation/DonationModal.tsx'), /80GGC/i);
+});
+
+test('the archive shows newer dates first without rewriting dates or article IDs', () => {
+  const news = source('components/NewsAndMedia.tsx');
+  const raw = JSON.parse(source('data/news_items.json')) as {id: number; date: string}[];
+  const sorted = raw.slice().sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+  assert.match(news, /timestamp\(b\) - timestamp\(a\)/);
+  assert.equal(new Set(sorted.map(a => a.id)).size, raw.length);
+  assert.ok(sorted.every(item => Number.isFinite(Date.parse(item.date))));
+  assert.match(news, /NEWS ARCHIVE/);
+  assert.match(news, /समाचार संग्रह/);
+});
+
+test('disclosure links point to the election register and existing audit PDFs only', () => {
+  const footer = source('components/Footer.tsx');
+  assert.match(footer, /www\.eci\.gov\.in\/eci-backend.+#page=37/);
+  assert.match(footer, /entry 759/);
+  const years = JSON.parse(footer.match(/const auditYearEnds = (\[[^\]]+\])/u)![1]) as number[];
+  assert.deepEqual(years, [2025, 2024, 2023, 2022, 2021, 2020, 2018, 2017, 2016]);
+  for (const year of years) assert.ok(existsSync('public/' + year + '.pdf'));
 });

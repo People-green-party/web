@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import Image from "next/image";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -9,6 +10,10 @@ import {
 import { useLanguage } from "./LanguageContext";
 import ScrollReveal from './ScrollReveal';
 import { SITE_DETAILS } from "../lib/siteDetails";
+
+// ECI main notification dated 10 October 2025, register entry 759.
+const registerUrl = "https://www.eci.gov.in/eci-backend/public/api/download?url=LMAhAK6sOPBp%2FNFF0iRfXbEB1EVSLT41NNLRjYNJJP1KivrUxbfqkDatmHy12e%2FzX%2FLARKC1lI3JwqUiIIk3e9HYdsDSOOoKzHBTgo61tQsaFCpJnTM9W7IfBseG0cyV8MmwGonP8HZlVGypKW3n0g%3D%3D#page=37";
+const auditYearEnds = [2025, 2024, 2023, 2022, 2021, 2020, 2018, 2017, 2016];
 
 type DisclosureType = "audit" | "eci" | "criminal";
 
@@ -22,28 +27,50 @@ export const Footer = () => {
     const { language, t } = useLanguage();
     const address = language === "hi" ? SITE_DETAILS.addressHi : SITE_DETAILS.address;
     const addressLines = language === "hi" ? SITE_DETAILS.addressLinesHi : SITE_DETAILS.addressLines;
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [disclosureType, setDisclosureType] = useState<DisclosureType>("audit");
+    const dialog = useRef<HTMLDialogElement>(null);
+    const opener = useRef<HTMLButtonElement | null>(null);
+    const [disclosureType, setDisclosureType] = useState<DisclosureType | null>(null);
     const pathname = usePathname();
     const router = useRouter();
 
-    const openDocModal = (type: DisclosureType) => {
-        setDisclosureType(type);
-        setIsModalOpen(true);
+    useEffect(() => {
+        if (disclosureType && dialog.current && !dialog.current.open) {
+            dialog.current.showModal();
+            dialog.current.querySelector("button")?.focus();
+        }
+    }, [disclosureType]);
+
+    // The browser queues the native close event. Clear state synchronously so
+    // a late event cannot dismiss the next document the user opens.
+    const closeDialog = () => {
+        dialog.current?.close();
+        setDisclosureType(null);
+        opener.current?.focus({ preventScroll: true });
+    };
+
+    const handleDialogKeys = (event: React.KeyboardEvent<HTMLDialogElement>) => {
+        if (event.key !== "Tab") return;
+        const controls = event.currentTarget.querySelectorAll<HTMLElement>("button, a[href]");
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (document.activeElement === (event.shiftKey ? first : last)) {
+            event.preventDefault();
+            (event.shiftKey ? last : first).focus();
+        }
     };
 
     const disclosureCopy = {
         audit: {
             title: language === "hi" ? "लेखापरीक्षित वार्षिक खाते" : "Audited Annual Accounts",
             description: language === "hi"
-                ? "उपलब्ध वर्ष चुनें। 2019 का दस्तावेज़ अभी उपलब्ध नहीं है।"
-                : "Select an available year. The 2019 document is not currently available.",
+                ? "वित्तीय वर्ष चुनें। 2018–19 और 2025–26 की रिपोर्ट इस वेबसाइट पर उपलब्ध नहीं हैं।"
+                : "Choose a financial year. Reports for 2018–19 and 2025–26 are unavailable on this website.",
         },
         eci: {
             title: language === "hi" ? "भारत निर्वाचन आयोग के प्रकटीकरण" : "Election Commission of India Disclosures",
             description: language === "hi"
-                ? "सत्यापित पार्टी दस्तावेज़ प्राप्त होने के बाद यहाँ प्रकाशित किए जाएंगे। तब तक आधिकारिक निर्वाचन आयोग पोर्टल पर उपलब्ध रिकॉर्ड देखें।"
-                : "Verified party documents will be published here after they are received. Until then, consult the official Election Commission portal for available records.",
+                ? "भारत निर्वाचन आयोग की 10 अक्टूबर 2025 की अधिसूचना में पंजीकृत गैर-मान्यता प्राप्त दलों की सूची देखें। पीडीएफ़ के पृष्ठ 37 पर क्रमांक 759 देखें।"
+                : "The Election Commission’s register of registered unrecognised political parties lists Indian Peoples Green Party at entry 759 on PDF page 37 of the 10 October 2025 notification.",
         },
         criminal: {
             title: language === "hi" ? "उम्मीदवारों के आपराधिक पूर्ववृत्त की घोषणा" : "Candidate Criminal Antecedent Declarations",
@@ -51,7 +78,7 @@ export const Footer = () => {
                 ? "जहाँ लागू हो, अधिकृत पार्टी कार्यालय से सत्यापित उम्मीदवार-विशिष्ट घोषणाएँ मिलने के बाद यहाँ प्रकाशित की जाएंगी।"
                 : "Where applicable, verified candidate-specific declarations will be published here after receipt from the authorised party office.",
         },
-    }[disclosureType];
+    }[disclosureType ?? "audit"];
 
     const handleLogoClick = (e: React.MouseEvent) => {
         e.preventDefault();
@@ -71,7 +98,7 @@ export const Footer = () => {
 
                 <ScrollReveal animation="fade-up" duration={800} className="flex flex-col w-full min-w-0">
                     <Link href="/" onClick={handleLogoClick}>
-                        <img src="/PGPlogo.svg" alt="PGP Logo" className="w-[150px] lg:w-[220px] h-auto object-contain mb-[24px] cursor-pointer" />
+                        <Image width={114} height={60} src="/PGPlogo.svg" alt="PGP Logo" className="w-[150px] lg:w-[220px] h-auto object-contain mb-[24px] cursor-pointer" />
                     </Link>
 
                     <div className="flex flex-col gap-[20px] w-full max-w-[280px]">
@@ -139,7 +166,11 @@ export const Footer = () => {
                             <button
                                 key={i}
                                 type="button"
-                                onClick={() => openDocModal(item.type)}
+                                aria-haspopup="dialog"
+                                onClick={event => {
+                                    opener.current = event.currentTarget;
+                                    setDisclosureType(item.type);
+                                }}
                                 className="flex h-fit w-fit items-start p-0 text-left font-['Familjen_Grotesk'] font-semibold text-[16px] leading-[22px] tracking-[-0.3px] text-[#587E67] hover:text-[#04330B] transition-colors"
                             >
                                 {item.label}
@@ -217,64 +248,73 @@ export const Footer = () => {
                 </div>
             </div>
 
-            {isModalOpen && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
-                    onClick={() => setIsModalOpen(false)}
-                    role="presentation"
+            {disclosureType && (
+                <dialog
+                    ref={dialog}
+                    aria-labelledby="document-modal-title"
+                    aria-describedby="document-modal-description"
+                    className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-[500px] overflow-y-auto rounded-2xl bg-white text-[#04330B] shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+                    onKeyDown={handleDialogKeys}
+                    onClick={event => {
+                        if (event.target === event.currentTarget) closeDialog();
+                    }}
+                    onCancel={event => {
+                        event.preventDefault();
+                        closeDialog();
+                    }}
                 >
-                    <div
-                        className="bg-white rounded-[16px] p-6 lg:p-8 w-full max-w-[500px] shadow-2xl relative"
-                        onClick={(e) => e.stopPropagation()}
-                        role="dialog"
-                        aria-modal="true"
-                        aria-labelledby="document-modal-title"
-                    >
+                    <div className="relative p-6 lg:p-8">
                         <button
                             type="button"
-                            onClick={() => setIsModalOpen(false)}
-                            className="absolute top-4 right-4 text-gray-500 hover:text-black transition-colors"
+                            onClick={closeDialog}
+                            className="absolute right-2 top-2 flex size-11 items-center justify-center rounded-lg text-gray-600 hover:text-black focus-visible:outline-2"
                             aria-label={language === "hi" ? "दस्तावेज़ चयन बंद करें" : "Close document selection"}
                         >
-                            <X size={24} />
+                            <X size={24} aria-hidden="true" />
                         </button>
-
-                        <h3 id="document-modal-title" className="font-['Familjen_Grotesk'] font-semibold text-[24px] text-[#04330B] mb-6 text-center">
+                        <h3 id="document-modal-title" className="mb-4 px-7 text-center text-2xl font-semibold">
                             {disclosureCopy.title}
                         </h3>
-                        <p className="mb-6 text-center text-[15px] leading-6 text-[#587E67]">
+                        <p id="document-modal-description" className="mb-6 text-center text-[15px] leading-6 text-[#435F64]">
                             {disclosureCopy.description}
                         </p>
-
-                        {disclosureType === "audit" ? (
-                            <div className="grid grid-cols-3 gap-4">
-                                {['2016', '2017', '2018', '2020', '2021', '2022', '2023', '2024', '2025'].map((year) => (
+                        {disclosureType === "audit" && (
+                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                                {auditYearEnds.map(year => (
                                     <a
                                         key={year}
                                         href={`/${year}.pdf`}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="flex items-center justify-center py-3 rounded-[8px] bg-[#E4F2EA] text-[#04330B] font-semibold text-[16px] hover:bg-[#04330B] hover:text-white transition-colors"
+                                        className="rounded-lg bg-[#E4F2EA] py-3 text-center font-semibold hover:bg-[#04330B] hover:text-white focus-visible:outline-2"
                                     >
-                                        {year}
+                                        {year - 1}–{String(year).slice(-2)}
+                                        <span className="sr-only">{language === "hi" ? " (पीडीएफ़, नया टैब)" : " (PDF, opens in a new tab)"}</span>
                                     </a>
                                 ))}
-                                <span className="flex items-center justify-center rounded-[8px] border border-dashed border-[#B8CCBF] py-3 text-[14px] font-semibold text-[#587E67]" title={language === "hi" ? "दस्तावेज़ उपलब्ध नहीं" : "Document unavailable"}>
-                                    2019 — {language === "hi" ? "अनुपलब्ध" : "N/A"}
-                                </span>
                             </div>
-                        ) : disclosureType === "eci" ? (
-                            <a
-                                href="https://www.eci.gov.in/candidate-politicalparty"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex w-full items-center justify-center rounded-[8px] bg-[#04330B] px-4 py-3 text-center font-semibold text-white transition-colors hover:bg-[#0D5229]"
-                            >
-                                {language === "hi" ? "आधिकारिक ECI पोर्टल खोलें" : "Open the official ECI portal"}
-                            </a>
-                        ) : null}
+                        )}
+                        {disclosureType === "eci" && (
+                            <div className="space-y-4">
+                                <p className="text-sm">
+                                    {language === "hi" ? "इस अधिसूचना में मुख्यालय का पता" : "Headquarters in this notification"}
+                                    <span lang="en" className="mt-1 block font-semibold">19, Shubham Enclave, C-Scheme, Jaipur, Rajasthan</span>
+                                </p>
+                                <a
+                                    href={registerUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="block rounded-lg bg-[#04330B] p-3 text-center font-semibold text-white focus-visible:outline-offset-4"
+                                >
+                                    {language === "hi" ? "आयोग की सूची देखें (PDF, 32 MB, नया टैब)" : "Open ECI register (PDF, 32 MB, new tab)"}
+                                </a>
+                                <a href="/2022.pdf" target="_blank" rel="noopener noreferrer" className="block py-2 text-center underline">
+                                    {language === "hi" ? "पार्टी की लेखापरीक्षा रिपोर्ट 2021–22 (PDF, नया टैब)" : "Party audit report 2021–22 (PDF, new tab)"}
+                                </a>
+                            </div>
+                        )}
                     </div>
-                </div>
+                </dialog>
             )}
         </footer>
     );

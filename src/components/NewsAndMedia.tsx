@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import React, { useState, useEffect } from "react";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
@@ -31,7 +32,17 @@ interface PressItem {
 
 import { getApiBaseUrl } from "../lib/api";
 
-function mapStaticNews(raw: any[], lang: "en" | "hi"): NewsItem[] {
+type ArchivedStory = (typeof import("../data/news_items.json"))[number];
+type PublishedStory = {
+    id: string | number;
+    titleHi: string; titleEn: string;
+    descHi: string; descEn: string;
+    date?: string; dateLabel?: string; source?: string;
+    contentHi?: string[]; contentEn?: string[];
+    image?: string; imageUrl?: string;
+};
+
+function mapStaticNews(raw: ArchivedStory[], lang: "en" | "hi"): NewsItem[] {
     return (raw || []).map((item) => ({
         id: item.id,
         title: lang === "hi" ? item.title_hi : item.title_en,
@@ -43,7 +54,7 @@ function mapStaticNews(raw: any[], lang: "en" | "hi"): NewsItem[] {
     }));
 }
 
-function mapApiNews(articles: any[], lang: "en" | "hi"): NewsItem[] {
+function mapApiNews(articles: PublishedStory[], lang: "en" | "hi"): NewsItem[] {
     return (articles || []).map((item) => ({
         id: Number(item.id),
         title: lang === "hi" ? item.titleHi : item.titleEn,
@@ -58,13 +69,13 @@ function mapApiNews(articles: any[], lang: "en" | "hi"): NewsItem[] {
 const newsUi = {
     en: {
         title: "News & Publications",
-        subtitle: "Stay updated with our latest milestones, press coverages, and official statements.",
+        subtitle: "Party updates, press coverage and official statements.",
         readMore: "Read Full Article",
         close: "Close",
     },
     hi: {
         title: "समाचार और प्रकाशन",
-        subtitle: "हमारे नवीनतम मील के पत्थर, प्रेस कवरेज और आधिकारिक बयान।",
+        subtitle: "पार्टी की गतिविधियाँ, प्रेस कवरेज और आधिकारिक बयान।",
         readMore: "पूरा लेख पढ़ें",
         close: "बंद करें",
     }
@@ -263,6 +274,7 @@ export default function NewsAndMedia({ defaultTab = "news" }: NewsAndMediaProps)
     const [isPlaying, setIsPlaying] = useState(false);
     const [newsItemsEn, setNewsItemsEn] = useState<NewsItem[]>([]);
     const [newsItemsHi, setNewsItemsHi] = useState<NewsItem[]>([]);
+    const [archived, setArchived] = useState(false);
     const [newsLoading, setNewsLoading] = useState(true);
 
     useEffect(() => {
@@ -270,11 +282,7 @@ export default function NewsAndMedia({ defaultTab = "news" }: NewsAndMediaProps)
         (async () => {
             setNewsLoading(true);
             try {
-                const res = await fetch(`${getApiBaseUrl()}/news`, {
-                    // Browser may reuse for ~1 minute; also helps soft navigations
-                    cache: "force-cache",
-                    next: { revalidate: 60 } as any,
-                });
+                const res = await fetch(`${getApiBaseUrl()}/news`, { cache: "no-cache" });
                 if (res.ok) {
                     const data = await res.json();
                     if (!cancelled && Array.isArray(data) && data.length > 0) {
@@ -290,8 +298,11 @@ export default function NewsAndMedia({ defaultTab = "news" }: NewsAndMediaProps)
 
             try {
                 const mod = await import("../data/news_items.json");
-                const raw = (mod as any).default || mod;
+                // Keep the archive separate from current, editorially ordered API stories.
+                const timestamp = (item: ArchivedStory) => Date.parse(item.date) || 0;
+                const raw = [...mod.default].sort((a, b) => timestamp(b) - timestamp(a));
                 if (!cancelled) {
+                    setArchived(true);
                     setNewsItemsEn(mapStaticNews(raw, "en"));
                     setNewsItemsHi(mapStaticNews(raw, "hi"));
                 }
@@ -324,9 +335,15 @@ export default function NewsAndMedia({ defaultTab = "news" }: NewsAndMediaProps)
     // Dynamic Hero contents based on tab and language
     const heroContent = {
         news: {
-            tag: language === "hi" ? "आधिकारिक समाचार" : "OFFICIAL NEWS",
+            tag: archived
+                ? (currentLang === "hi" ? "समाचार संग्रह" : "NEWS ARCHIVE")
+                : (currentLang === "hi" ? "आधिकारिक समाचार" : "OFFICIAL NEWS"),
             title: liveNews[currentLang].title,
-            subtitle: liveNews[currentLang].subtitle
+            subtitle: archived
+                ? (currentLang === "hi"
+                    ? "तारीखें संग्रह के अनुसार हैं और मूल प्रकाशन की तारीख से अलग हो सकती हैं।"
+                    : "Dates reflect archive records and may differ from original publication dates.")
+                : liveNews[currentLang].subtitle
         },
         press: {
             tag: language === "hi" ? "प्रेस और मीडिया केंद्र" : "PRESS & MEDIA CENTER",
@@ -357,7 +374,7 @@ export default function NewsAndMedia({ defaultTab = "news" }: NewsAndMediaProps)
                         setSelectedVideo(foundItem as PressItem);
                     }
                 } else if (newsItemsEn.length || newsItemsHi.length) {
-                    const pool = newsItemsEn.concat(newsItemsHi);
+                    const pool = currentLang === "hi" ? newsItemsHi : newsItemsEn;
                     const foundItem = pool.find(item => item.id === id);
                     if (foundItem) {
                         setSelectedNews(foundItem as NewsItem);
@@ -365,7 +382,7 @@ export default function NewsAndMedia({ defaultTab = "news" }: NewsAndMediaProps)
                 }
             }
         }
-    }, [defaultTab, newsItemsEn, newsItemsHi]);
+    }, [currentLang, defaultTab, newsItemsEn, newsItemsHi]);
 
     // Update URL when selected news changes
     useEffect(() => {
@@ -443,10 +460,10 @@ export default function NewsAndMedia({ defaultTab = "news" }: NewsAndMediaProps)
             <div className="bg-[#04330B] text-white pt-24 pb-20 px-4 relative overflow-hidden flex items-center min-h-[50vh] lg:min-h-[60vh]">
                 {/* Background transitions */}
                 <div className="absolute inset-0 transition-opacity duration-700 ease-in-out" style={{ opacity: activeTab === "news" ? 0.4 : 0 }}>
-                    <img src="/News&publication.png" alt="News Background" className="w-full h-full object-cover object-top" />
+                    <Image unoptimized width={1200} height={675} src="/News&publication.png" alt="News Background" className="w-full h-full object-cover object-top" />
                 </div>
                 <div className="absolute inset-0 transition-opacity duration-700 ease-in-out" style={{ opacity: activeTab === "press" ? 0.4 : 0 }}>
-                    <img src="/Press & Confrence.jpg" alt="Press Background" className="w-full h-full object-cover object-center" />
+                    <Image unoptimized width={1200} height={675} src="/Press & Confrence.jpg" alt="Press Background" className="w-full h-full object-cover object-center" />
                 </div>
                 
                 <div className="absolute inset-0 bg-gradient-to-r from-[#04330B] via-[#04330B]/90 to-transparent z-0"></div>
@@ -522,7 +539,7 @@ export default function NewsAndMedia({ defaultTab = "news" }: NewsAndMediaProps)
                                     >
                                         <div className="relative h-72 overflow-hidden">
                                             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent z-10"></div>
-                                            <img
+                                            <Image unoptimized width={1200} height={675}
                                                 src={item.image}
                                                 alt={item.title}
                                                 className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700 ease-out"
@@ -566,7 +583,7 @@ export default function NewsAndMedia({ defaultTab = "news" }: NewsAndMediaProps)
                                         onClick={() => setSelectedVideo(item as PressItem)}
                                     >
                                         <div className="relative h-64 overflow-hidden">
-                                            <img
+                                            <Image unoptimized width={1200} height={675}
                                                 src={item.image}
                                                 alt={item.title}
                                                 className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700 ease-out"
@@ -631,7 +648,7 @@ export default function NewsAndMedia({ defaultTab = "news" }: NewsAndMediaProps)
 
                         <div className="overflow-y-auto w-full custom-scrollbar">
                             <div className="relative h-[40vh] min-h-[300px] w-full shrink-0">
-                                <img src={selectedNews.image} alt={selectedNews.title} className="w-full h-full object-cover" />
+                                <Image unoptimized width={1200} height={675} src={selectedNews.image} alt={selectedNews.title} className="w-full h-full object-cover" />
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
                                 <div className="absolute bottom-0 left-0 w-full p-8 lg:p-12">
                                     <div className="flex gap-3 mb-4">
@@ -715,7 +732,7 @@ export default function NewsAndMedia({ defaultTab = "news" }: NewsAndMediaProps)
                                     className="relative w-full aspect-video bg-black flex items-center justify-center shrink-0 border-b border-gray-200 group cursor-pointer"
                                     onClick={() => setIsPlaying(true)}
                                 >
-                                    <img src={selectedVideo.image} alt={selectedVideo.title} className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-70 transition-opacity" />
+                                    <Image unoptimized width={1200} height={675} src={selectedVideo.image} alt={selectedVideo.title} className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-70 transition-opacity" />
                                     <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/30"></div>
 
                                     <div className="relative z-10 w-24 h-24 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center border border-white/50 group-hover:scale-110 group-hover:bg-[#A2E6B4] transition-all duration-300 shadow-xl">

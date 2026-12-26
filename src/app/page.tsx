@@ -2,28 +2,19 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import React, { useState, useContext, useRef, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import {
-  Play, Pause, ChevronLeft, ChevronRight, Trophy, HandHeart, Globe, Leaf,
-  MapPin, Phone, Mail, Facebook, Instagram, X, Menu, Youtube,
-  Landmark, Briefcase, HeartHandshake, BookOpen,
-  Plus, ImageIcon, Users, Trees, ArrowUpRight, Info
+  Leaf, Youtube, Landmark, Briefcase, HeartHandshake, BookOpen, Plus, ArrowUpRight
 } from 'lucide-react';
-import { RajasthanImpactMap } from '@/components/RajasthanImpactMap';
-import { PolicyImpactToggle } from '@/components/PolicyImpactToggle';
-import { SynergyEngine } from '@/components/SynergyEngine';
-import { visionCards } from '@/data/visionData';
 import { Navbar } from "@/components/Navbar";
 import { useLanguage } from "@/components/LanguageContext";
-import { translations } from "@/components/translations";
+import type { translations } from "@/components/translations";
 import ScrollReveal from '@/components/ScrollReveal';
 import SocialMediaFeed from '@/components/SocialMediaFeed';
 import VisionCarousel from '@/components/VisionCarousel';
 import { HomeProgramsSection } from '@/components/HomeProgramsSection';
 import { HomePgpVisionTeaser } from '@/components/HomePgpVisionTeaser';
 import { Footer } from '@/components/Footer';
-
-
 
 // --- Hero Slides Data (clubbed image + text for consistency) ---
 
@@ -95,136 +86,32 @@ const heroSlides = [
   }
 ];
 
-// Removed local translations and context to use global ones
-
-// --- 3. Dynamic Data Helpers ---
-
-const getVisionCards = (lang: string) => {
-  const t = lang === 'hi' ? translations.hi : translations.en;
-  const cards = t.visionSection.cards;
-  return cards.map((card) => ({ ...card }));
-};
-
-const CountUp = ({ value }: { value: string }) => {
-  const [displayValue, setDisplayValue] = useState("0");
-  const ref = useRef(null);
-  const hasAnimated = useRef(false);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && !hasAnimated.current) {
-          hasAnimated.current = true;
-
-          const match = value.match(/([\d.]+)(.*)/);
-          if (!match) {
-            setDisplayValue(value);
-            return;
-          }
-
-          const end = parseFloat(match[1]);
-          const suffix = match[2];
-          const duration = 3000;
-          const startTime = Date.now();
-
-          const animate = () => {
-            const now = Date.now();
-            const progress = Math.min((now - startTime) / duration, 1);
-            // Ease out quart
-            const ease = 1 - Math.pow(1 - progress, 4);
-
-            const current = end * ease;
-            const isFloat = end % 1 !== 0;
-            const formatted = isFloat ? current.toFixed(1) : Math.floor(current).toString();
-
-            setDisplayValue(`${formatted}${suffix}`);
-
-            if (progress < 1) {
-              requestAnimationFrame(animate);
-            } else {
-              setDisplayValue(value);
-            }
-          };
-          requestAnimationFrame(animate);
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, [value]);
-
-  return <span ref={ref}>{displayValue}</span>;
-};
-
-const getStats = (lang: string) => {
-  const tr = lang === 'hi' ? translations.hi : translations.en;
-  const t = tr.stats.items;
-  const numbers = ["35K+", "60K+", "32%+", "1.2 Lakhs+"];
-  return t.map((item, i) => ({ ...item, number: numbers[i] }));
-};
-
-const getCommitteeMembers = (lang: string) => {
-  const tr = lang === 'hi' ? translations.hi : translations.en;
-  const roles = tr.committee.roles;
-  return [
-    { name: "Dr. Sudhanshu", role: roles.president, img: "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=400", showSocials: true },
-    { name: "Bhanwar Lal Nayak", role: roles.vicePresident, img: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&q=80&w=400" },
-    { name: "Naseem Ansari", role: roles.vicePresident, img: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&q=80&w=400" },
-    { name: "Adv. Kapil", role: roles.genSecretary, img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=400" },
-    { name: "Er. Gaurav", role: roles.secretary, img: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=400" },
-    { name: "Dr. Tanmay", role: roles.genSecretary, img: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=400" },
-    { name: "Satish Nagpal", role: roles.pradeshAdhyaksh, img: "https://images.unsplash.com/photo-1519345182560-3f2917c472ef?auto=format&fit=crop&q=80&w=400" },
-    { name: "Dr. Hari Singh Chauhan", role: roles.vicePresident, img: "https://images.unsplash.com/photo-1618077553760-44ec800a6c6e?auto=format&fit=crop&q=80&w=400" },
-  ];
-};
-
-// Using shared Navbar component
-
-// --- 5. Main Page Component ---
-
-// heroSlides array is now defined at the top of the file for easy management
-
 const LandingPageContent = () => {
-  const { language, t } = useLanguage();
-  const [rotatedCards, setRotatedCards] = useState<any[]>([]);
-  const [isAnimating, setIsAnimating] = useState(false);
-  const [offset, setOffset] = useState(-384);
-  const [useMobileCards, setUseMobileCards] = useState(false);
-  const [desktopTransform, setDesktopTransform] = useState(false);
+  const { language, t }: { language: keyof typeof translations; t: typeof translations[keyof typeof translations] } = useLanguage();
   const [currentHeroIndex, setCurrentHeroIndex] = useState(0);
 
-  const [heroPaused, setHeroPaused] = useState(false);
-  const rotationLabel = language === "hi"
-    ? (heroPaused ? "बैनर चलाएँ" : "बैनर रोकें")
-    : (heroPaused ? "Play slideshow" : "Pause slideshow");
+  const [autoRotate, setAutoRotate] = useState(false);
+
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncMotion = () => setAutoRotate(!motion.matches);
+    syncMotion();
+    motion.addEventListener("change", syncMotion);
+    return () => motion.removeEventListener("change", syncMotion);
+  }, []);
 
   // Auto-rotate Hero Slider
   useEffect(() => {
-    if (heroPaused) return;
+    if (!autoRotate) return;
     const timer = setInterval(() => {
       setCurrentHeroIndex((prev) => (prev + 1) % heroSlides.length);
     }, 4000);
     return () => clearInterval(timer);
-  }, [t, heroPaused]);
+  }, [autoRotate]);
 
   // State for "View More" sections
   const [showMoreVision, setShowMoreVision] = useState(false);
   const [showMoreGallery, setShowMoreGallery] = useState(false);
-
-
-  useEffect(() => {
-    const handleResize = () => {
-      const isDesktop = window.innerWidth >= 1024;
-      setDesktopTransform(isDesktop);
-      setUseMobileCards(!isDesktop);
-    };
-
-    handleResize(); // Set initial client state
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -239,49 +126,6 @@ const LandingPageContent = () => {
     }
   }, []);
 
-  // Sync cards when language changes
-  React.useEffect(() => {
-    setRotatedCards(getVisionCards(language));
-  }, [language]);
-
-  const handleNext = () => {
-    if (isAnimating) return;
-    setIsAnimating(true);
-    setOffset(-768);
-    setTimeout(() => {
-      setIsAnimating(false);
-      setRotatedCards((prev) => {
-        const copy = [...prev];
-        const first = copy.shift();
-        if (first) copy.push(first);
-        return copy;
-      });
-      setOffset(-384);
-    }, 500);
-  };
-
-  const handlePrev = () => {
-    if (isAnimating) return;
-    setIsAnimating(true);
-    setOffset(0);
-    setTimeout(() => {
-      setIsAnimating(false);
-      setRotatedCards((prev) => {
-        const copy = [...prev];
-        const last = copy.pop();
-        if (last) copy.unshift(last);
-        return copy;
-      });
-      setOffset(-384);
-    }, 500);
-  };
-
-  const displayCards = rotatedCards.length > 0
-    ? [rotatedCards[rotatedCards.length - 1], ...rotatedCards, rotatedCards[0]]
-    : [];
-
-  const stats = getStats(language);
-
   const heroIcons = [Landmark, Briefcase, HeartHandshake, BookOpen, Leaf];
 
   return (
@@ -291,15 +135,13 @@ const LandingPageContent = () => {
 
       {/* 1. HERO SECTION */}
       <section className="w-full relative h-[650px] md:h-[700px] lg:h-[800px] mt-[70px] lg:mt-[90px]">
-        <button
-          type="button"
-          aria-label={rotationLabel}
-          title={rotationLabel}
-          onClick={() => setHeroPaused(paused => !paused)}
-          className="absolute right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-black/70 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-        >
-          {heroPaused ? <Play aria-hidden size={20} /> : <Pause aria-hidden size={20} />}
-        </button>
+        {/* Keep a keyboard-accessible motion preference off the artwork. */}
+        <div className="absolute right-4 top-4 z-20">
+          <label className="sr-only focus-within:not-sr-only focus-within:flex items-center gap-2 rounded bg-black/90 text-white focus-within:p-3">
+            <input type="checkbox" checked={autoRotate} onChange={e => setAutoRotate(e.target.checked)} />
+            {language === "hi" ? "बैनर अपने आप बदलें" : "Rotate banners automatically"}
+          </label>
+        </div>
         {/* Slider: Each slide clubs its own image + text together */}
         <div className="absolute inset-0 overflow-hidden bg-black">
           {heroSlides.map((slide, index) => {
@@ -315,7 +157,7 @@ const LandingPageContent = () => {
             <div
               key={index}
               aria-hidden={index !== currentHeroIndex}
-              className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${index === currentHeroIndex
+              className={`absolute inset-0 transition-opacity motion-reduce:transition-none duration-1000 ease-in-out ${index === currentHeroIndex
                 ? 'opacity-100 z-10'
                 : 'opacity-0 z-0 pointer-events-none'
                 }`}
@@ -353,7 +195,7 @@ const LandingPageContent = () => {
         <div className="absolute bottom-0 left-0 w-full z-30 flex flex-col items-center justify-center translate-y-[50%]">
           {/* Cards Grid */}
           <div className="w-full max-w-[1320px] bg-white/95 backdrop-blur-sm shadow-xl grid grid-cols-2 md:grid-cols-5 divide-x divide-gray-200/50 border-t-4 border-[#0D5229] rounded-t-[4px]">
-            {t.quickLinks.map((item: any, i: number) => {
+            {t.quickLinks.map((item, i) => {
               const Icon = heroIcons[i];
               return (
                 <ScrollReveal key={i} animation="fade-in" delay={i * 40} className={i === 4 ? 'col-span-2 md:col-span-1 border-t md:border-t-0 border-gray-200/50' : ''}>
@@ -410,7 +252,7 @@ const LandingPageContent = () => {
           {/* New Image Grid Layout */}
           <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-[24px]">
             {/* Render 8 vision cards */}
-            {(showMoreVision ? t.visionSection.cards : t.visionSection.cards.slice(0, 4)).map((card: any, idx: number) => (
+            {(showMoreVision ? t.visionSection.cards : t.visionSection.cards.slice(0, 4)).map((card, idx) => (
               <ScrollReveal key={idx} animation="scale-up" delay={idx * 150} className="h-full">
                 <Link
                   href={card.link || '#'}
@@ -526,9 +368,6 @@ const LandingPageContent = () => {
             </div>
 
             <div className="flex flex-col gap-[4px] mb-[16px] lg:mb-[24px] order-4 lg:order-none">
-              <h3 className="font-['Familjen_Grotesk'] font-semibold text-[20px] lg:text-[32px] leading-[1.2] tracking-[-0.3px] text-[#0D5229]">
-                {t.leader.quote}
-              </h3>
               <p className="font-['Familjen_Grotesk'] font-semibold text-[16px] lg:text-[20px] leading-[24px] tracking-[-0.3px] text-[#587E67]">
                 {t.leader.role}
               </p>
@@ -544,13 +383,13 @@ const LandingPageContent = () => {
 
             <div className="flex gap-[10px] order-3 lg:order-none mb-[24px] lg:mb-0">
               <a aria-label="Facebook" href="https://www.facebook.com/sudhanshu.pgp1" target="_blank" rel="noopener noreferrer" className="w-[40px] h-[40px] rounded-[8px] bg-white border border-[#E8F3EC] flex items-center justify-center text-[#04330B] shadow-sm hover:shadow-lg hover:-translate-y-1 hover:bg-green-50 transition-all duration-300">
-                <img src="/leadersection/fb.svg" alt="Facebook" className="w-[29px] h-[29px]" />
+                <Image src="/leadersection/fb.svg" alt="" width={29} height={29} />
               </a>
               <a aria-label="Instagram" href="https://www.instagram.com/drsudhanshu_green/?__pwa=1#" target="_blank" rel="noopener noreferrer" className="w-[40px] h-[40px] rounded-[8px] bg-white border border-[#E8F3EC] flex items-center justify-center text-[#04330B] shadow-sm hover:shadow-lg hover:-translate-y-1 hover:bg-green-50 transition-all duration-300">
-                <img src="/leadersection/insta.svg" alt="Instagram" className="w-[29px] h-[29px]" />
+                <Image src="/leadersection/insta.svg" alt="" width={29} height={29} />
               </a>
               <a aria-label="X" href="https://x.com/drsudhanshupgp" target="_blank" rel="noopener noreferrer" className="w-[40px] h-[40px] rounded-[8px] bg-white border border-[#E8F3EC] flex items-center justify-center text-[#04330B] shadow-sm hover:shadow-lg hover:-translate-y-1 hover:bg-green-50 transition-all duration-300">
-                <img src="/leadersection/x.svg" alt="X" className="w-[25px] h-[25px]" />
+                <Image src="/leadersection/x.svg" alt="" width={25} height={25} />
               </a>
               <a aria-label="YouTube" href="https://www.youtube.com/channel/UCI6LEG8xFb2EvwvyG4qnwGg" target="_blank" rel="noopener noreferrer" className="w-[40px] h-[40px] rounded-[8px] bg-white border border-[#E8F3EC] flex items-center justify-center text-[#04330B] shadow-sm hover:shadow-lg hover:-translate-y-1 hover:bg-green-50 transition-all duration-300">
                 <Youtube size={24} />
@@ -591,95 +430,6 @@ const LandingPageContent = () => {
         </div>
       </section >
 
-
-
-
-
-      {/* 5. IMPACT STATS - WHITE & IMPRESSIVE */}
-      {/* 
-      <section className="bg-white w-full flex flex-col items-center py-[60px] lg:py-[100px] relative">
-
-        <div className="absolute inset-0 bg-white pointer-events-none"></div>
-
-        <div className="w-full max-w-[1320px] px-4 lg:px-8 relative z-10 flex flex-col items-start">
-
-          <div className="w-full flex flex-col items-start text-left gap-[16px] mb-[60px]">
-
-
-
-            <ScrollReveal animation="fade-up" duration={800} delay={100}>
-              <h2 className="w-full font-['Familjen_Grotesk'] font-bold text-[36px] md:text-[48px] lg:text-[64px] leading-[1.1] text-[#04330B] lg:whitespace-nowrap">
-                {t.stats.header}
-              </h2>
-            </ScrollReveal>
-
-            <ScrollReveal animation="fade-up" duration={800} delay={200}>
-              <p className="w-full font-['Familjen_Grotesk'] font-medium text-[16px] lg:text-[20px] leading-[1.6] text-[#587E67] lg:whitespace-nowrap">
-                {t.stats.sub}
-              </p>
-            </ScrollReveal>
-          </div>
-
-          <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-            {stats.map((stat: any, idx: number) => {
-
-              const icons = [Users, MapPin, Trees, HandHeart];
-              const Icon = icons[idx] || Users;
-
-              return (
-                <ScrollReveal
-                  key={idx}
-                  animation="fade-up"
-                  delay={idx * 100}
-                  className="h-full"
-                >
-                  <div className="group relative h-full bg-white rounded-[20px] border border-gray-100 p-8 overflow-hidden transition-all duration-500 hover:shadow-[0_20px_50px_-12px_rgba(13,82,41,0.15)] hover:border-[#B9D3C4] hover:-translate-y-2">
-
-                    <div className="absolute -right-6 -top-6 text-[#EAF7EE] opacity-50 group-hover:opacity-100 group-hover:text-[#E4F2EA] group-hover:scale-110 transition-all duration-700 pointer-events-none">
-                      <Icon size={140} strokeWidth={1} />
-                    </div>
-
-                    <div className="relative z-10 flex flex-col h-full justify-between">
-
-                      <div>
-                        <div className="w-12 h-12 mb-6 rounded-xl bg-[#F8FBF9] border border-[#E4F2EA] flex items-center justify-center text-[#0D5229] group-hover:bg-[#0D5229] group-hover:text-white transition-colors duration-300">
-                          <Icon size={24} strokeWidth={2} />
-                        </div>
-
-                        <h3 className="font-['Familjen_Grotesk'] font-bold text-[42px] lg:text-[52px] leading-none tracking-tight text-[#04330B] mb-2 group-hover:text-[#0D5229] transition-colors">
-                          <CountUp value={stat.number} />
-                        </h3>
-
-                        <h4 className="font-['Familjen_Grotesk'] font-bold text-[18px] text-[#587E67] uppercase tracking-wide mb-4">
-                          {stat.label}
-                        </h4>
-                      </div>
-
-                      <div>
-                        <div className="w-12 h-[2px] bg-[#E4F2EA] group-hover:w-full group-hover:bg-[#0D5229] transition-all duration-500 mb-4" />
-                        <p className="font-['Familjen_Grotesk'] text-[15px] leading-relaxed text-gray-500 group-hover:text-[#04330B] transition-colors">
-                          {stat.sub}
-                        </p>
-                      </div>
-                    </div>
-
-                  </div>
-                </ScrollReveal>
-              );
-            })}
-          </div>
-
-        </div>
-      </section>
-      */}
-
-      {/* RAJASTHAN IMPACT MAP - Visualizing state-wide presence */}
-      {/* <RajasthanImpactMap language={language} /> */}
-
-      {/* POLICY IMPACT TOGGLE - Comparative choice after seeing the map */}
-      {/* <PolicyImpactToggle language={language} /> */}
-
-      {/* 6. NEWS AND PUBLICATIONS - Responsive Fix */}
       {/* 6. SOCIAL MEDIA FEED - Replaced News Section */}
       <SocialMediaFeed language={language} />
 
@@ -694,7 +444,6 @@ const LandingPageContent = () => {
 
           {/* Header */}
           <div className="flex flex-col gap-[16px] w-full items-center text-center mb-[50px] lg:mb-[70px]">
-
 
             <ScrollReveal animation="fade-up" duration={800} delay={100}>
               <h2 className="font-['Familjen_Grotesk'] font-bold text-[32px] md:text-[40px] lg:text-[64px] leading-[1.1] tracking-[-0.3px] text-[#04330B]">
@@ -870,8 +619,6 @@ const LandingPageContent = () => {
 
         </div>
       </section>
-
-
 
       {/* 8. FOOTER */}
       <Footer />

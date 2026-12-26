@@ -4,6 +4,7 @@ import { getAuthHeader } from "../../lib/supabaseClient";
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { EMPTY_DONATION_FORM, parseDonationFormDraft } from "../../lib/donationFormDraft";
 import Link from "next/link";
+import Image from "next/image";
 import { useLanguage } from "../../components/LanguageContext";
 import { Navbar } from "../../components/Navbar";
 import { Footer } from "../../components/Footer";
@@ -104,7 +105,7 @@ const translations = {
       privacyText: "We use the information entered here only to process the contribution, issue a receipt, maintain required records and contact you about this payment. Card, bank and UPI credentials are handled by the payment gateway and are not stored in PGP's donation records.",
       refundTitle: "Cancellation & refund information",
       refundText: "Donations are normally final. For a duplicate, mistaken or unauthorised payment, contact partypeoplesgreen@gmail.com with the payment ID. Eligible requests will be reviewed according to applicable law and payment-provider rules.",
-      taxNote: "Eligible non-cash political contributions may qualify for deduction under Section 80GGC. Eligibility depends on the donor's circumstances; this is not tax advice.",
+      taxNote: "For contributions made from 1 April 2026, eligible individuals may be able to deduct non-cash contributions under Section 137 of the Income-tax Act, 2025. Eligibility depends on your tax regime and circumstances. Check with your tax adviser.",
       policyAcceptance: "I have read and agree to the",
       termsLink: "Terms & Conditions",
       refundLink: "Refund & Cancellation Policy",
@@ -197,7 +198,7 @@ const translations = {
       privacyText: "यहाँ दी गई जानकारी का उपयोग योगदान प्रोसेस करने, रसीद देने, आवश्यक रिकॉर्ड रखने और इस भुगतान के संबंध में संपर्क करने के लिए होता है। कार्ड, बैंक और UPI जानकारी पेमेंट गेटवे संभालता है; PGP इसे अपने दान रिकॉर्ड में संग्रहीत नहीं करता।",
       refundTitle: "रद्दीकरण और रिफंड जानकारी",
       refundText: "दान सामान्यतः अंतिम होता है। दोहरे, गलती से हुए या अनधिकृत भुगतान के लिए payment ID के साथ partypeoplesgreen@gmail.com पर संपर्क करें। पात्र अनुरोधों की लागू कानून और भुगतान प्रदाता के नियमों के अनुसार समीक्षा की जाएगी।",
-      taxNote: "पात्र गैर-नकद राजनीतिक दान धारा 80GGC के तहत कटौती के लिए पात्र हो सकते हैं। पात्रता दाता की परिस्थितियों पर निर्भर करती है; यह कर सलाह नहीं है।",
+      taxNote: "1 अप्रैल 2026 से नकद के अलावा अन्य माध्यमों से किए गए राजनीतिक दान पर पात्र व्यक्ति आयकर अधिनियम, 2025 की धारा 137 के तहत कटौती का दावा कर सकते हैं। पात्रता आपकी कर व्यवस्था और परिस्थितियों पर निर्भर करती है। अपने कर सलाहकार से पुष्टि करें।",
       policyAcceptance: "मैंने इन्हें पढ़ा है और सहमत हूँ:",
       termsLink: "नियम और शर्तें",
       refundLink: "रिफंड और रद्दीकरण नीति",
@@ -800,7 +801,7 @@ const DonationPageContent = () => {
                   className="bg-white rounded-[18px] overflow-hidden shadow-[0px_10px_30px_rgba(0,0,0,0.04)] border border-[#EFF5F1] group transition-all duration-300 hover:shadow-[0px_20px_40px_rgba(4,51,11,0.12)] hover:-translate-y-[4px] flex flex-col justify-between"
                 >
                   <div className="aspect-[16/10] relative overflow-hidden bg-gray-50">
-                    <img
+                    <Image fill unoptimized
                       src={f.coverImage}
                       alt={isHi ? f.title.hi : f.title.en}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"

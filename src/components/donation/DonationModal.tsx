@@ -568,7 +568,7 @@ export function DonationModal({
                       onChange={(e) => setWantsTaxDocumentation(e.target.checked)}
                       className="mt-0.5 size-4 accent-[#04330B]"
                     />
-                    <span>{isHi ? "मुझे कर कटौती दस्तावेज (80GGC) चाहिए" : "I need tax deduction documentation"}</span>
+                    <span>{isHi ? "मुझे कर कटौती के लिए दस्तावेज़ चाहिए" : "I need tax deduction documentation"}</span>
                   </label>
 
                   {/* PAN if required */}
