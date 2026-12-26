@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Image from "next/image";
 import React, { useState } from "react";
 import {
   ArrowRight, ArrowLeft
@@ -118,11 +118,20 @@ const ConstitutionPageContent = () => {
                 <p className="font-['Familjen_Grotesk'] font-semibold text-[16px] lg:text-[20px] leading-[24px] tracking-[-0.3px] text-[#587E67] max-w-[476px]">
                   {t.hero.subtitle}
                 </p>
+                <a
+                  href="/Indian-Peoples-Green-Party-Constitution.pdf"
+                  download
+                  className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-[#0D5229] px-4 py-3 font-semibold text-white hover:bg-[#04330B] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#04330B]"
+                >
+                  {language === "hi"
+                    ? "संविधान और नियम डाउनलोड करें (अंग्रेज़ी PDF, 27 पृष्ठ)"
+                    : "Download constitution and rules (English PDF, 27 pages)"}
+                </a>
               </ScrollReveal>
             </div>
 
             <div className="w-full h-[246px] rounded-[8px] overflow-hidden bg-gray-100">
-              <img src="/Constitution/Constitution-1.jpg" alt="" className="w-full h-full object-cover" />
+              <Image unoptimized width={2216} height={1662} src="/Constitution/Constitution-1.jpg" alt="" className="w-full h-full object-cover" />
             </div>
           </div>
 
@@ -133,11 +142,11 @@ const ConstitutionPageContent = () => {
           <div className="hidden lg:flex flex-col w-[23%] shrink-0 gap-[24px]">
             {/* Image 2 */}
             <ScrollReveal animation="scale-up" duration={800} delay={100} className="w-full h-[256px] rounded-[8px] overflow-hidden bg-gray-100">
-              <img src="/Constitution/Constitution-2.jpg" alt="" className="w-full h-full object-cover" />
+              <Image unoptimized width={1180} height={674} src="/Constitution/Constitution-2.jpg" alt="" className="w-full h-full object-cover" />
             </ScrollReveal>
             {/* Image 3 */}
             <ScrollReveal animation="scale-up" duration={800} delay={200} className="w-full h-[222px] rounded-[8px] overflow-hidden bg-gray-100">
-              <img src="/Constitution/Constitution-3.jpg" alt="" className="w-full h-full object-cover" />
+              <Image unoptimized width={5472} height={3648} src="/Constitution/Constitution-3.jpg" alt="" className="w-full h-full object-cover" />
             </ScrollReveal>
           </div>
 
@@ -148,11 +157,11 @@ const ConstitutionPageContent = () => {
           <div className="hidden lg:flex flex-col w-[22%] shrink-0 gap-[24px]">
             {/* Image 4 */}
             <ScrollReveal animation="scale-up" duration={800} delay={300} className="w-full h-[230px] rounded-[8px] overflow-hidden bg-gray-100">
-              <img src="/Constitution/Constitution-4.jpg" alt="" className="w-full h-full object-cover" />
+              <Image unoptimized width={1024} height={512} src="/Constitution/Constitution-4.jpg" alt="" className="w-full h-full object-cover" />
             </ScrollReveal>
             {/* Image 5 */}
             <ScrollReveal animation="scale-up" duration={800} delay={400} className="w-full h-[246px] rounded-[8px] overflow-hidden bg-gray-100">
-              <img src="/Constitution/Constitution-5.jpg" alt="" className="w-full h-full object-cover" />
+              <Image unoptimized width={250} height={250} src="/Constitution/Constitution-5.jpg" alt="" className="w-full h-full object-cover" />
             </ScrollReveal>
           </div>
         </div>
@@ -163,8 +172,7 @@ const ConstitutionPageContent = () => {
 
         {/* Layer 1: Image (Z-Index 10) */}
         <ScrollReveal animation="scale-up" duration={1000} className="relative z-10 w-full max-w-[1240px] h-auto aspect-[1240/533] rounded-[16px] overflow-hidden shadow-lg mx-4 lg:mx-0 px-4 lg:px-8">
-          <img
-            src="/Constitution/Artical-1 copy.jpg"
+          <Image unoptimized width={2216} height={1662} src="/Constitution/Artical-1 copy.jpg"
             alt="Preamble Banner"
             className="w-full h-full object-cover rounded-[16px]"
           />
@@ -248,8 +256,7 @@ const ConstitutionPageContent = () => {
 
           {/* Right Column: Image */}
           <ScrollReveal animation="fade-in" duration={800} delay={200} className="w-full lg:w-[35%] h-[304px] rounded-[8px] shadow-[0px_4px_20px_0px_#0000001A] overflow-hidden shrink-0 order-1 lg:order-3 mb-[24px] lg:mb-0">
-            <img
-              src="/Constitution/Artical-2.JPG"
+            <Image unoptimized width={640} height={614} src="/Constitution/Artical-2.JPG"
               alt="Vision"
               className="w-full h-full object-contain"
             />
