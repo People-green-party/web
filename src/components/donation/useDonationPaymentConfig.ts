@@ -6,11 +6,12 @@ import { canInitiateDonationPayment, parseDonationPaymentConfig } from "../../li
 import type { DonationPaymentConfig } from "../../lib/donationPayment";
 
 type PaymentConfigState = {
+  privateCheckout?: boolean;
   config: DonationPaymentConfig | null;
   status: "loading" | "ready" | "error";
 };
 
-export function useDonationPaymentConfig() {
+export function useDonationPaymentConfig(allowPrivateLink = false) {
   const [state, setState] = useState<PaymentConfigState>({ config: null, status: "loading" });
   const [attempt, setAttempt] = useState(0);
 
@@ -18,8 +19,12 @@ export function useDonationPaymentConfig() {
     let active = true;
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 10_000);
-    fetchApi("donations/payment-config", {
-      skipAuth: true,
+    // The link selects a guarded availability check. It conveys no permission.
+    const privateCheckout = allowPrivateLink &&
+      new URLSearchParams(window.location.search).get("checkout") === "private";
+    fetchApi(privateCheckout ? "donations/me/private-payment-config" : "donations/payment-config", {
+      method: privateCheckout ? "POST" : "GET",
+      skipAuth: !privateCheckout,
       cache: "no-store",
       cacheTtlMs: 0,
       suppressErrorLog: true,
@@ -27,10 +32,14 @@ export function useDonationPaymentConfig() {
     })
       .then(parseDonationPaymentConfig)
       .then((config) => {
-        if (active) setState({ config, status: "ready" });
+        if (privateCheckout && config.enabled && (
+          config.environment !== "production" || config.minAmount !== 100 ||
+          config.maxAmount !== 100 || config.receiptEmailAvailable
+        )) throw new Error("Unexpected private checkout configuration");
+        if (active) setState({ config, status: "ready", privateCheckout });
       })
       .catch(() => {
-        if (active) setState({ config: null, status: "error" });
+        if (active) setState({ config: null, status: "error", privateCheckout });
       })
       .finally(() => window.clearTimeout(timeout));
     return () => {
@@ -38,7 +47,7 @@ export function useDonationPaymentConfig() {
       controller.abort();
       window.clearTimeout(timeout);
     };
-  }, [attempt]);
+  }, [attempt, allowPrivateLink]);
 
   const retry = () => {
     setState({ config: null, status: "loading" });

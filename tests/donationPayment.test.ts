@@ -569,7 +569,7 @@ type GuestSubmitOptions = {
   failure?: 500 | 503 | 'network'; disabled?: boolean;
   fund?: DonationFund; form?: Partial<typeof validGuestForm>;
   declaration?: boolean; policies?: boolean; wantsTaxDocumentation?: boolean;
-  member?: boolean; maxAmount?: number; inFlight?: boolean; blocked?: boolean;
+  privateCheckout?: boolean; member?: boolean; maxAmount?: number; inFlight?: boolean; blocked?: boolean;
   plantCount?: number; dedicationOccasion?: string; dedicationName?: string; publicConsent?: boolean;
 };
 
@@ -582,6 +582,7 @@ async function submitCcavenueFixture(
 ) {
   const storage = memoryStorage();
   const { failure } = options;
+  const privateCheckout = options.privateCheckout;
   const expectedMember = options.member && environment === 'production';
   const config: DonationPaymentConfig = {
     ...availableConfig,
@@ -589,7 +590,7 @@ async function submitCcavenueFixture(
     ...(options.maxAmount ? { maxAmount: options.maxAmount } : {}),
     ...(options.disabled ? { enabled: false, reason: 'disabled' as const } : {}),
   };
-  const payment = { canPay: canInitiateDonationPayment(config), config };
+  const payment = { canPay: canInitiateDonationPayment(config), config, privateCheckout: options.privateCheckout };
   const opened: Record<string, unknown>[] = [];
   const requests: { endpoint: string; payload: Record<string, unknown>; skipAuth?: boolean }[] = [];
   const outcomes: string[] = [];
@@ -655,7 +656,7 @@ async function submitCcavenueFixture(
     ApiRequestError: FixtureApiError,
     window: { sessionStorage: storage },
     fetchApi: (endpoint: string, options: { body: string; skipAuth?: boolean; headers?: unknown }) => {
-      assert.equal(endpoint, expectedMember ? 'donations/me/order' : 'donations/ccavenue/order');
+      assert.equal(endpoint, privateCheckout ? 'donations/me/private-order' : expectedMember ? 'donations/me/order' : 'donations/ccavenue/order');
       assert.equal(options.skipAuth, true, 'the wrapper must not replace the selected checkout identity');
       assert.equal(JSON.stringify(options.headers), expectedMember ? '{"Authorization":"Bearer synthetic-member"}' : undefined);
       requests.push({ endpoint, payload: JSON.parse(options.body) as Record<string, unknown>, skipAuth: options.skipAuth });
@@ -1017,5 +1018,64 @@ test('all funds preserve verified checkout for guests and authenticated members'
         assert.equal(result.opened.length, 1);
       }
     }
+  }
+});
+
+
+test('private checkout never falls back to guest, standard member or sandbox checkout', async () => {
+  const source = donationSubmitSources[0][1];
+  const order = { ...guestOrder, environment: 'production', checkout: {
+    ...guestOrder.checkout, action: 'https://secure.ccavenue.com/gTransaction.do?command=initiateTransaction',
+  } };
+  const options = { privateCheckout: true, member: true, form: { amount: '100' }, maxAmount: 100 };
+  const allowed = await submitCcavenueFixture(source, 'production', order, undefined, options);
+  assert.equal(allowed.requests.length, 1);
+  assert.equal(allowed.requests[0].endpoint, 'donations/me/private-order');
+  assert.equal(allowed.requests[0].payload.amount, 100);
+  assert.equal('memberId' in allowed.requests[0].payload, false);
+  assert.equal(allowed.opened.length, 1);
+  for (const changes of [{member:false}, {disabled:true}, {form:{amount:'101'}, maxAmount:500}, {form:{amount:'99'}}]) {
+    const blocked = await submitCcavenueFixture(source, 'production', order, undefined, {...options,...changes});
+    assert.equal(blocked.requests.length, 0);
+    assert.equal(blocked.begun.length, 0);
+    assert.equal(blocked.opened.length, 0);
+  }
+  const sandbox = await submitCcavenueFixture(source, 'test', guestOrder, undefined, options);
+  assert.equal(sandbox.requests.length, 0);
+});
+
+test('the private link requires a noncached member availability check and an exact live limit', async () => {
+  const source = ts.transpileModule(paymentConfigSource.getFullText(), {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+  }).outputText;
+  const live = { ...availableConfig, environment: 'production', maxAmount: 100 };
+  for (const [config, expected] of [
+    [live, true], [{ ...live, maxAmount: null }, false], [{ ...live, minAmount: 1 }, false],
+    [{ ...live, receiptEmailAvailable: true }, false], [{ ...live, environment: 'test' }, false],
+    [{ ...live, enabled: false, reason: 'disabled' }, false],
+  ] as const) {
+    const calls: [string, RequestInit & {skipAuth?: boolean}][] = [];
+    let state: {status:string;config:DonationPaymentConfig|null} = {status:'loading',config:null};
+    const mocks = {
+      useEffect: (effect: () => void) => effect(),
+      useState: (value: unknown) => [value, (result: typeof state) => {state = result;}],
+      canInitiateDonationPayment, parseDonationPaymentConfig,
+      fetchApi: async (path:string, options:RequestInit) => {
+        calls.push([path,options]);
+        return config;
+      },
+    };
+    runInNewContext(source + ';exports.useDonationPaymentConfig(true);', {
+      exports: {}, require: () => mocks, AbortController, URLSearchParams,
+      window: {location:{search:'?checkout=private'},setTimeout,clearTimeout},
+    }, {timeout:1000});
+    await new Promise<void>(resolve => setImmediate(resolve));
+    assert.equal(calls.length,1);
+    assert.equal(calls[0][0],'donations/me/private-payment-config');
+    assert.equal(calls[0][1].method,'POST');
+    assert.equal(calls[0][1].skipAuth,false);
+    assert.equal(calls[0][1].cache,'no-store');
+    assert.notEqual(state.status,'loading');
+    assert.equal(canInitiateDonationPayment(state.config),expected);
   }
 });

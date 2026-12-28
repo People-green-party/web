@@ -13,11 +13,17 @@ export function DonationPaymentNotice({ id, isHi, payment, busy = false }: Props
   const { config, status, canPay, retry } = payment;
   const loading = status === "loading";
   const limits = config?.limitsConfirmed && config.minAmount != null
-    ? config.maxAmount != null
+    ? config.maxAmount != null && config.maxAmount !== config.minAmount
       ? `₹${config.minAmount.toLocaleString("en-IN")} – ₹${config.maxAmount.toLocaleString("en-IN")}`
       : `₹${config.minAmount.toLocaleString("en-IN")}`
     : null;
-  const message = loading
+  const message = payment.privateCheckout
+    ? canPay
+      ? isHi ? "यह ₹100 का वास्तविक योगदान है। अपने पंजीकृत मोबाइल नंबर का उपयोग करें। भुगतान शुरू करते ही आपका एकमात्र प्रयास इस्तेमाल हो जाएगा, भले ही आप उसे रद्द कर दें।"
+        : "This is a real ₹100 donation. Use your registered mobile number. Opening checkout uses your only attempt, even if you cancel."
+      : isHi ? "इस खाते के लिए निजी भुगतान उपलब्ध नहीं है। यदि आपने भुगतान शुरू कर दिया है, तो दोबारा प्रयास न करें।"
+        : "Private checkout is unavailable for this session. If you already opened checkout, do not retry."
+    : loading
     ? isHi ? "ऑनलाइन योगदान की उपलब्धता जाँची जा रही है…" : "Checking online contribution availability…"
     : status === "error"
       ? isHi ? "भुगतान की उपलब्धता की पुष्टि नहीं हो सकी। कृपया फिर से जाँचें।" : "Payment availability could not be confirmed. Please check again."

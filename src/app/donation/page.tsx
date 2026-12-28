@@ -228,7 +228,7 @@ const DonationPageContent = () => {
   // because global translations file doesn't have form labels yet.
   const { language } = useLanguage();
   const t = translations[language as keyof typeof translations] || translations.en;
-  const payment = useDonationPaymentConfig();
+  const payment = useDonationPaymentConfig(true);
   const attemptGuard = useDonationAttemptGuard();
   const paymentAttempt = useRef<DonationPaymentAttempt | null>(null);
   const submissionInFlight = useRef(false);
@@ -245,7 +245,8 @@ const DonationPageContent = () => {
   const [pendingPaymentId, setPendingPaymentId] = useState("");
   const [selectedFund, setSelectedFund] = useState<FundId>("peoples-green-fund");
 
-  const [form, setForm] = useState(EMPTY_DONATION_FORM);
+  const [draft, setForm] = useState(EMPTY_DONATION_FORM);
+  const form = payment.privateCheckout ? { ...draft, amount: "100" } : draft;
   const browserReady = useSyncExternalStore(subscribeToHydration, browserSnapshot, serverSnapshot);
   const [restoredBrowserState, setRestoredBrowserState] = useState(false);
 
@@ -405,6 +406,15 @@ const DonationPageContent = () => {
     let attemptKey: string | undefined;
     try {
       const auth = attemptConfig.environment === "production" ? await getAuthHeader() : {};
+      if (payment.privateCheckout && (!auth.Authorization?.startsWith("Bearer ") ||
+        amount !== 100 || attemptConfig.environment !== "production")) {
+        setSubmitMsg({ type: "err", text: language === "hi"
+          ? "अपने अधिकृत खाते से दोबारा लॉग इन करें। केवल ₹100 का योगदान उपलब्ध है।"
+          : "Sign in again with the approved member account. Only ₹100 is allowed." });
+        submissionInFlight.current = false;
+        setSubmitting(false);
+        return;
+      }
       const donorDetailsPayload = {
         fullName: form.fullName.trim(),
         email: form.email?.trim() ? form.email.trim().toLowerCase() : undefined,
@@ -432,7 +442,8 @@ const DonationPageContent = () => {
       checkoutLoaded = true;
       orderRequestStarted = true;
 
-      const response = await fetchApi(auth.Authorization ? "donations/me/order" : "donations/ccavenue/order", {
+      const response = await fetchApi(payment.privateCheckout ? "donations/me/private-order"
+        : auth.Authorization ? "donations/me/order" : "donations/ccavenue/order", {
         method: "POST",
         skipAuth: true,
         headers: auth.Authorization ? auth : undefined,
@@ -627,15 +638,15 @@ const DonationPageContent = () => {
               <div className={formStep === 2 ? "contents" : "hidden"}>
               <div className="flex flex-col gap-2">
                 <FormFieldLabel htmlFor="donation-amount" required className="font-['Familjen_Grotesk'] font-semibold text-[14px] text-[#04330B]">{t.form.amount}</FormFieldLabel>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {!payment.privateCheckout && <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {DONATION_PRESET_AMOUNTS.map((value) => (
                     <button key={value} type="button" onClick={() => setField("amount", String(value))} className={`h-[46px] rounded-[8px] border font-bold transition-colors ${form.amount === String(value) ? "border-[#04330B] bg-[#04330B] text-white" : "border-[#C5DCCF] text-[#04330B] hover:bg-[#F0F7F2]"}`}>
                       ₹ {value.toLocaleString("en-IN")}
                     </button>
                   ))}
                   <button type="button" onClick={() => setField("amount", "")} className={`h-[46px] rounded-[8px] border font-bold transition-colors ${form.amount !== "" && !DONATION_PRESET_AMOUNTS.some((value) => String(value) === form.amount) ? "border-[#04330B] bg-[#04330B] text-white" : "border-[#C5DCCF] text-[#04330B] hover:bg-[#F0F7F2]"}`}>{t.form.other}</button>
-                </div>
-                <input id="donation-amount" required type="number" min={payment.config?.limitsConfirmed ? payment.config.minAmount ?? undefined : undefined} max={payment.config?.limitsConfirmed ? payment.config.maxAmount ?? undefined : undefined} step="1" inputMode="numeric" value={form.amount} onChange={(e) => setField("amount", /^\d*$/.test(e.target.value) ? e.target.value : form.amount)} placeholder={t.form.otherAmount} aria-describedby="donation-payment-status" className="w-full h-[52px] rounded-[8px] border border-[#C5DCCF] px-4 font-medium text-[16px] text-[#04330B] placeholder-[#789080] focus:outline-none focus:border-[#04330B]" />
+                </div>}
+                <input id="donation-amount" readOnly={payment.privateCheckout} required type="number" min={payment.config?.limitsConfirmed ? payment.config.minAmount ?? undefined : undefined} max={payment.config?.limitsConfirmed ? payment.config.maxAmount ?? undefined : undefined} step="1" inputMode="numeric" value={form.amount} onChange={(e) => setField("amount", /^\d*$/.test(e.target.value) ? e.target.value : form.amount)} placeholder={t.form.otherAmount} aria-describedby="donation-payment-status" className="w-full h-[52px] rounded-[8px] border border-[#C5DCCF] px-4 font-medium text-[16px] text-[#04330B] placeholder-[#789080] focus:outline-none focus:border-[#04330B]" />
               </div>
 
               <label className="flex items-start gap-3 cursor-pointer">
